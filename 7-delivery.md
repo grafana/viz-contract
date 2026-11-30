@@ -146,17 +146,22 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
   - Reset with no zoom, zoom out or pan before it calls `onRefresh` (`renderer.77`).
   - After a zoom and a Reset that the check answers with `setRefreshed(<id>, false)`, a second Reset does not
     call `onRefresh` (`renderer.77`).
-- `delivery.31` A CI check of the Renderer draws the `prometheus-line`, `no-data` and `error-invalid-spec` fixtures
-  with `toolbarStart`, with `onRefresh` and with no `onRefresh`. The element of `toolbarStart` starts with one
-  child node. It fails in these cases:
-  - The toolbar does not show the element, in a state of `renderer.80`.
-  - With `onRefresh`, Refresh does not show, in a state of `renderer.80`.
-  - With no `onRefresh`, the App removes the child node, and the toolbar still has a height. The App then adds a
-    child node, and the toolbar does not show (`renderer.82`).
-  - The App adds a child node that makes the toolbar higher, and the height of the chart does not change by the
+- `delivery.31` A CI check of the Renderer draws the `prometheus-line`, `no-data`, `error-invalid-spec` and
+  `error-all-queries-failed` fixtures with `toolbarStart`, with `onRefresh` and with no `onRefresh`. The check acts
+  as the App. The element of `toolbarStart` starts with one child node. The check reads the final states only:
+  `ready`, `no-data` and `error`. It fails in these cases:
+  - The toolbar does not show the element, in a final state (`renderer.80`).
+  - With `onRefresh`, Refresh does not show, in a final state (`renderer.80`).
+  - With `onRefresh`, the time picker shows with `error-invalid-spec`, or does not show with
+    `error-all-queries-failed` (`renderer.80`).
+  - With no `onRefresh`, the check removes the child node, and the toolbar still has a height. The check then adds
+    a child node, and the toolbar does not show (`renderer.82`).
+  - The check adds a child node that makes the toolbar higher, and the height of the chart does not change by the
     same amount (`renderer.83`).
   - After `update`, the element is not in the toolbar (`renderer.84`).
   - After `destroy`, the element is still in `el`, or its attributes or its children changed (`renderer.86`).
+  - The check gives the element to two handles and destroys the first handle. Then the element is not in the
+    toolbar of the second handle (`renderer.86`, `renderer.87`).
   - A `toolbarStart` that is `null` writes an error, or a `toolbarStart` that is a string or that contains `el`
     makes `render` throw (`renderer.85`).
 - `delivery.13` A CI check of the App runs the test of `fixtures.15` for each set that has `message.json`. It also

@@ -260,9 +260,9 @@ time controls of the Renderer are on one row.
   `toolbarStart` element that has a child node (`renderer.82`). Otherwise, it shows no toolbar.
 - `renderer.80` When the Renderer shows the toolbar (`renderer.79`), it shows it in each state: `rendering`, `ready`,
   `no-data` and `error`. The element of `toolbarStart` shows in each state. With `onRefresh`, Refresh shows in each
-  state. The time picker shows `data.range`, so it shows only for a viz spec that is correct. Thus the time picker
-  does not show in the `error` state of `invalid-spec`. A toolbar with `onRefresh` always has Refresh, so it is
-  never empty. Thus the user can use the controls of the App after a chart fails, for example to pick another
+  state. The time picker shows only when the Renderer can read the time range of the viz spec. Thus it does not
+  show with `invalid-spec` and `unsupported-spec-version`. It shows with each other error. A toolbar with
+  `onRefresh` always has Refresh, so it is never empty. Thus the user can use the controls of the App after a chart fails, for example to pick another
   chart.
 - `renderer.81` The element of `toolbarStart` is at the start of the toolbar. The time controls are at the end. The
   toolbar is one row. If the row is too narrow, the element gets less width first, and the time controls keep their
