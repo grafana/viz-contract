@@ -219,16 +219,18 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
 - `tool.51` The Source writes `save` to each tool result, also to the tool result of a refresh (`refresh.9`). The
   `available` of `save` is `true` if both of these are true. Otherwise it is `false`:
   - The server lists `save_chart` (`save.26`).
-  - The user has the Grafana action `dashboards:write` or `dashboards:create`, in any scope. For example, a user
-    who can write the dashboards of one folder only has such an action.
+  - The user has the Grafana action `dashboards:write` or `dashboards:create`, in any scope. A user has the action
+    also if its scope is one folder only.
 
   If the Source cannot read the actions of the user, `available` is `false`. The value does not name a target.
   The Source makes the tool result before the save, and it can keep the actions that it read. Thus the value can
-  be older than the save. `save_chart` checks its target at the time of the save, and it returns the
-  `save-forbidden` tool error if the user cannot write there (`save.39`). How the Source reads the actions of the
-  user, and how long it keeps them, is not in this contract. `save` is an object, so a later version can add the
-  cause with no new field. The schema does not require `save`, because the tool result of an older Source has
-  none (`save.58`).
+  be older than the save. One server can make tool results for more than one user. The actions that the Source
+  keeps are those of one user, and the Source does not use them for the tool result of another user. Thus no
+  user gets the `available` of another user. `save_chart` checks its target at the time of the save, and it
+  returns the `save-forbidden` tool error if the user cannot write there (`save.39`). How the Source reads the
+  actions of the user, and how long it keeps them, is not in this contract. `save` is an object, so a later
+  version can add the cause with no new field. The schema does not require `save`, because the tool result of
+  an older Source has none (`save.58`).
 - `tool.28` `render_grafana_app` replaces the text of the Source with its own text line, and adds the notes of
   the Source after that line, one note on each line. The Source gives its notes to `render_grafana_app` as an
   ordered list of text lines, next to its structured content. A Source that gives no list leaves the text line

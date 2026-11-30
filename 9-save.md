@@ -278,6 +278,11 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
   a zoom or a pan when the value is the same, and it appears or goes away when the value changes. A refresh
   that fails keeps the old chart (`refresh.5`), and the App keeps the value of the old tool result.
 
+  A new value can hide the control while the form of a save is open (`save.47`), or while the App waits for the
+  answer of a save (`save.49`). For example, a zoom or a pan ends before the user saves. The App then does not
+  close the form, and it does not stop the save. The user can complete that save, and `save_chart` checks its
+  target as for each save (`tool.51`). When the form closes, the App shows no Save control.
+
   The value only shows or hides the control. It does not name a target (`tool.51`). Thus a save to one kind of
   target can fail each time for a user, for example a new dashboard for a user who can write one dashboard
   only. A save can also fail for another cause. The App then does as in `save.52` and `save.53`. The App does

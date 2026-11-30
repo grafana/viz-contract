@@ -249,6 +249,9 @@ are in `fixtures/`, one directory for each set.
   the cause `refresh`:
   - From `save-available` to `save-not-available`: the test answers the call with the `result.json` of the set
     `save-not-available`. The App must then show no Save control.
+  - From `save-available` to `save-not-available` with the form of a save open: the user opens the form before
+    the refresh. After the refresh, the form must stay open, and the user must be able to save. After the user
+    closes the form, the App must show no Save control.
   - From `save-not-available` to `save-available`: the test answers the call with the `result.json` of the set
     `save-available`. The App must then show the control.
   - A refresh that fails, one time for each set: the test answers the call with a tool error of `refresh.11`.
