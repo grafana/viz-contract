@@ -40,7 +40,7 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
 | `chart-options.json` | Internal |
 | Viz spec | Internal. Frozen when the Renderer loads from a CDN |
 | Renderer API | Internal. Frozen when the Renderer loads from a CDN |
-| Saved panel JSON | Frozen from the contract version 1.19.0 |
+| Saved panel JSON | Provisional until the first tagged mcp-grafana release that contains `save_chart`. Frozen from that release |
 
 - `version.10` The tool arguments reach consumers that do not ship with mcp-grafana: models, agent prompts and the
   tool lists that a Host keeps. Thus they become frozen first.
@@ -72,8 +72,10 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
 - `version.16` The saved panel JSON is the form of the saved panel in a dashboard: the object of `panels` in
   the v1 schema (`save.63`), and the element of `elements` in the v2 schema (`save.64`).
   `schemas/saved-panel.schema.json` gives it. Grafana opens a saved panel with no Source and no App. Thus a
-  saved panel must stay correct after the contract changes, and the form is frozen from the contract version
-  1.19.0, the first version that has it. The promise is for the saved panel only. It is not for the other
+  saved panel must stay correct after the contract changes. No dashboard has a saved panel before a Source
+  that has `save_chart` ships. Thus the form is provisional until the first tagged mcp-grafana release that
+  contains `save_chart`, and frozen from that release, as the arguments of `save_chart` (`version.15`). The
+  promise is for the saved panel only. It is not for the other
   parts of the dashboard that a save writes: the place of the saved panel (`save.66`, `save.67`) and the fields
   of a new dashboard (`save.69`). A minor version can change those parts, with `internal` release notes. The
   values of `options`, of `fieldConfig` and of the version of the panel are not in the promise. They come from
