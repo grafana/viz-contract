@@ -267,13 +267,21 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
   can show the control shows it only as `save.58` gives. The rules `save.47` to `save.56` apply only to an App
   that shows the Save control.
 - `save.58` This is a rule for an App that can show the Save control (`save.46`). If the App shows the control
-  only with a setting, the rule applies when the setting is on. The App shows the control if the `available` of
-  the `save` of the tool result of the chart on screen is `true` (`tool.51`). Otherwise it shows none, and it
-  gives the user no way to save. This applies to an `available` of `false` and to a tool result with no `save`.
-  The tool result of an older Source has no `save`. Thus the App shows no Save control that always fails. The
-  value only shows or hides the control. A save can still fail, and the App then does as in `save.52` and
-  `save.53`. The App does not write `save` to the viz spec, because the Renderer shows no Save control
-  (`save.46`).
+  only with a setting, the rule applies when the setting is on. The App uses the `save` of the last tool result
+  that it drew the chart on screen from. It shows the control if the `available` of that `save` is `true`
+  (`tool.51`). Otherwise it shows none, and it gives the user no way to save. This applies to an `available` of
+  `false` and to a tool result with no `save`. The tool result of an older Source has no `save`. Thus the App
+  shows no Save control for an older Source.
+
+  A refresh that gives a tool result draws the chart from the new tool result (`refresh.12`). The Source writes
+  `save` to that tool result too (`tool.51`), and the App then uses the new value. Thus the control stays after
+  a zoom or a pan when the value is the same, and it appears or goes away when the value changes. A refresh
+  that fails keeps the old chart (`refresh.5`), and the App keeps the value of the old tool result.
+
+  The value only shows or hides the control. It does not name a target (`tool.51`). Thus a save to one kind of
+  target can fail each time for a user, for example a new dashboard for a user who can write one dashboard
+  only. A save can also fail for another cause. The App then does as in `save.52` and `save.53`. The App does
+  not write `save` to the viz spec, because the Renderer shows no Save control (`save.46`).
 - `save.47` The user picks the target in a form of the App: a new dashboard with a title and an optional folder,
   or a dashboard that exists. How the App finds the dashboards and the folders of the form is not in this
   contract.

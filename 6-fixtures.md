@@ -194,7 +194,8 @@ are in `fixtures/`, one directory for each set.
   the `body` of `response.json`. The Source resolves relative times with `now` of `meta.json`, and its
   `data.capturedAt` is `capturedAt` of `meta.json`. If the set has
   `request.json`, the request body must equal it. The tool result must equal `result.json`, but the test does not
-  compare `grafanaUrl` and `save`. The test of `fixtures.38` covers `save`. If the `status` is not 200, one tool error for the whole call is also correct (`tool.16`).
+  compare `grafanaUrl` and `save`. The test of `fixtures.38` covers `save`. If the `status` is not 200, one tool
+  error for the whole call is also correct (`tool.16`).
 - `fixtures.18` For a set of `fixtures.17`, the Source test gives the `chart-options.json` of the set `options` to
   the Source in place of the file of the Renderer. The test does not run the checks of `tool.48` on this file,
   because it has an entry for two charts only. A set with `options-args.json` is a test of
@@ -242,6 +243,16 @@ are in `fixtures/`, one directory for each set.
   App shows the control for the set `save-available`. It shows no control for the set `save-not-available`, and
   for a set whose `result.json` has no `save`, for example `prometheus-line`. An App that cannot show the
   control must show none for each set.
+
+  The test also makes a refresh with the sets `save-available` and `save-not-available`, which have the same
+  `args.json`. In each case, the App draws the chart of the first set, and the Renderer asks for a refresh with
+  the cause `refresh`:
+  - From `save-available` to `save-not-available`: the test answers the call with the `result.json` of the set
+    `save-not-available`. The App must then show no Save control.
+  - From `save-not-available` to `save-available`: the test answers the call with the `result.json` of the set
+    `save-available`. The App must then show the control.
+  - A refresh that fails, one time for each set: the test answers the call with a tool error of `refresh.11`.
+    The control must stay as it was before the refresh.
 - `fixtures.10` The Renderer test draws `spec.json`. The value of `onState` must equal `state.json`.
 - `fixtures.11` Before a consumer copies a set into another repository, it makes sure that no recorded response
   has a secret, an internal host name or a private URL.

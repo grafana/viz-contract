@@ -18,7 +18,9 @@ specified.
    (`tool.41`). Grafana runs the migrations of a panel from the `pluginVersion` of the saved panel. Thus a saved
    panel of the chart needs as its `pluginVersion` the version of the panel that the Source checked the options
    against, and that panel must give its migrations to Grafana. `chart-options.json` gives this version
-   (`delivery.23`). A saved core panel has `coreVersion` (`save.2`).
+   (`delivery.23`). A saved core panel has `coreVersion` (`save.2`). The `save` of the tool result does not name
+   the targets that the user can write (`tool.51`). Thus the form of a save can offer a target that the save
+   then refuses (`save.39`). A later version can give the targets in `save`.
 4. Open a dashboard panel. The App draws a panel of an existing dashboard from its panel JSON.
 5. Visualization suggestions. The core Grafana visualization suggestions replace `pick.json`, and the pick moves to
    the App.
