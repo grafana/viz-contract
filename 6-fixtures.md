@@ -45,7 +45,7 @@ are in `fixtures/`, one directory for each set.
     `maxDataPoints` and `intervalMs` (`tool.6`, `tool.12`).
   - `hostile-label`: series names and label values with HTML and script text. The Renderer shows them as text.
   - `title`: the query of `prometheus-line` with a `title` that has HTML text. Each panel of `result.json` and the
-    panel of `spec.json` have the title (`tool.31`, `spec.15`). The Renderer shows it as text (`renderer.17`).
+    panel of `spec.json` have the title (`tool.31`, `spec.15`). The Renderer shows it as text (`renderer.88`).
   - `hostile-message`: the set has `spec.json`, `state.json` and `message.json` only. The title, the series names
     and the labels have quotes, HTML text, control characters and characters that do not show. One series has more
     labels than `maxMessageLabels`. `spec.json` has a `timeZone`, so the text of x does not depend on the browser.
