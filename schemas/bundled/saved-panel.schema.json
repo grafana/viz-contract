@@ -1,0 +1,351 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Saved panel JSON",
+  "description": "The panel that save_chart adds to a dashboard: a panel of panels in the v1 schema, or an element of elements in the v2 schema. Grafana reads it.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/v1"
+    },
+    {
+      "$ref": "#/$defs/v2"
+    }
+  ],
+  "$defs": {
+    "fieldConfig": {
+      "type": "object",
+      "description": "The fieldConfig of the core panel.",
+      "required": [
+        "defaults",
+        "overrides"
+      ],
+      "properties": {
+        "defaults": {
+          "type": "object"
+        },
+        "overrides": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "matcher",
+              "properties"
+            ],
+            "properties": {
+              "matcher": {
+                "type": "object"
+              },
+              "properties": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "value": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "datasource": {
+      "type": "object",
+      "description": "The data source of the chart.",
+      "required": [
+        "type",
+        "uid"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uid": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "v1": {
+      "type": "object",
+      "description": "A panel of the panels of a dashboard of the v1 schema.",
+      "required": [
+        "id",
+        "type",
+        "pluginVersion",
+        "datasource",
+        "targets",
+        "options",
+        "fieldConfig",
+        "gridPos"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The type of the core panel of the chart."
+        },
+        "pluginVersion": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The version of Grafana that the core panel is written for."
+        },
+        "title": {
+          "type": "string",
+          "description": "Absent when the chart has no title."
+        },
+        "datasource": {
+          "$ref": "#/$defs/datasource"
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The queries of the chart.",
+          "items": {
+            "type": "object",
+            "required": [
+              "refId",
+              "datasource"
+            ],
+            "properties": {
+              "refId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "datasource": {
+                "$ref": "#/$defs/datasource"
+              }
+            }
+          }
+        },
+        "options": {
+          "type": "object"
+        },
+        "fieldConfig": {
+          "$ref": "#/$defs/fieldConfig"
+        },
+        "gridPos": {
+          "type": "object",
+          "required": [
+            "x",
+            "y",
+            "w",
+            "h"
+          ],
+          "properties": {
+            "x": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "y": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "w": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "h": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "v2": {
+      "type": "object",
+      "description": "An element of the elements of a dashboard of the v2 schema.",
+      "required": [
+        "kind",
+        "spec"
+      ],
+      "properties": {
+        "kind": {
+          "const": "Panel"
+        },
+        "spec": {
+          "type": "object",
+          "required": [
+            "id",
+            "title",
+            "description",
+            "links",
+            "data",
+            "vizConfig"
+          ],
+          "properties": {
+            "id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "title": {
+              "type": "string",
+              "description": "The empty text when the chart has no title."
+            },
+            "description": {
+              "type": "string"
+            },
+            "links": {
+              "type": "array"
+            },
+            "data": {
+              "type": "object",
+              "required": [
+                "kind",
+                "spec"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "QueryGroup"
+                },
+                "spec": {
+                  "type": "object",
+                  "required": [
+                    "queries",
+                    "transformations",
+                    "queryOptions"
+                  ],
+                  "properties": {
+                    "queries": {
+                      "type": "array",
+                      "minItems": 1,
+                      "description": "The queries of the chart.",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "kind",
+                          "spec"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "PanelQuery"
+                          },
+                          "spec": {
+                            "type": "object",
+                            "required": [
+                              "refId",
+                              "hidden",
+                              "query"
+                            ],
+                            "properties": {
+                              "refId": {
+                                "type": "string",
+                                "minLength": 1
+                              },
+                              "hidden": {
+                                "type": "boolean"
+                              },
+                              "query": {
+                                "type": "object",
+                                "required": [
+                                  "kind",
+                                  "group",
+                                  "version",
+                                  "datasource",
+                                  "spec"
+                                ],
+                                "properties": {
+                                  "kind": {
+                                    "const": "DataQuery"
+                                  },
+                                  "group": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "description": "The type of the data source."
+                                  },
+                                  "version": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  },
+                                  "datasource": {
+                                    "type": "object",
+                                    "required": [
+                                      "name"
+                                    ],
+                                    "properties": {
+                                      "name": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "description": "The UID of the data source."
+                                      }
+                                    }
+                                  },
+                                  "spec": {
+                                    "type": "object",
+                                    "description": "The fields of the query for the data source."
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "transformations": {
+                      "type": "array"
+                    },
+                    "queryOptions": {
+                      "type": "object"
+                    }
+                  }
+                }
+              }
+            },
+            "vizConfig": {
+              "type": "object",
+              "required": [
+                "kind",
+                "group",
+                "version",
+                "spec"
+              ],
+              "properties": {
+                "kind": {
+                  "const": "VizConfig"
+                },
+                "group": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The type of the core panel of the chart."
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The version of Grafana that the core panel is written for."
+                },
+                "spec": {
+                  "type": "object",
+                  "required": [
+                    "options",
+                    "fieldConfig"
+                  ],
+                  "properties": {
+                    "options": {
+                      "type": "object"
+                    },
+                    "fieldConfig": {
+                      "$ref": "#/$defs/fieldConfig"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$comment": "Generated from schemas/saved-panel.schema.json. Do not edit."
+}

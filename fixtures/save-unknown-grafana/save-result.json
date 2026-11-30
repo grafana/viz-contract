@@ -1,0 +1,9 @@
+{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "save-unknown-grafana: The version of Grafana is not known. The saved panel needs Grafana 12.3.0 or a newer version. The chart is not saved."
+    }
+  ]
+}

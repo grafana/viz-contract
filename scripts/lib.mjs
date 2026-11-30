@@ -8,7 +8,7 @@ export const read = (rel) => fs.readFileSync(path.join(CONTRACT, rel), 'utf8');
 export const readJSON = (rel) => JSON.parse(read(rel));
 export const json = (value) => JSON.stringify(value, null, 2) + '\n';
 
-export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-args', 'chart-options', 'tool-result', 'save-chart-args', 'save-chart-result', 'viz-spec', 'registry'];
+export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-args', 'chart-options', 'tool-result', 'save-chart-args', 'save-chart-result', 'saved-panel', 'viz-spec', 'registry'];
 
 // The summary of the frames and the matcher of the condition rule language (schemas/registry.schema.json).
 const FIELD_TYPES = ['time', 'number', 'string', 'boolean', 'trace', 'geo', 'enum', 'other', 'frame', 'nestedFrames'];
@@ -342,15 +342,104 @@ export function corePanel(panel, row, core, file, coreVersion) {
   return { panel: out, dropped };
 }
 
+// The major, the minor and the patch number of a version that has the form of save.9.
+const versionNumbers = (v) => /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:$|[-+])/.exec(v)?.slice(1).map(BigInt);
+
 // The result of save.9 for the version of the Grafana of the save: allowed, older or not-known. version is not a
 // string when the Source cannot read it. Only the major, the minor and the patch number count.
 export function coreVersionResult(version, coreVersion) {
-  const numbers = (v) => /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:$|[-+])/.exec(v)?.slice(1).map(BigInt);
-  const got = typeof version === 'string' ? numbers(version) : undefined;
+  const got = typeof version === 'string' ? versionNumbers(version) : undefined;
   if (!got) return 'not-known';
-  const want = numbers(coreVersion);
+  const want = versionNumbers(coreVersion);
   const n = got.findIndex((x, i) => x !== want[i]);
   return n >= 0 && got[n] < want[n] ? 'older' : 'allowed';
+}
+
+// The tool error of a save that is refused (save.60), or undefined when the save is not refused. core is the row
+// of core-panels.json, cores is the list of its rows, and version is the version of the Grafana of the save.
+// The message has only the three numbers of the version.
+export function saveRefusalText(chart, core, cores, version, coreVersion, toolErrors) {
+  const result = core.panel === 'none' ? 'none' : coreVersionResult(version, coreVersion);
+  const code = { none: 'save-no-core-panel', older: 'save-old-grafana', 'not-known': 'save-unknown-grafana' }[result];
+  if (!code) return undefined;
+  const values = { chart, charts: cores.filter((c) => c.panel !== 'none').map((c) => c.chart).join(', '), version: versionNumbers(version ?? '')?.join('.'), coreVersion };
+  return `${code}: ${toolErrors.find((e) => e.code === code).message.replace(/<(\w+)>/g, (_, name) => values[name])}`;
+}
+
+// The parts of the saved panel that do not depend on the dashboard (save.61, save.62): the core panel of the
+// chart, the data source and the targets. chart is the chart of the arguments of save_chart, row is the row of
+// chart-types.json, core is the row of core-panels.json, and file is chart-options.json.
+export function savedPanel(chart, row, core, file, coreVersion, datasourceType) {
+  const plain = { type: row.panel, options: row.options };
+  if (chart.title) plain.title = chart.title;
+  if (chart.unit) plain.fieldConfig = { defaults: { unit: chart.unit } };
+  const made = corePanel(panelWithOptions(plain, chart, file.charts[chart.type]), row, core, file, coreVersion);
+  if (!made) return undefined;
+  const datasource = { type: datasourceType, uid: chart.datasourceUid };
+  const targets = chart.queries.map(({ maxDataPoints, intervalMs, ...query }) => ({ ...query, datasource }));
+  return { panel: { ...made.panel, datasource, targets }, dropped: made.dropped };
+}
+
+// A new dashboard with no panel (save.69). schema is v1, or the API version of the v2 schema. range is the time
+// range of save.23.
+export function newDashboard(schema, title, range, constants) {
+  if (schema === 'v1') return { title, schemaVersion: constants.dashboardSchemaVersion.value, time: range, panels: [] };
+  const timeSettings = { ...range, autoRefresh: '', autoRefreshIntervals: ['5s', '10s', '30s', '1m', '5m', '15m', '30m', '1h', '2h', '1d'], hideTimepicker: false, fiscalYearStartMonth: 0 };
+  const spec = { title, annotations: [], cursorSync: 'Off', elements: {}, layout: { kind: 'GridLayout', spec: { items: [] } }, links: [], preload: false, tags: [], timeSettings, variables: [] };
+  return { apiVersion: schema, kind: 'Dashboard', spec };
+}
+
+// The dashboard of the write of a save, and the ID of the saved panel (save.63 to save.68). dashboard is the
+// dashboard of the read, or a new dashboard. It has the v2 schema when it has a spec. panel is the panel of
+// savedPanel.
+export function saveToDashboard(dashboard, panel, constants) {
+  const out = structuredClone(dashboard);
+  const width = constants.savedPanelWidth.value;
+  const height = constants.savedPanelHeight.value;
+  const nextId = (ids, free = () => true) => {
+    let id = Math.max(0, ...ids.filter(Number.isInteger)) + 1;
+    while (!free(id)) id++;
+    return id;
+  };
+  const bottom = (boxes, h) => Math.max(0, ...boxes.map((b) => (b?.y ?? 0) + (b?.[h] ?? 0)));
+  if (out.spec === undefined) {
+    out.panels ??= [];
+    // The panels in a collapsed row count for the ID, and not for the place (save.65, save.66).
+    const id = nextId(out.panels.flatMap((p) => [p, ...(p.panels ?? [])]).map((p) => p.id));
+    out.panels.push({ id, ...structuredClone(panel), gridPos: { x: 0, y: bottom(out.panels.map((p) => p.gridPos), 'h'), w: width, h: height } });
+    return { dashboard: out, id };
+  }
+  const elements = (out.spec.elements ??= {});
+  const id = nextId(Object.values(elements).map((e) => e.spec?.id), (n) => !Object.hasOwn(elements, `panel-${n}`));
+  const element = { kind: 'ElementReference', name: `panel-${id}` };
+  const { type, pluginVersion, title, targets, options, fieldConfig } = structuredClone(panel);
+  const queries = targets.map(({ refId, hide, datasource, ...spec }) => ({
+    kind: 'PanelQuery',
+    spec: { refId, hidden: hide === true, query: { kind: 'DataQuery', group: datasource.type, version: 'v0', datasource: { name: datasource.uid }, spec } },
+  }));
+  elements[element.name] = {
+    kind: 'Panel',
+    spec: {
+      id,
+      title: title ?? '',
+      description: '',
+      links: [],
+      data: { kind: 'QueryGroup', spec: { queries, transformations: [], queryOptions: {} } },
+      vizConfig: { kind: 'VizConfig', group: type, version: pluginVersion, spec: { options, fieldConfig } },
+    },
+  };
+  // The layout of the last row or tab, until the layout is a grid or an auto grid (save.67).
+  let layout = out.spec.layout;
+  for (;;) {
+    const [kind, list] = layout.kind === 'RowsLayout' ? ['RowsLayoutRow', layout.spec.rows] : layout.kind === 'TabsLayout' ? ['TabsLayoutTab', layout.spec.tabs] : [];
+    if (!kind) break;
+    if (!list.length) list.push({ kind, spec: { layout: { kind: 'GridLayout', spec: { items: [] } } } });
+    layout = list.at(-1).spec.layout;
+  }
+  const items = layout.spec.items;
+  if (layout.kind === 'GridLayout') items.push({ kind: 'GridLayoutItem', spec: { x: 0, y: bottom(items.map((i) => i.spec), 'height'), width, height, element } });
+  else items.push({ kind: 'AutoGridLayoutItem', spec: { element } });
+  return { dashboard: out, id };
 }
 
 // JSON with the keys of each object in order. Two values that are equal give the same text.

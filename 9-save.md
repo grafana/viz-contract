@@ -1,15 +1,15 @@
 # 9. Save
 
 A save writes the chart to a Grafana dashboard as a new panel. The Source does the save. The App and the model
-only ask for it, with the `save_chart` tool of mcp-grafana. This file gives three parts of a save: the core
-panel of a chart, the time range of a saved panel, and the `save_chart` tool. These parts are not specified yet
-(`future.md`): the JSON of the saved panel, its place in the dashboard, and how the Source knows that a save
-needs the core panel.
+only ask for it, with the `save_chart` tool of mcp-grafana. This file gives the parts of a save: the core panel
+of a chart, the time range of a saved panel, the `save_chart` tool, the saved panel, and its place in the
+dashboard. A save of the panel of the chart is not specified yet (`future.md`).
 
 The panel of a chart is a Grafana panel plugin (`tool.22`). A Grafana can draw it only when that plugin is
 installed. A core Grafana panel needs no plugin. The core panel of a chart is the core Grafana panel that is
 nearest to the chart. A save needs the core panel when the Grafana of the save cannot draw the panel of the
-chart. A Grafana of `coreVersion` or of a newer version can read the core panel (`save.9`).
+chart. Each save needs the core panel (`save.59`). A Grafana of `coreVersion` or of a newer version can read
+the core panel (`save.9`).
 
 ## The core panel
 
@@ -236,8 +236,133 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
   `save-not-found` tool error. `<kind>` is `dashboard` or `folder`.
 - `save.41` If the read or the write fails for another cause, the Source returns a tool error with the cause. Its
   text does not start with a code of `states.json`. If the save is refused (`save.7`, `save.9`), the Source
-  returns a tool error whose text tells what those rules give to the user and the model. Each tool error of
-  `save_chart` has the form of `tool.25`.
+  returns a tool error whose text tells what those rules give to the user and the model (`save.60`). Each tool
+  error of `save_chart` has the form of `tool.25`.
+
+## The saved panel
+
+Grafana opens the saved panel with no Source and no App. Thus the JSON of the saved panel is frozen
+(`version.16`).
+
+Shape: `schemas/saved-panel.schema.json` gives the saved panel in the v1 schema and in the v2 schema of a
+Grafana dashboard.
+
+- `save.59` Each save needs the core panel. The contract gives no way to put the panel plugin of a chart in a
+  Grafana. Thus the Source takes it that the Grafana of the save cannot draw the panel of the chart, and it
+  does not read the plugins of that Grafana. A save writes the core panel of the chart (`save.2` to `save.5`,
+  `save.10`), and no save writes the panel of the chart (`save.44`). `save.6`, `save.7` and `save.9` apply to
+  each save.
+- `save.60` The Source makes the checks of a save in this order. The first check that fails ends the save, and
+  the Source then writes nothing:
+  1. The arguments validate (`save.32`).
+  2. The chart has a core panel (`save.7`). If not, the Source returns the `save-no-core-panel` tool error of
+     `states.json`. `<chart>` is the `type` of `chart`. `<charts>` is the name of each chart that has a core
+     panel, in the order of `chart-types.json`, joined with `, `. The Source makes no request to Grafana.
+  3. The `options` and the `fieldConfig` of `chart` are correct (`save.33`).
+  4. The version of the Grafana of the save is `coreVersion` or a newer version (`save.9`). For an older
+     version, the Source returns the `save-old-grafana` tool error. `<version>` is the major, the minor and the
+     patch number of the version, with a `.` between them. The message does not have the text after the patch
+     number, because the Source does not read it. For a version that is not known, the Source returns the
+     `save-unknown-grafana` tool error. In the two messages, `<coreVersion>` is the value of `coreVersion`.
+
+  The check of the core panel is before the check of the options. Thus the App does not make the second call of
+  `save.51` for a chart that the Source then refuses. How the Source reads the version of the Grafana is not in
+  this contract.
+- `save.61` The saved panel names the data source of the chart by its UID and its type. The arguments have only
+  the UID (`datasourceUid`). Thus the Source reads the type of that data source from the Grafana of the save,
+  after the checks of `save.60` and before it reads the dashboard. This is not a query (`save.35`). If the
+  Source cannot read the type, for example because the data source does not exist, it returns a tool error with
+  the cause, as in `save.41`, and it writes nothing. How the Source reads the type is not in this contract.
+- `save.62` The saved panel has these parts, and no other part:
+  - The core panel of the chart: its `type`, its `pluginVersion`, its `options` and its `fieldConfig` (`save.2`
+    to `save.5`, `save.10`). The Source makes the panel of the chart from `chart` as it makes the `panel` of a
+    tool result (`tool.22`, `tool.31`, `tool.41`). Then it makes the core panel from that panel.
+  - The title: the `title` of `chart` (`tool.31`).
+  - The data source: the UID and the type of `save.61`.
+  - The queries: each query of `chart`, in the order of the arguments. A query keeps each of its keys with no
+    change, but not `maxDataPoints` and `intervalMs`. Grafana gives these two values to each query of a
+    dashboard panel from the width of the panel and the time range. Each query gets the data source of the
+    saved panel. If a query has its own `datasource` (`tool.10`), the data source of the saved panel replaces
+    it.
+  - The ID (`save.65`) and the place (`save.66`, `save.67`).
+
+  The saved panel has no time range (`save.21`), no description, no links and no transformations.
+- `save.63` In a dashboard of the v1 schema, the saved panel is one object of the `panels` list:
+  - `id`: the ID.
+  - `type`, `pluginVersion`, `options` and `fieldConfig`: those of the core panel.
+  - `title`: the title. With no title, the object has no `title`.
+  - `datasource`: an object with the `type` and the `uid` of the data source.
+  - `targets`: one object for each query. It has the keys of the query, and the `datasource` of the panel.
+  - `gridPos`: the place (`save.66`).
+- `save.64` In a dashboard of the v2 schema, the saved panel is one element of `elements`. The name of the
+  element is `panel-<id>`. The element is an object with the `kind` `Panel` and a `spec`:
+  - `id`: the ID.
+  - `title`: the title. With no title, it is the empty text, because the v2 schema requires a `title`.
+  - `description`: the empty text. `links`: an empty list. The v2 schema of Grafana of `coreVersion` requires
+    the two.
+  - `data`: the `kind` `QueryGroup`, and a `spec` with `queries`, an empty `transformations` list and an empty
+    `queryOptions` object. `queries` has one object for each query: the `kind` `PanelQuery`, and a `spec` with
+    the `refId` of the query, `hidden` and `query`. `hidden` is `true` if the query has `hide` set to `true`.
+    Otherwise it is `false`. `query` has the `kind` `DataQuery`, the type of the data source as `group`, the
+    `version` `v0`, a `datasource` whose `name` is the UID of the data source, and a `spec`. The `spec` has each
+    other key of the query, but not `refId`, `hide` and `datasource`.
+  - `vizConfig`: the `kind` `VizConfig`, the `type` of the core panel as `group`, its `pluginVersion` as
+    `version`, and a `spec` with its `options` and its `fieldConfig`.
+
+  The Source reads and writes a dashboard of the v2 schema with the API version
+  `dashboard.grafana.app/v2beta1` or `dashboard.grafana.app/v2`. The element has the same form in both. In
+  `dashboard.grafana.app/v2alpha1`, an element has another form, and the Source does not use that API version.
+- `save.65` The ID of the saved panel is an integer that no other panel of the dashboard has. It is 1 more than
+  the largest `id` of the panels of the dashboard. With no panel, it is 1. In the v1 schema, the panels of the
+  dashboard are the objects of `panels`, and the objects of the `panels` of each of them: a collapsed row holds
+  its panels there. In the v2 schema, they are the elements of `elements`, and the `id` is in their `spec`. An
+  `id` that is not an integer does not count. In the v2 schema, the name of an element is free. If an element
+  has the name `panel-<id>` for that ID, the ID is the next integer whose name no element has.
+
+## The place
+
+The arguments give no place (`save.34`). The Source puts the saved panel after the last panel of the dashboard.
+
+- `save.66` In the v1 schema, the saved panel is the new last object of `panels`. If the dashboard has no
+  `panels`, the Source adds the list. The `gridPos` of the saved panel has the `x` 0, the `w` `savedPanelWidth`
+  and the `h` `savedPanelHeight`. Its `y` is the largest sum of the `y` and the `h` of the `gridPos` of an
+  object of `panels`. With no such object, it is 0. Thus the saved panel has the full width, below the lowest
+  panel. The panels in a collapsed row do not count for the place, because the dashboard does not show them.
+  The Source does not change the `gridPos` of another panel.
+- `save.67` In the v2 schema, the Source adds one item for the saved panel to a layout. The item names the
+  element with an `element` object: the `kind` `ElementReference` and the `name` of the element. The Source
+  finds the layout from the `layout` of the `spec` of the dashboard:
+  1. If the layout has the `kind` `RowsLayout`, the Source goes to the `layout` of its last row. If the layout
+     has the `kind` `TabsLayout`, it goes to the `layout` of its last tab. It does this again until the layout
+     has another `kind`. It does not read the other fields of the row or the tab, for example `collapse` or
+     `repeat`.
+  2. If a `RowsLayout` has no row, the Source adds one row to it: the `kind` `RowsLayoutRow`, and a `spec` with
+     only a `layout`. If a `TabsLayout` has no tab, the Source adds one tab in the same way, with the `kind`
+     `TabsLayoutTab`. The `layout` is a `GridLayout` with an empty `items` list.
+  3. In a `GridLayout`, the item is the new last object of `items`: the `kind` `GridLayoutItem`, and a `spec`
+     with the `x` 0, the `width` `savedPanelWidth`, the `height` `savedPanelHeight`, the `element` and `y`. `y`
+     is the largest sum of the `y` and the `height` of an item of that layout. With no item, it is 0.
+  4. In an `AutoGridLayout`, the item is the new last object of `items`: the `kind` `AutoGridLayoutItem`, and a
+     `spec` with only the `element`. An auto grid gives the size and the place of its items.
+
+## The dashboard
+
+- `save.68` For a dashboard that exists, the Source writes the dashboard in the schema that Grafana stores it
+  in: the v1 schema or the v2 schema. The dashboard of the write is the dashboard of the read with the saved
+  panel, and in the v2 schema with the item of `save.67`. The Source changes no other part of the dashboard
+  (`save.36`), and it writes with the version of the read (`save.37`).
+- `save.69` For a new dashboard, the Source writes the schema that the Grafana of the save writes for a new
+  dashboard. How the Source reads this is not in this contract. If the Source cannot read it, it writes the v1
+  schema, which each Grafana reads. The Source sets these fields, and Grafana gives the UID:
+  - In the v1 schema: `title` (the `title` of the arguments), `time` with the `from` and the `to` of
+    `save.23`, `schemaVersion` with the value `dashboardSchemaVersion`, and `panels` with the saved panel only.
+    A Grafana of `coreVersion` or of a newer version reads a dashboard of that schema version (`save.9`).
+  - In the v2 schema: a `spec` with `title`, `timeSettings` with the `from` and the `to` of `save.23`,
+    `elements` with the saved panel only, and `layout`: a `GridLayout` with the item of the saved panel only
+    (`save.67`). Each other field that the v2 schema requires has the default of that schema.
+
+  The folder of `folderUid` is not one of these fields. The Source gives it to Grafana with the write
+  (`save.30`).
 
 ## The result
 
