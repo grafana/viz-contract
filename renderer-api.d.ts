@@ -47,6 +47,12 @@ export interface RenderOptions {
    * the pinned tooltip, or with a Ctrl or Cmd click or drag.
    */
   onAnnotate?: (request: AnnotateRequest) => void;
+  /**
+   * An element of the App that the Renderer shows at the start of its toolbar, for example a chart picker. The App
+   * owns the element and its children, and can change them at any time. With no onRefresh, an element with no child
+   * nodes gives no toolbar (renderer.79 to renderer.87).
+   */
+  toolbarStart?: HTMLElement;
 }
 
 export interface RenderHandle {

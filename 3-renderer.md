@@ -245,3 +245,34 @@ The App sends the message to the conversation. `4-states-and-notices.md` gives i
   the form `YYYY-MM-DDTHH:mm:ss.sssZ`. With `number` and `string`, the point has no `xIso`.
 - `renderer.33` If `onMessage` throws, the Renderer writes the error to `console.error` with the prefix
   `grafana-viz:`, as for `onState` (`state.13`). The chart and the tooltip do not change.
+
+## The toolbar
+
+The toolbar is a row of controls above the chart. The Renderer puts the time controls in it (`refresh.1`). The App
+can put its own controls in it, for example a chart picker, with `toolbarStart`. Thus the controls of the App and the
+time controls of the Renderer are on one row.
+
+- `renderer.79` The toolbar is above the title of `renderer.17` and above the chart. The toolbar, the title and the
+  chart together fill `el` (`renderer.10`). The Renderer shows the toolbar when the App gives `onRefresh` or
+  `toolbarStart`. With neither, there is no toolbar.
+- `renderer.80` The toolbar shows in each state: `rendering`, `ready`, `no-data` and `error`. Thus the user can use
+  the controls of the App after a chart fails, for example to pick another chart.
+- `renderer.81` The element of `toolbarStart` is at the start of the toolbar. The time controls are at the end. Refresh
+  and the time picker show only with `onRefresh` (`refresh.1`). The toolbar is one row. If the row is too narrow, the
+  element gets less width first, and the time controls keep their width. The element cuts what does not fit. The
+  App makes its controls fit the width of the element.
+- `renderer.82` With no `onRefresh`, a toolbar whose element has no child nodes has no height. When the App adds the
+  first child node or removes the last one, the toolbar shows or goes, with no call of `update`. Thus the App can
+  give the element at each `render`, also when it has no controls to show yet.
+- `renderer.83` The toolbar is as high as its content. When the height of the toolbar changes, for example because
+  the App changed the children of the element, the chart gets the new remaining height with no call of `update`.
+- `renderer.84` The Renderer puts the element into the toolbar. If the element is in the document, the Renderer
+  moves it. The Renderer does not change the attributes or the children of the element. The App can change the
+  children at any time, with no call of `update`.
+- `renderer.85` If `toolbarStart` is not an `HTMLElement`, the Renderer does not use it, and writes the error to
+  `console.error` with the prefix `grafana-viz:`. `render` does not throw for it (`renderer.3`).
+- `renderer.86` `destroy` takes the element out of the toolbar. It does not change the element. The App can use the
+  element again.
+- `renderer.87` This is a rule for the App. The App gives an element to one handle at a time. To give it to another
+  handle, the App first destroys the handle that has it. If two handles have the element, the handle that put it
+  into its toolbar last shows it (`renderer.84`), and the other handle shows its toolbar without it.

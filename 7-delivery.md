@@ -94,6 +94,7 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
 - `delivery.8` A CI check of the Renderer fills the icon cache from `icons.json`, as the App does. Then it draws
   each fixture in the iframe of `renderer.6` in these states. It fails on each icon request.
   - With `onRefresh` and with no `onRefresh`.
+  - With `toolbarStart` that has a child node, with `onRefresh` and with no `onRefresh`.
   - At a width where the toolbar of `@grafana/ui` shows only icons.
   - With a tooltip open, and with a tooltip pinned.
   - With `onMessage` and a tooltip pinned, so that the Ask in chat link shows (`renderer.30`).
