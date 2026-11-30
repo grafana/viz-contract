@@ -264,9 +264,29 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
 - `save.46` Save is a control of the App, in its shell. The Renderer shows no Save control, and the Renderer API
   has no option for a save. The Renderer gives nothing to a save, and the form of a save needs the dashboards of
   Grafana, which the Renderer cannot read (`renderer.7`). The App can leave the Save control out. An App that
-  shows the control also shows it for a server that does not list `save_chart` (`save.26`), and each save then
-  ends in the error of `save.53`. Thus an App can keep the control off until the tool result tells it if the
-  user can save (`future.md`). The rules `save.47` to `save.56` apply only to an App that shows the Save control.
+  can show the control shows it only as `save.58` gives. The rules `save.47` to `save.56` apply only to an App
+  that shows the Save control.
+- `save.58` This is a rule for an App that can show the Save control (`save.46`). If the App shows the control
+  only with a setting, the rule applies when the setting is on. The App uses the `save` of the last tool result
+  that it drew the chart on screen from. It shows the control if the `available` of that `save` is `true`
+  (`tool.51`). Otherwise it shows none, and it gives the user no way to save. This applies to an `available` of
+  `false` and to a tool result with no `save`. The tool result of an older Source has no `save`. Thus the App
+  shows no Save control for an older Source.
+
+  A refresh that gives a tool result draws the chart from the new tool result (`refresh.12`). The Source writes
+  `save` to that tool result too (`tool.51`), and the App then uses the new value. Thus the control stays after
+  a zoom or a pan when the value is the same, and it appears or goes away when the value changes. A refresh
+  that fails keeps the old chart (`refresh.5`), and the App keeps the value of the old tool result.
+
+  A new value can hide the control while the form of a save is open (`save.47`), or while the App waits for the
+  answer of a save (`save.49`). For example, a zoom or a pan ends before the user saves. The App then does not
+  close the form, and it does not stop the save. The user can complete that save, and `save_chart` checks its
+  target as for each save (`tool.51`). When the form closes, the App shows no Save control.
+
+  The value only shows or hides the control. It does not name a target (`tool.51`). Thus a save to one kind of
+  target can fail each time for a user, for example a new dashboard for a user who can write one dashboard
+  only. A save can also fail for another cause. The App then does as in `save.52` and `save.53`. The App does
+  not write `save` to the viz spec, because the Renderer shows no Save control (`save.46`).
 - `save.47` The user picks the target in a form of the App: a new dashboard with a title and an optional folder,
   or a dashboard that exists. How the App finds the dashboards and the folders of the form is not in this
   contract.
@@ -295,8 +315,8 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
   such an error, because it comes from the Source (`save.52`). The Host can refuse the call. The server can also
   have no `save_chart` (`save.26`):
   [MCP](https://modelcontextprotocol.io/specification/2025-11-25/server/tools#error-handling) answers a call of a
-  tool that the server does not list with a JSON-RPC error, and the App has no way to know if the server lists
-  `save_chart`. The App then shows a short error in its shell. The error tells the user that the App could not
+  tool that the server does not list with a JSON-RPC error, and the `available` of `save` can be older than the call
+  (`tool.51`). The App then shows a short error in its shell. The error tells the user that the App could not
   save the chart, and that the user can ask the model in the chat to save it. If the App can send a text message
   (`state.20`), it also shows a control that sends the save to the chat. The App sends no message until the user
   uses that control, because the user can be the one who refused the call.
