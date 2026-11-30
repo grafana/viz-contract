@@ -41,10 +41,10 @@ Shape: `renderer-api.d.ts`.
   dashboard. The one exception is the Ask in chat link (`renderer.30`), which shows only when the App gives
   `onMessage`.
 - `renderer.13` The Renderer shows no panel editor.
-- `renderer.17` If the viz spec has `panel.title`, the Renderer shows it above the chart, as the panel header of
+- `renderer.88` If the viz spec has `panel.title`, the Renderer shows it above the chart, as the panel header of
   Grafana does. It shows the title as text, not as HTML. If the title is wider than `el`, the Renderer cuts it with
-  `…` and shows the full title on hover. The title and the chart together fill `el` (`renderer.10`). With no
-  `panel.title`, the Renderer shows no title.
+  `…` and shows the full title on hover. The title and the chart together fill the part of `el` below the toolbar
+  (`renderer.79`, `renderer.10`). With no `panel.title`, the Renderer shows no title.
 - `renderer.68` The Renderer applies each option of `panel.options` and `panel.fieldConfig` that
   `chart-options.json` lists (`delivery.16`), of each `tier`. A setting of a panel editor, for example an editor
   mode, does not turn off an `advanced` option.
@@ -252,27 +252,40 @@ The toolbar is a row of controls above the chart. The Renderer puts the time con
 can put its own controls in it, for example a chart picker, with `toolbarStart`. Thus the controls of the App and the
 time controls of the Renderer are on one row.
 
-- `renderer.79` The toolbar is above the title of `renderer.17` and above the chart. The toolbar, the title and the
-  chart together fill `el` (`renderer.10`). The Renderer shows the toolbar when the App gives `onRefresh` or
-  `toolbarStart`. With neither, there is no toolbar.
-- `renderer.80` The toolbar shows in each state: `rendering`, `ready`, `no-data` and `error`. Thus the user can use
-  the controls of the App after a chart fails, for example to pick another chart.
-- `renderer.81` The element of `toolbarStart` is at the start of the toolbar. The time controls are at the end. Refresh
-  and the time picker show only with `onRefresh` (`refresh.1`). The toolbar is one row. If the row is too narrow, the
-  element gets less width first, and the time controls keep their width. The element cuts what does not fit. The
-  App makes its controls fit the width of the element.
-- `renderer.82` With no `onRefresh`, a toolbar whose element has no child nodes has no height. When the App adds the
-  first child node or removes the last one, the toolbar shows or goes, with no call of `update`. Thus the App can
-  give the element at each `render`, also when it has no controls to show yet.
+- `renderer.79` The toolbar is a row above the title of `renderer.88` and above the chart. The toolbar, the title and
+  the chart together fill `el` (`renderer.10`). The time controls are the controls that the Renderer shows in the
+  toolbar only with `onRefresh`: the time picker and Refresh (`refresh.1`), and Reset with `onRefresh` if the
+  Renderer offers it (`renderer.71`). No other control of the Renderer is in the toolbar. For example, Reset with no
+  `onRefresh` is not in the toolbar. The Renderer shows the toolbar when the App gives `onRefresh`, or gives a
+  `toolbarStart` element that has a child node (`renderer.82`). Otherwise, it shows no toolbar.
+- `renderer.80` The toolbar shows in each state: `rendering`, `ready`, `no-data` and `error`. The element of
+  `toolbarStart` shows in each state. With `onRefresh`, Refresh shows in each state. The time picker shows only when
+  the viz spec has a valid `data.range`. Thus the time picker does not show in the `error` state of a viz spec that
+  is not valid, for example with `invalid-spec`. A toolbar with `onRefresh` always has Refresh, so it is never
+  empty. Thus the user can use the controls of the App and Refresh after a chart fails, for example to pick another
+  chart.
+- `renderer.81` The element of `toolbarStart` is at the start of the toolbar. The time controls are at the end. The
+  toolbar is one row. If the row is too narrow, the element gets less width first, and the time controls keep their
+  width. The toolbar cuts the part of the element that does not fit.
+- `renderer.89` This is a rule for the App. The App makes its controls fit the width that the element gets
+  (`renderer.81`), so that the toolbar does not cut them.
+- `renderer.82` With no `onRefresh`, the Renderer shows no toolbar when the element has no child nodes. Each child
+  node counts, also a text node of white space or a comment. Thus the App removes each child node to empty the
+  element. When the App adds the first child node or removes the last one, the toolbar shows or goes, with no call
+  of `update`. Thus the App can give the element at each `render`, also when it has no controls to show yet.
 - `renderer.83` The toolbar is as high as its content. When the height of the toolbar changes, for example because
   the App changed the children of the element, the chart gets the new remaining height with no call of `update`.
 - `renderer.84` The Renderer puts the element into the toolbar. If the element is in the document, the Renderer
   moves it. The Renderer does not change the attributes or the children of the element. The App can change the
-  children at any time, with no call of `update`.
-- `renderer.85` If `toolbarStart` is not an `HTMLElement`, the Renderer does not use it, and writes the error to
+  children at any time, with no call of `update`. The element stays in the toolbar after each `update`, until
+  `destroy` (`renderer.86`).
+- `renderer.85` A `toolbarStart` that is `undefined` or `null` is the same as no `toolbarStart`, and the Renderer
+  writes no error. Thus the App can give a ref that is not set yet. If the App gives a `toolbarStart` that is not an
+  `HTMLElement`, or that is `el` or contains `el`, the Renderer does not use it. It writes the error to
   `console.error` with the prefix `grafana-viz:`. `render` does not throw for it (`renderer.3`).
-- `renderer.86` `destroy` takes the element out of the toolbar. It does not change the element. The App can use the
-  element again.
+- `renderer.86` `destroy` takes the element out of the toolbar of the handle, if the element is still in it. If the
+  element is in the toolbar of another handle (`renderer.87`), `destroy` does not move it. `destroy` does not change
+  the element. The App can use the element again.
 - `renderer.87` This is a rule for the App. The App gives an element to one handle at a time. To give it to another
   handle, the App first destroys the handle that has it. If two handles have the element, the handle that put it
   into its toolbar last shows it (`renderer.84`), and the other handle shows its toolbar without it.

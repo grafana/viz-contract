@@ -146,6 +146,19 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
   - Reset with no zoom, zoom out or pan before it calls `onRefresh` (`renderer.77`).
   - After a zoom and a Reset that the check answers with `setRefreshed(<id>, false)`, a second Reset does not
     call `onRefresh` (`renderer.77`).
+- `delivery.31` A CI check of the Renderer draws the `prometheus-line`, `no-data` and `error-invalid-spec` fixtures
+  with `toolbarStart`, with `onRefresh` and with no `onRefresh`. The element of `toolbarStart` starts with one
+  child node. It fails in these cases:
+  - The toolbar does not show the element, in a state of `renderer.80`.
+  - With `onRefresh`, Refresh does not show, in a state of `renderer.80`.
+  - With no `onRefresh`, the App removes the child node, and the toolbar still has a height. The App then adds a
+    child node, and the toolbar does not show (`renderer.82`).
+  - The App adds a child node that makes the toolbar higher, and the height of the chart does not change by the
+    same amount (`renderer.83`).
+  - After `update`, the element is not in the toolbar (`renderer.84`).
+  - After `destroy`, the element is still in `el`, or its attributes or its children changed (`renderer.86`).
+  - A `toolbarStart` that is `null` writes an error, or a `toolbarStart` that is a string or that contains `el`
+    makes `render` throw (`renderer.85`).
 - `delivery.13` A CI check of the App runs the test of `fixtures.15` for each set that has `message.json`. It also
   checks each answer of `state.27` with a Host that the test makes:
   - With `isError` `true`, and with a JSON-RPC error, the text box has exactly the text that the App sent.

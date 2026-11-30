@@ -50,9 +50,9 @@ export interface RenderOptions {
   /**
    * An element of the App that the Renderer shows at the start of its toolbar, for example a chart picker. The App
    * owns the element and its children, and can change them at any time. With no onRefresh, an element with no child
-   * nodes gives no toolbar (renderer.79 to renderer.87).
+   * nodes shows no toolbar. null is the same as no element (renderer.79 to renderer.89).
    */
-  toolbarStart?: HTMLElement;
+  toolbarStart?: HTMLElement | null;
 }
 
 export interface RenderHandle {
