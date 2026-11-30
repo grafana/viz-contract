@@ -24,7 +24,17 @@
     },
     "chart": {
       "type": "object",
-      "description": "The arguments of the query_datasource call of the chart, with its type."
+      "description": "The arguments of the query_datasource call of the chart, with its type.",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The chart, as the type of query_datasource."
+        }
+      }
     }
   },
   "minProperties": 2,

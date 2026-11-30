@@ -195,10 +195,11 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
 
   Arguments with `dashboardUid` and `title`, or with none of the two, do not validate.
 - `save.31` `chart` holds the tool arguments of the chart: the arguments of a `query_datasource` call. The schema
-  gives `chart` as an object only. When the tool is called, the Source checks `chart` against the schema of the
-  tool arguments, as in `tool.4`. `tool.10` applies to the queries of `chart`. `chart` must also have a `type`,
-  because the Source does not query (`save.35`), so it cannot pick the chart (`tool.18`). The `from` and the `to`
-  of `chart` give the time range of the save (`save.20`).
+  gives `chart` as an object that must have a `type`, and it gives no other part of `chart`. When the tool is
+  called, the Source checks `chart` against the schema of the tool arguments, as in `tool.4`. `tool.10` applies
+  to the queries of `chart`. `chart` must have a `type`, because the Source does not query (`save.35`), so it
+  cannot pick the chart (`tool.18`). The `from` and the `to` of `chart` give the time range of the save
+  (`save.20`).
 - `save.32` If the arguments do not validate, or `chart` does not pass the checks of `save.31`, the Source returns
   a tool error with the validation message. It does not read and does not write the dashboard.
 - `save.33` The Source checks the `options` and the `fieldConfig` of `chart` as in `tool.38` to `tool.40`, before
@@ -221,9 +222,14 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
 - `save.38` If Grafana refuses the write because the dashboard changed after the read, the Source returns the
   `save-conflict` tool error of `states.json`. The Source does not read and write a second time. A new call reads
   the dashboard again. Only the write of a dashboard that exists gives `save-conflict`. The write of a new
-  dashboard never gives it. For example, some Grafana versions refuse a new dashboard whose title is already in
-  its folder, with the same HTTP status as for a dashboard that changed. That is a tool error of `save.41`,
-  because a new save with the same title fails in the same way.
+  dashboard never gives it. The Source knows a dashboard that changed by the value that Grafana gives for it, and
+  not by the HTTP status alone. In v1, the value is the `status` `version-mismatch` of the body
+  ([errors.go](https://github.com/grafana/grafana/blob/main/pkg/services/dashboards/errors.go)). In v2, it is
+  the reason `Conflict` of the Kubernetes API
+  ([store.go](https://github.com/grafana/grafana/blob/main/pkg/storage/unified/apistore/store.go)). Another
+  refusal can have the same HTTP status. For example, Grafana 11.4 refuses a new dashboard whose title is
+  already in its folder with the `status` `name-exists`, and the v2 API refuses a name that exists with the
+  reason `AlreadyExists`. Each of these is a tool error of `save.41`, because a new save fails in the same way.
 - `save.39` If Grafana refuses the read or the write because the user does not have the permission, the Source
   returns the `save-forbidden` tool error.
 - `save.40` If the dashboard of `dashboardUid` or the folder of `folderUid` does not exist, the Source returns the
@@ -300,9 +306,9 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
   no white space, as `JSON.stringify` gives it. The order of the keys is free. The model then calls `save_chart`
   with these arguments (`save.57`), and the Host applies its own rules to a tool call of the model. The pattern
   also tells a model that has no `save_chart` tool to tell the user that save is not available, and not to save
-  the chart with another tool. Thus a server that does not list `save_chart` gets no panel from another tool
-  (`save.53`). The App does not get the result of that save. The model reads it (`save.45`). `state.26` and
-  `state.27` apply to the message.
+  the chart with another tool. Thus the pattern asks a model of a server that does not list `save_chart` not to
+  save the chart with another tool, but it cannot make sure of this (`save.53`). The App does not get the result
+  of that save. The model reads it (`save.45`). `state.26` and `state.27` apply to the message.
 - `save.55` If the text of `save.54` is longer than `maxSaveMessageChars`, the App does not show the control of
   `save.53`, and it sends no message. The length is in Unicode code points. `maxMessageChars` does not apply to
   this message, because the tool arguments of a chart with options or a long query are longer than a message
