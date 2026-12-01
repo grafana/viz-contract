@@ -31,6 +31,10 @@ specified.
      is then refused (`save.60`).
    - A dashboard of the v1 schema that has `rows` and no `panels` is older than the grid of Grafana. The save
      rules do not give the place of the saved panel in it (`save.66`).
+   - A save to a notebook that the user has open in Grafana can be lost. The open tab can write its own
+     notebook over the stored notebook, and that notebook does not have the saved panel (`save.75`). Grafana
+     adds a panel to an open notebook through the open tab. A Source cannot do that, and the save rules do not
+     prevent the loss.
 4. Open a dashboard panel. The App draws a panel of an existing dashboard from its panel JSON.
 5. Visualization suggestions. The core Grafana visualization suggestions replace `pick.json`, and the pick moves to
    the App.

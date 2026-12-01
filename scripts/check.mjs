@@ -626,7 +626,9 @@ else {
 const notebookCases = sets.includes('save-notebook') ? readJSON('fixtures/save-notebook/notebook.json').cases : undefined;
 if (!Array.isArray(notebookCases) || !isText(placeFile?.datasourceType)) fail('fixtures', 'no set save-notebook with the cases of notebook.json (fixtures.40)');
 else {
-  const panelSchema = ajv.getSchema('saved-panel.schema.json');
+  // The schema gives the saved panel of a dashboard. Its notebook definition gives the saved panel of a notebook.
+  const dashboardSchema = ajv.getSchema('saved-panel.schema.json');
+  const panelSchema = ajv.getSchema('saved-panel.schema.json#/$defs/notebook');
   const saved = [];
   notebookCases.forEach((c, i) => {
     const name = `save-notebook case ${i + 1}`;
@@ -650,6 +652,8 @@ else {
     const want = saveToDashboard(c.notebook ?? newNotebook(c.args.notebookTitle, range), panel, constants, { name: added[0], queryOptions });
     if (canonical(c.saved) !== canonical(want.dashboard)) return fail('fixtures', `${name}: saved is not the notebook of save.72 to save.76:\n${JSON.stringify(want.dashboard)}`);
     if (!panelSchema(c.saved.spec.elements[added[0]])) fail('fixtures', `${name}: the saved panel does not validate: ${errorText(panelSchema)}`);
+    // The saved panel of a dashboard has no time range (save.21), so the dashboard form must refuse one.
+    if (Object.keys(queryOptions).length && dashboardSchema(c.saved.spec.elements[added[0]])) fail('fixtures', `${name}: a saved panel with a time range validates as the saved panel of a dashboard (save.21)`);
     // epochs is the number of the from and the to of the chart that are epoch milliseconds (save.74).
     saved.push({ ...c, chart, kept: Object.keys(queryOptions).length > 0, epochs: [chart.from, chart.to].filter(isEpoch).length });
   });

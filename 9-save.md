@@ -380,6 +380,8 @@ The rules of a save apply to a save to a notebook, with the notebook in the plac
 (`save.60`), the data source (`save.61`), the parts of the saved panel (`save.62`), the write (`save.35` to
 `save.41`) and the App (`save.46` to `save.58`). The rules of this section give the differences.
 
+Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the saved panel of a notebook.
+
 - `save.70` The target of a save can be a notebook. The arguments give it in one of two ways:
   - `notebookUid`: a notebook that exists. The UID is the `name` of the `metadata` of the notebook. The URL of
     the notebook in Grafana has it.
@@ -402,8 +404,9 @@ The rules of a save apply to a save to a notebook, with the notebook in the plac
   these differences:
   - The name of the element is `panel-` and then 6 characters. Each character is a lowercase letter of ASCII or
     a digit. The Source picks the characters, and no other element of the notebook has the name. The name does
-    not come from the ID. The ID of a panel that the user removed can come again (`save.65`), and Grafana gives
-    a new element of a notebook a name that does not come again.
+    not come from the ID. Grafana names a new element from the title of the panel or from its kind, with a
+    counter, for example `panel-2`. A notebook that the user has open can have such an element that Grafana
+    did not store yet. A name with random characters is not one of those names.
   - `queryOptions` has the time range of the saved panel, if `save.74` gives one. Otherwise it is an empty
     object.
 
@@ -439,7 +442,16 @@ The rules of a save apply to a save to a notebook, with the notebook in the plac
 
   Grafana stores a notebook with an element that is not correct, and it gives no error. For example, it stores
   two panels with the same `id`. Thus the answer of the write does not show that the saved panel is correct.
-- `save.76` For a new notebook, the Source sets these fields, and Grafana gives the UID: `title` (the
+
+  The user can have the notebook open in Grafana at the time of the save. Grafana saves an open notebook by
+  itself, with the version that the tab read. After the save of the Source, the next change of the user in that
+  tab gets a conflict. Grafana then lets the user write the notebook of the tab over the stored notebook. The
+  notebook of the tab does not have the saved panel. Thus the saved panel can be lost, and nothing tells the
+  user or the Source. The Source cannot prevent this, because it cannot add the panel through the open tab, as
+  Grafana does (`future.md`).
+- `save.76` For a new notebook, the Source gives no `name` in the `metadata` of the write. It gives a
+  `generateName`, and Grafana makes the UID from it. Grafana refuses a write that has none of the two. The
+  Source sets these fields: `title` (the
   `notebookTitle` of the arguments), `timeSettings` with the `from` and the `to` of `save.23`, `elements` with
   the saved panel only, and `layout`: the `kind` `NotebookLayout`, and a `spec` whose `cells` has the item of
   the saved panel only (`save.73`). Each other field has the default of Grafana. The write of a new notebook

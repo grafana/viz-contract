@@ -251,7 +251,8 @@ are in `fixtures/`, one directory for each set.
     times, and a time range with one epoch time, which the saved panel keeps (`save.74`).
 
   A check makes sure that `saved` follows from `args` and `notebook`, and that the saved panel of each case
-  validates against `schemas/saved-panel.schema.json`.
+  validates against the `notebook` definition of `schemas/saved-panel.schema.json`. A saved panel that keeps a
+  time range must not validate as the saved panel of a dashboard (`save.21`).
 
 ## Conformance tests
 
