@@ -146,13 +146,12 @@ The user can download a PNG image of the chart, or send it to the conversation. 
   `file:///<name>.png`. The Host takes the name of the file from the `uri`.
 - `state.32` `<name>` is `panel.title` of the viz spec. With no title, it is `panel.type`. The App does these
   steps in order:
-  1. It removes the characters of steps 1 and 2 of `state.23`.
+  1. It removes the characters of steps 1 and 2 of `state.23`. It also removes each surrogate that has no pair,
+     because `encodeURIComponent` throws for it.
   2. It replaces each run of white space with one `-`, and each of `/ \ : * ? " < > |` with one `-`. White space
      is each character of the Unicode general category Zs. Step 1 already removed the other white space, for
      example a line break.
-  3. If the name is then longer than `maxTitleChars`, it cuts the name to `maxTitleChars`. The length is in
-     Unicode code points.
-  4. If the name is then empty, it is `chart`.
+  3. If the name is then empty, it is `chart`.
 
   The App writes `<name>` to the `uri` with percent-encoding, as `encodeURIComponent` gives it. Thus a `#` or a
   `%` of the title does not change the `uri`.

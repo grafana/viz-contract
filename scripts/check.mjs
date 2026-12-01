@@ -581,8 +581,8 @@ for (const [part, test] of [
 ]) {
   if (!test()) fail('fixtures', `no save-time-range case with ${part} (fixtures.30)`);
 }
-// The sets with a title of the data source and with no title have an image.json (fixtures.4).
-for (const set of ['hostile-message', 'message-no-title']) if (!fs.existsSync(path.join(FIX, set, 'image.json'))) fail('fixtures', `no ${set}/image.json (fixtures.4)`);
+// The sets with a title of the data source, with no title and with a title that gives no name have an image.json (fixtures.4).
+for (const set of ['hostile-message', 'message-no-title', 'image-hidden-title']) if (!fs.existsSync(path.join(FIX, set, 'image.json'))) fail('fixtures', `no ${set}/image.json (fixtures.4)`);
 // The cases of the set save-place (fixtures.39): the dashboard of the write of a save (save.61 to save.69).
 const placeFile = sets.includes('save-place') ? readJSON('fixtures/save-place/place.json') : undefined;
 if (!Array.isArray(placeFile?.cases) || !isText(placeFile.datasourceType)) fail('fixtures', 'no set save-place with a datasourceType and the cases of place.json (fixtures.39)');

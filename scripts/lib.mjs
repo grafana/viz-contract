@@ -497,10 +497,10 @@ const quotedValue = (value, constants) => {
 
 // The values of the image controls for a viz spec: the name of the downloaded file, the uri of ui/download-file
 // (state.32), and the text of the message (state.35). patterns is the messages list of registry/messages.json.
-// After shown, \s matches only the category Zs.
+// With the u flag, \p{Cs} matches only a surrogate that has no pair. After shown, \s matches only the category Zs.
 export function imageValues(spec, constants, patterns) {
   const chart = spec.panel.title ?? spec.panel.type;
-  const name = [...shown(chart).replace(/\s+|[/\\:*?"<>|]/g, '-')].slice(0, constants.maxTitleChars.value).join('') || 'chart';
+  const name = shown(chart).replace(/\p{Cs}/gu, '').replace(/\s+|[/\\:*?"<>|]/g, '-') || 'chart';
   const values = {
     chart: quotedValue(chart, constants),
     from: new Date(spec.data.range.from).toISOString(),

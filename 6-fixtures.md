@@ -58,9 +58,13 @@ are in `fixtures/`, one directory for each set.
     of `state.25`. A case with `renderer` `true` is a point of `spec.json`. A case with `renderer` `false` tests
     the App only. Its series or its point can be absent from `spec.json`, for example a category x, because the
     App uses the `request` as it is. `image.json` has the values for this title (`state.32`, `state.35`). The
-    title has a `#` and a `%`, so the `uri` has their percent-encoding.
+    title has a `#` and a `%`, so the `uri` has their percent-encoding. It also has two spaces with U+202E
+    between them, so the file name has one `-` for them.
   - `message-no-title`: the same files, with no `panel.title`. The text has the panel type (`state.22`), and so
     has the file name (`state.32`).
+  - `image-hidden-title`: the `spec.json` and the `state.json` of `message-no-title` with a `panel.title`, and an
+    `image.json`. The title has only U+200B and a surrogate with no pair, so the file name is `chart`
+    (`state.32`).
   - `too-large`: the set has `args.json` and `meta.json` only. The test makes the response at run time: it repeats
     the frames of `prometheus-line` with new label values until the tool result is larger than `maxResultBytes`.
     The expected result is the `too-large` tool error.

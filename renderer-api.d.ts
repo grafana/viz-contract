@@ -70,7 +70,8 @@ export interface RenderHandle {
   setAnnotated(id: string, ok: boolean, error?: string): void;
   /**
    * Gives a PNG image of the title, the chart, the legend and the notices, as the user sees them (renderer.90 to
-   * renderer.95). The promise rejects when the state is not ready, and after destroy. toImage does not throw.
+   * renderer.95). The promise rejects when the state is not ready, after destroy, and when update or destroy
+   * comes before it settles. toImage does not throw.
    */
   toImage(): Promise<ChartImage>;
   /** Removes the chart and its listeners. */

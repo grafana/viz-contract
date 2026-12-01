@@ -258,6 +258,8 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     image is longer than `maxImageSidePx`, or it is shorter by more than one pixel (`renderer.93`).
   - The promise does not reject with the `no-data` fixture, with the `error-all-queries-failed` fixture, or after
     `destroy` (`renderer.94`).
+  - The check calls `update` or `destroy` in the same task as `toImage`, and the promise does not reject
+    (`renderer.94`).
 - `delivery.33` This is a check for an App that can show Download image or Send image to chat (`state.28`). If
   the App shows a control only with a setting, the check turns the setting on. The check covers only the controls
   that the App can show. An App that can show none skips the check. A CI check of the App runs the test of
