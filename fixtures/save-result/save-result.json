@@ -2,7 +2,7 @@
   "content": [
     {
       "type": "text",
-      "text": "Saved timeseries as panel 7 (timeseries) of the dashboard save-target.\nTitle: HTTP overview\nURL: http://localhost:3000/d/save-target?from=now-15m&to=now\nOptions not saved: options.animation.enabled, fieldConfig.defaults.custom.axisSoftMin."
+      "text": "Saved timeseries as panel 7 (timeseries) of the dashboard save-target.\nTitle: HTTP overview\nURL: http://localhost:3000/d/save-target?from=now-15m&to=now\nOptions not saved: options.animation.enabled, fieldConfig.defaults.custom.axisSoftMin.\nThe panel is in a collapsed row. Open the row to see the panel."
     }
   ],
   "structuredContent": {
@@ -13,7 +13,8 @@
     },
     "panel": {
       "id": 7,
-      "type": "timeseries"
+      "type": "timeseries",
+      "inCollapsedRow": true
     },
     "dropped": [
       "options.animation.enabled",

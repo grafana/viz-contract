@@ -21,7 +21,7 @@ are in `fixtures/`, one directory for each set.
 | `options-result.json` | The expected tool result of `get_chart_options` | Source |
 | `retry-args.json` | The expected tool arguments of the second call of a refresh | App |
 | `save-args.json` | The arguments of `save_chart` | Source, App |
-| `grafana.json` | The answers of the fake Grafana to a save: `read` for the read of the dashboard, and `write` for the write of the dashboard. An answer is `ok`, `conflict`, `forbidden` or `not-found` | Source |
+| `grafana.json` | The answers of the fake Grafana to a save: `read` for the read of the dashboard, and `write` for the write of the dashboard. An answer is `ok`, `conflict`, `forbidden` or `not-found`. The file can also have `version`: the version of the fake Grafana, or `null` when the Source cannot read it | Source |
 | `save-result.json` | The expected result of `save_chart`, or the expected tool error | Source, App |
 | `save-retry-args.json` | The expected arguments of the second call of a save | App |
 | `core-panel.json` | `cases`: a list. Each case has a `description`, a `chart`, the `panel` of that chart, the expected `core` (the core panel, or `null` for a chart with no core panel) and the expected `dropped` list | Source |
@@ -29,6 +29,8 @@ are in `fixtures/`, one directory for each set.
 | `core-version.json` | `cases`: a list. Each case has a `description`, a `version` (the version of the Grafana of the save, or `null` when the Source cannot read it) and the expected `result`: `allowed`, `older` or `not-known` | Source |
 | `time-range.json` | `cases`: a list. Each case has a `description`, `args` (the `from` and the `to` of the tool arguments of a save, or none of them), the expected `dashboard` (the `from` and the `to` of a new dashboard) and the expected `url` (the values of the query parameters `from` and `to`) | Source |
 | `available.json` | `cases`: a list. Each case has a `description`, `listed` (`true` when the server lists `save_chart`), `actions` (the Grafana actions of the user, each with the list of its scopes, or `null` when the Source cannot read them) and the expected `available` (the `available` of the `save` of the tool result) | Source |
+| `place.json` | `datasourceType` (the type of the data source of each chart), and `cases`: a list. Each case has a `description`, `args` (the arguments of `save_chart`), `dashboard` (the dashboard before the save) or `newDashboard` (the schema that the fake Grafana writes for a new dashboard: `v1`, or the API version of the v2 schema), and the expected `saved` (the dashboard of the write). A case whose saved panel is in a collapsed row also has `inCollapsedRow` with the value `true` | Source |
+| `notebook.json` | `cases`: a list. Each case has a `description`, `args` (the arguments of `save_chart`), `notebook` (the notebook before the save, or none for a new notebook) and the expected `saved` (the notebook of the write) | Source |
 
 - `fixtures.1` A set has only the files that its tests need. For example, a pick set has no `request.json`.
 - `fixtures.2` `args.json`, `spec.json` and a `result.json` that holds a tool result validate against their schemas.
@@ -144,7 +146,7 @@ are in `fixtures/`, one directory for each set.
   - A relative value with a character that the URL percent-encodes.
 - `fixtures.31` One set or more for each tool error of `save_chart` that has a code in `states.json`. Each set
   has `save-args.json`, and its `save-result.json` is the expected tool error. The `type` of each `chart` is the
-  chart of the set `prometheus-line`.
+  chart of the set `prometheus-line`, but not in the set `save-no-core-panel`.
   - `save-conflict`: a dashboard that exists. The write gets the answer `conflict` (`save.38`). The set also has
     `args.json`. It is the `args.json` of the set `prometheus-line`, which has no `type`. The `chart` of
     `save-args.json` is these arguments with the chart of that set as `type` (`save.48`).
@@ -157,22 +159,44 @@ are in `fixtures/`, one directory for each set.
     `invalid-options` tool error (`save.33`). The set has no `grafana.json`, because the Source does not read the
     dashboard. `save-retry-args.json` is `save-args.json` with a `chart` that has no `options` and no
     `fieldConfig` (`save.51`).
-- `fixtures.35` Three sets for a save that works, one for each kind of target (`save.30`). Each set has
-  `save-args.json` and `save-result.json` only. `save-result.json` is a result: one text item and the structured
-  content (`save.42` to `save.45`).
+  - `save-no-core-panel`: the `type` of the `chart` is `streamgraph`, a chart with no core panel (`save.7`,
+    `save.60`). The set has no `grafana.json`, because the Source makes no request to Grafana. Only the Source
+    test uses this set, because the App test draws the chart of the set `prometheus-line` (`fixtures.33`).
+  - `save-old-grafana`: a dashboard that exists. The `version` of `grafana.json` is older than `coreVersion`
+    (`save.9`, `save.60`). `grafana.json` has no `read` and no `write`, because the Source does not read the
+    dashboard.
+  - `save-unknown-grafana`: a new dashboard. The `version` of `grafana.json` is `null`, so the Source cannot
+    read the version (`save.9`, `save.60`). `grafana.json` has no `write`.
+  - `save-no-notebooks`: a notebook that exists. The `version` of `grafana.json` is older than `coreVersion`,
+    so it is also older than `notebookVersion`. The expected tool error is `save-no-notebooks`, and not
+    `save-old-grafana` (`save.71`). `grafana.json` has no `read` and no `write`, because the Source does not
+    read the notebook.
+  - `save-conflict-notebook`: a notebook that exists. The write gets the answer `conflict`. `<kind>` is
+    `notebook` (`save.75`).
+  - `save-not-found-notebook`: the read of the notebook gets the answer `not-found`. `<kind>` is `notebook`
+    (`save.75`). The `version` of `grafana.json` is `notebookVersion`, because a fake Grafana with no `version`
+    has the version `coreVersion` (`fixtures.32`).
+- `fixtures.35` Four sets for a save that works, one for each kind of target (`save.30`, `save.70`). Each set
+  has `save-args.json` and `save-result.json` only. `save-result.json` is a result: one text item and the
+  structured content (`save.42` to `save.45`).
   - `save-result`: a dashboard that exists. The saved panel is the core panel of the chart. The `chart` has
     options that the core panel gets, and one option of `options` and one of `fieldConfig.defaults` that it
     drops, so `dropped` has two paths in the order of `save.5`. `dashboard.url` has the time range of the
-    `chart` (`save.43`).
-  - `save-result-new`: a new dashboard with no folder. The saved panel is the panel of the chart, so `dropped`
-    is empty, and the text has no line for it.
+    `chart` (`save.43`). The `panel` has `inCollapsedRow`, so the text has the line for it (`save.79`). The
+    `panel` of the other two sets has none.
+  - `save-result-new`: a new dashboard with no folder. The `chart` has no option that the core panel drops, so
+    `dropped` is empty, and the text has no line for it.
   - `save-result-new-folder`: a new dashboard in a folder. `dashboard` has no `url`, so the text has no line for
     it.
+  - `save-result-notebook`: a notebook that exists. The result has `notebook` in the place of `dashboard`, and
+    `notebook.url` has the time range of the `chart` (`save.77`).
 
   Only the App test uses these sets (`fixtures.33`, `fixtures.34`). The Source test does not, because a set does
-  not give the dashboard that the ID of the saved panel comes from. A check makes sure that the text,
-  `dashboard.url` and `dropped` follow from the structured content and the `chart`, and that the `dashboard` is
-  the target of the arguments: the `uid` of `dashboardUid`, or the `title` of a new dashboard.
+  not give the dashboard that the ID of the saved panel comes from. The set `save-place` gives it
+  (`fixtures.39`). A check makes sure that the text, `dashboard.url` or `notebook.url`, and `dropped` follow
+  from the structured content and the `chart`, and that the `dashboard` or the `notebook` is the target of the
+  arguments: the `uid` of a target that exists, or the title of a new one. The check does not make sure of
+  `inCollapsedRow`, because a set does not give the dashboard.
 - `fixtures.36` Two sets for the `save` of the tool result (`tool.51`). Each set has `args.json`, `result.json`
   and `spec.json` only. `args.json` and `spec.json` are the files of the set `epoch-range`. `result.json` is the
   `result.json` of that set with a `save`. Thus `spec.json` has no `save` (`save.58`). Only the App test uses
@@ -191,6 +215,61 @@ are in `fixtures/`, one directory for each set.
   - Other actions only, and no action.
   - Actions that the Source cannot read.
   - A server that does not list `save_chart`, with a user who has `dashboards:write`.
+- `fixtures.39` One `save-place` set. It has `place.json` only. For each case, the Source test gives `args` to
+  `save_chart`, with the `chart-options.json` of the set `options`, as in `fixtures.18`. The fake Grafana has
+  the version `coreVersion`, and the data source of `datasourceUid` with the type `datasourceType`. With a
+  `dashboard`, the fake Grafana gives it to the read of the dashboard. A dashboard of the v1 schema is the
+  dashboard JSON, and its `uid` is `dashboardUid`. A dashboard of the v2 schema is an object with `apiVersion`,
+  `kind`, `metadata` and `spec`, and the `name` of its `metadata` is `dashboardUid`. With no `dashboard`, the
+  arguments have a `title`, and the fake Grafana writes the schema of `newDashboard` for a new dashboard. The
+  dashboard of the write must equal `saved` (`save.61` to `save.69`). In the v2 schema, the test compares only
+  `apiVersion`, `kind` and `spec`, and the `name` and the `resourceVersion` of `metadata` if `saved` has a
+  `metadata`. For a new dashboard of the v2 schema, `saved` has only the fields of the `spec` that `save.69`
+  gives: `title`, `timeSettings` with `from` and `to`, `elements` and `layout`. The test compares only these
+  fields of the `spec`, and it does not compare `metadata`. Thus a Source can give each other field the value
+  that its Grafana needs. The `panel` of the result must have the `id` and the `type` of the saved panel of
+  `saved` (`save.42`). If the case has `inCollapsedRow`, the `panel` must have `inCollapsedRow` with the value
+  `true`. Otherwise it must have none (`save.79`). The cases cover these parts:
+  - The v1 schema: a dashboard whose lowest row is open, and whose lowest panel is not the last object of
+    `panels`. A dashboard whose lowest row is collapsed, and whose largest ID is in that row. A dashboard whose
+    lowest row is collapsed and has no `panels` (`save.65`, `save.66`). A dashboard with no `panels`. A new
+    dashboard (`save.69`).
+  - The v2 schema: a `GridLayout` whose lowest item is not the last item, an `AutoGridLayout`, a `RowsLayout`
+    and a `TabsLayout`, with a layout in the layout of a row of a tab (`save.67`). A `RowsLayout` with no row.
+    A last row that is collapsed, and a row that is not (`save.79`). An element that has the name of the next
+    ID (`save.65`). A new dashboard (`save.69`).
+  - The saved panel: in each schema, a chart with a title and a chart with no title. An option that the core
+    panel drops, and an override. A query with `hide`, with `maxDataPoints` and with its own `datasource`
+    (`save.62` to `save.64`).
+
+  A check makes sure that `saved` and `inCollapsedRow` follow from `args`, `dashboard` and `newDashboard`, that
+  the saved panel of each case validates against `schemas/saved-panel.schema.json`, and that the cases cover
+  each of these parts.
+- `fixtures.40` One `save-notebook` set. It has `notebook.json` only. For each case, the Source test gives
+  `args` to `save_chart`, as in `fixtures.39`. The fake Grafana has the version `notebookVersion`, and the data
+  source of `datasourceUid` with the `datasourceType` of the set `save-place`. With a `notebook`, the fake
+  Grafana gives it to the read of the notebook, and the `name` of its `metadata` is `notebookUid`. With no
+  `notebook`, the arguments have a `notebookTitle`. The fake Grafana then refuses a write that has no
+  `generateName` in its `metadata`, as Grafana does. The test also fails if that write has a `name`
+  (`save.76`). The value of `generateName` is free, so the test does not compare it.
+
+  The Source picks the name of the element of the saved panel (`save.72`). The test finds it: it is the one
+  element of the notebook of the write that `notebook` does not have. The name must have the form of `save.72`.
+  The test then replaces that name with the name of the new element of `saved`, in `elements` and in the item
+  of the layout. After that, the notebook of the write must equal `saved` (`save.72` to `save.76`). The test
+  compares only `apiVersion`, `kind` and `spec`, and the `name` and the `resourceVersion` of `metadata` if
+  `saved` has a `metadata`. The `panel` of the result must have the `id` and the `type` of the saved panel
+  (`save.42`), and no `inCollapsedRow` (`save.77`). The cases cover these parts:
+  - A notebook that exists, with an element that is not a panel, and with a panel that is not the last cell
+    (`save.72`, `save.73`).
+  - A new notebook (`save.76`).
+  - A relative time range and a duration, which the saved panel does not keep. A time range with two epoch
+    times, and a time range with one epoch time, which the saved panel keeps (`save.74`).
+
+  A check makes sure that `saved` follows from `args` and `notebook`, and that the saved panel of each case
+  validates against the `notebook` definition of `schemas/saved-panel.schema.json`. A saved panel that keeps a
+  time range must not validate as the saved panel of a dashboard (`save.21`). The check also makes sure that
+  the cases cover each of these parts.
 
 ## Conformance tests
 
@@ -218,14 +297,21 @@ are in `fixtures/`, one directory for each set.
   `read` of `grafana.json` to the read of the dashboard, and the answer `write` to the write of the dashboard.
   For `conflict`, `forbidden` and `not-found`, it answers as Grafana does in that case. For the `read` `ok`, it
   gives a dashboard that the test makes, with the UID of the arguments. `grafana.json` has a `read` only if the
-  arguments have a `dashboardUid`, and it has a `write` only if the Source can get to the write. The test runs a
-  set that has a `read` two times: with a dashboard of the v1 schema, and with a dashboard of the v2 schema
-  (`save.37`). The tool result must equal `save-result.json`. With no `grafana.json`, the Source must make no
-  request to Grafana. With no `write`, it must make no write. `save-args.json` and `save-retry-args.json`
-  validate against the schema of the arguments of `save_chart`.
+  arguments have a `dashboardUid` or a `notebookUid` and the Source can get to the read, and it has a `write`
+  only if the Source can get to the write. The fake Grafana has the `version` of `grafana.json` as its
+  version. With no `version`, it has the version `coreVersion`. It has the data source of `datasourceUid`,
+  with the `datasourceType` of the set `save-place` (`save.61`), and it writes the v1 schema for a new
+  dashboard (`save.69`). The test runs a set that has a `read` two times: with a dashboard of the v1 schema,
+  and with a dashboard of the v2 schema (`save.37`). It runs a set whose target is a notebook one time, with a
+  notebook that the test makes (`save.75`). The tool result must equal `save-result.json`. With no
+  `grafana.json`, the Source must make no request to Grafana. With no `write`, it must make no write.
+  `save-args.json` and `save-retry-args.json` validate against the schema of the arguments of `save_chart`.
 - `fixtures.33` This test and the test of `fixtures.34` are for an App that can show the Save control
   (`save.46`). If the App shows the control only with a setting, the test turns the setting on. An App that
-  cannot show the control skips both tests (`delivery.28`). For a set with `save-args.json`, the App test draws
+  cannot show the control skips both tests (`delivery.28`). The two tests do not use the set
+  `save-no-core-panel` (`fixtures.31`). An App that leaves the notebook out of its form (`save.78`) skips each
+  set whose `save-args.json` has a `notebookUid` or a `notebookTitle`. For each other set with
+  `save-args.json`, the App test draws
   the chart of the set `prometheus-line` with the `result.json` of that set. The test adds a `save` with the
   `available` `true` to that tool result, so the App shows the Save control (`save.58`). If the set has
   `args.json`, the last tool arguments of the App are `args.json`. Otherwise they are the `chart` of
@@ -234,15 +320,18 @@ are in `fixtures/`, one directory for each set.
   `save-retry-args.json`, the App must call `save_chart` a second time, and the arguments of that call must
   equal `save-retry-args.json` (`save.51`). Otherwise the App must make no second call. If `save-result.json`
   is a tool error, the App must show the message of the tool error (`save.52`). If it is a result, the App must
-  show the title of the dashboard, a link to `dashboard.url` and each path of `dropped` (`save.50`).
-- `fixtures.34` For a set with `save-args.json`, the App test also runs the save of `fixtures.33` with a Host
-  that answers the call of `save_chart` with a JSON-RPC error. The App must send no message before the user uses
-  the control of `save.53`. Then it must send one message. The text must be the `save-chart` pattern of
-  `messages.json`, and its `<arguments>` must be JSON with no white space that equals `save-args.json`
-  (`save.54`). Thus the text of each set is not longer than `maxSaveMessageChars`.
+  show the title of the dashboard or the notebook, a link to `dashboard.url` or `notebook.url`, and each path
+  of `dropped` (`save.50`, `save.78`). If `panel` has `inCollapsedRow`, the App must also tell the user that
+  the panel is in a collapsed row (`save.79`).
+- `fixtures.34` For each set that the test of `fixtures.33` uses, the App test also runs the save of
+  `fixtures.33` with a Host that answers the call of `save_chart` with a JSON-RPC error. The App must send no
+  message before the user uses the control of `save.53`. Then it must send one message. The text must be the
+  `save-chart` pattern of `messages.json`, and its `<arguments>` must be JSON with no white space that equals
+  `save-args.json` (`save.54`). Thus the text of each set is not longer than `maxSaveMessageChars`.
 - `fixtures.9` The App test gives `args.json` and `result.json` to the App. The viz spec must equal `spec.json`.
 - `fixtures.37` In the test of `fixtures.9`, an App that can show the Save control (`save.46`) must show the
-  control if `result.json` has a `save` whose `available` is `true` (`save.58`). Otherwise it must show none. If
+  control if `result.json` has a `save` whose `available` is `true` (`save.58`), and the chart that the user
+  sees has a core panel (`save.80`). Otherwise it must show none. If
   the App shows the control only with a setting, the test turns the setting on, as in `fixtures.33`. Thus the
   App shows the control for the set `save-available`. It shows no control for the set `save-not-available`, and
   for a set whose `result.json` has no `save`, for example `prometheus-line`. An App that cannot show the
@@ -260,6 +349,11 @@ are in `fixtures/`, one directory for each set.
     `save-available`. The App must then show the control.
   - A refresh that fails, one time for each set: the test answers the call with a tool error of `refresh.11`.
     The control must stay as it was before the refresh.
+
+  The test also picks a chart with the set `save-available`. The chart of its `result.json` has a core panel,
+  and its `alternatives` have a chart with no core panel, for example `funnel`. The user picks that alternative.
+  The App must then show no Save control (`save.80`). Then the user picks the chart of `result.json` again, and
+  the App must show the control.
 - `fixtures.10` The Renderer test draws `spec.json`. The value of `onState` must equal `state.json`.
 - `fixtures.11` Before a consumer copies a set into another repository, it makes sure that no recorded response
   has a secret, an internal host name or a private URL.

@@ -1,0 +1,749 @@
+{
+  "datasourceType": "prometheus",
+  "cases": [
+    {
+      "description": "a dashboard of the v1 schema. The lowest row is collapsed, it is not the last panel of the list, and the largest ID is in that row. The saved panel is the last object of the panels of that row, below its last panel. The chart has a title, a unit, one option that the core panel drops, an override, a query with maxDataPoints, and a query with hide and its own datasource",
+      "args": {
+        "dashboardUid": "save-target",
+        "chart": {
+          "datasourceUid": "lgtm-prometheus",
+          "queries": [
+            { "refId": "A", "expr": "sum by (handler) (rate(grafana_http_request_duration_seconds_count[5m]))", "legendFormat": "{{handler}}", "maxDataPoints": 500 },
+            { "refId": "B", "expr": "up", "legendFormat": "{{job}}", "hide": true, "datasource": { "uid": "lgtm-prometheus" } }
+          ],
+          "from": "now-15m",
+          "to": "now",
+          "unit": "reqps",
+          "type": "timeseries",
+          "title": "Requests by handler",
+          "options": { "lineWidth": 2, "animation": { "enabled": false } },
+          "fieldConfig": {
+            "defaults": { "min": 0 },
+            "overrides": [{ "matcher": { "id": "byName", "options": "/api/health" }, "properties": [{ "id": "custom.lineStyle", "value": { "fill": "dash" } }] }]
+          }
+        }
+      },
+      "dashboard": {
+        "uid": "save-target",
+        "title": "HTTP overview",
+        "version": 4,
+        "schemaVersion": 42,
+        "time": { "from": "now-6h", "to": "now" },
+        "panels": [
+          { "id": 2, "type": "timeseries", "title": "Latency", "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 } },
+          {
+            "id": 1,
+            "type": "row",
+            "title": "Details",
+            "collapsed": true,
+            "gridPos": { "x": 0, "y": 8, "w": 24, "h": 1 },
+            "panels": [{ "id": 9, "type": "table", "title": "Requests", "gridPos": { "x": 0, "y": 9, "w": 24, "h": 8 } }]
+          },
+          { "id": 3, "type": "stat", "title": "Errors", "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 } }
+        ]
+      },
+      "saved": {
+        "uid": "save-target",
+        "title": "HTTP overview",
+        "version": 4,
+        "schemaVersion": 42,
+        "time": { "from": "now-6h", "to": "now" },
+        "panels": [
+          { "id": 2, "type": "timeseries", "title": "Latency", "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 } },
+          {
+            "id": 1,
+            "type": "row",
+            "title": "Details",
+            "collapsed": true,
+            "gridPos": { "x": 0, "y": 8, "w": 24, "h": 1 },
+            "panels": [
+              { "id": 9, "type": "table", "title": "Requests", "gridPos": { "x": 0, "y": 9, "w": 24, "h": 8 } },
+              {
+                "id": 10,
+                "type": "timeseries",
+                "pluginVersion": "12.3.0",
+                "title": "Requests by handler",
+                "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" },
+                "targets": [
+                  { "refId": "A", "expr": "sum by (handler) (rate(grafana_http_request_duration_seconds_count[5m]))", "legendFormat": "{{handler}}", "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } },
+                  { "refId": "B", "expr": "up", "legendFormat": "{{job}}", "hide": true, "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } }
+                ],
+                "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                "fieldConfig": {
+                  "defaults": { "custom": { "stacking": { "mode": "none" }, "spanNulls": false, "lineWidth": 2 }, "min": 0, "unit": "reqps" },
+                  "overrides": [{ "matcher": { "id": "byName", "options": "/api/health" }, "properties": [{ "id": "custom.lineStyle", "value": { "fill": "dash" } }] }]
+                },
+                "gridPos": { "x": 0, "y": 17, "w": 24, "h": 8 }
+              }
+            ]
+          },
+          { "id": 3, "type": "stat", "title": "Errors", "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 } }
+        ]
+      },
+      "inCollapsedRow": true
+    },
+    {
+      "description": "a dashboard of the v1 schema whose lowest row is open. The lowest panel is not the last panel of the list, so the saved panel is the last object of the panels of the dashboard, below the lowest panel. The chart has a title",
+      "args": {
+        "dashboardUid": "save-open-row",
+        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries", "title": "Up" }
+      },
+      "dashboard": {
+        "uid": "save-open-row",
+        "title": "Open row",
+        "version": 2,
+        "schemaVersion": 42,
+        "panels": [
+          { "id": 1, "type": "row", "title": "Overview", "collapsed": false, "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 } },
+          { "id": 2, "type": "timeseries", "title": "Latency", "gridPos": { "x": 0, "y": 1, "w": 12, "h": 10 } },
+          { "id": 3, "type": "stat", "title": "Errors", "gridPos": { "x": 12, "y": 1, "w": 12, "h": 6 } }
+        ]
+      },
+      "saved": {
+        "uid": "save-open-row",
+        "title": "Open row",
+        "version": 2,
+        "schemaVersion": 42,
+        "panels": [
+          { "id": 1, "type": "row", "title": "Overview", "collapsed": false, "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 } },
+          { "id": 2, "type": "timeseries", "title": "Latency", "gridPos": { "x": 0, "y": 1, "w": 12, "h": 10 } },
+          { "id": 3, "type": "stat", "title": "Errors", "gridPos": { "x": 12, "y": 1, "w": 12, "h": 6 } },
+          {
+            "id": 4,
+            "type": "timeseries",
+            "pluginVersion": "12.3.0",
+            "title": "Up",
+            "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" },
+            "targets": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}", "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } }],
+            "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+            "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] },
+            "gridPos": { "x": 0, "y": 11, "w": 24, "h": 8 }
+          }
+        ]
+      }
+    },
+    {
+      "description": "a dashboard of the v1 schema whose lowest row is collapsed and has no panels list. The Source adds the list, and the saved panel is below the row. The chart has no title",
+      "args": {
+        "dashboardUid": "save-empty-row",
+        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries" }
+      },
+      "dashboard": {
+        "uid": "save-empty-row",
+        "title": "Empty row",
+        "version": 3,
+        "schemaVersion": 42,
+        "panels": [
+          { "id": 2, "type": "stat", "title": "Errors", "gridPos": { "x": 0, "y": 0, "w": 24, "h": 4 } },
+          { "id": 1, "type": "row", "title": "Details", "collapsed": true, "gridPos": { "x": 0, "y": 4, "w": 24, "h": 1 } }
+        ]
+      },
+      "saved": {
+        "uid": "save-empty-row",
+        "title": "Empty row",
+        "version": 3,
+        "schemaVersion": 42,
+        "panels": [
+          { "id": 2, "type": "stat", "title": "Errors", "gridPos": { "x": 0, "y": 0, "w": 24, "h": 4 } },
+          {
+            "id": 1,
+            "type": "row",
+            "title": "Details",
+            "collapsed": true,
+            "gridPos": { "x": 0, "y": 4, "w": 24, "h": 1 },
+            "panels": [
+              {
+                "id": 3,
+                "type": "timeseries",
+                "pluginVersion": "12.3.0",
+                "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" },
+                "targets": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}", "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } }],
+                "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] },
+                "gridPos": { "x": 0, "y": 5, "w": 24, "h": 8 }
+              }
+            ]
+          }
+        ]
+      },
+      "inCollapsedRow": true
+    },
+    {
+      "description": "a dashboard of the v1 schema with no panels list. The chart has no title",
+      "args": {
+        "dashboardUid": "save-empty",
+        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries" }
+      },
+      "dashboard": { "uid": "save-empty", "title": "Empty", "version": 1, "schemaVersion": 42 },
+      "saved": {
+        "uid": "save-empty",
+        "title": "Empty",
+        "version": 1,
+        "schemaVersion": 42,
+        "panels": [
+          {
+            "id": 1,
+            "type": "timeseries",
+            "pluginVersion": "12.3.0",
+            "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" },
+            "targets": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}", "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } }],
+            "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+            "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] },
+            "gridPos": { "x": 0, "y": 0, "w": 24, "h": 8 }
+          }
+        ]
+      }
+    },
+    {
+      "description": "a dashboard of the v2 schema with a grid layout. The lowest item is not the last item. The largest ID is 2, and an element has the name panel-3, so the ID of the saved panel is 4. The chart has a title, and a query with hide",
+      "args": {
+        "dashboardUid": "save-grid",
+        "chart": {
+          "datasourceUid": "lgtm-prometheus",
+          "queries": [
+            { "refId": "A", "expr": "sum by (handler) (rate(grafana_http_request_duration_seconds_count[5m]))", "legendFormat": "{{handler}}", "maxDataPoints": 500 },
+            { "refId": "B", "expr": "up", "legendFormat": "{{job}}", "hide": true, "datasource": { "uid": "lgtm-prometheus" } }
+          ],
+          "from": "now-15m",
+          "to": "now",
+          "unit": "reqps",
+          "type": "timeseries",
+          "title": "Requests by handler",
+          "options": { "lineWidth": 2, "animation": { "enabled": false } },
+          "fieldConfig": {
+            "defaults": { "min": 0 },
+            "overrides": [{ "matcher": { "id": "byName", "options": "/api/health" }, "properties": [{ "id": "custom.lineStyle", "value": { "fill": "dash" } }] }]
+          }
+        }
+      },
+      "dashboard": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Dashboard",
+        "metadata": { "name": "save-grid", "resourceVersion": "17" },
+        "spec": {
+          "title": "HTTP overview",
+          "elements": {
+            "panel-1": { "kind": "Panel", "spec": { "id": 1, "title": "Notes", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Notes" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } },
+            "panel-3": { "kind": "Panel", "spec": { "id": 2, "title": "Links", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Links" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } }
+          },
+          "layout": {
+            "kind": "GridLayout",
+            "spec": {
+              "items": [
+                { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 12, "height": 10, "element": { "kind": "ElementReference", "name": "panel-3" } } },
+                { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 0, "width": 12, "height": 6, "element": { "kind": "ElementReference", "name": "panel-1" } } }
+              ]
+            }
+          }
+        }
+      },
+      "saved": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Dashboard",
+        "metadata": { "name": "save-grid", "resourceVersion": "17" },
+        "spec": {
+          "title": "HTTP overview",
+          "elements": {
+            "panel-1": { "kind": "Panel", "spec": { "id": 1, "title": "Notes", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Notes" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } },
+            "panel-3": { "kind": "Panel", "spec": { "id": 2, "title": "Links", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Links" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } },
+            "panel-4": {
+              "kind": "Panel",
+              "spec": {
+                "id": 4,
+                "title": "Requests by handler",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [
+                      { "kind": "PanelQuery", "spec": { "refId": "A", "hidden": false, "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "sum by (handler) (rate(grafana_http_request_duration_seconds_count[5m]))", "legendFormat": "{{handler}}" } } } },
+                      { "kind": "PanelQuery", "spec": { "refId": "B", "hidden": true, "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up", "legendFormat": "{{job}}" } } } }
+                    ],
+                    "transformations": [],
+                    "queryOptions": {}
+                  }
+                },
+                "vizConfig": {
+                  "kind": "VizConfig",
+                  "group": "timeseries",
+                  "version": "12.3.0",
+                  "spec": {
+                    "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                    "fieldConfig": {
+                      "defaults": { "custom": { "stacking": { "mode": "none" }, "spanNulls": false, "lineWidth": 2 }, "min": 0, "unit": "reqps" },
+                      "overrides": [{ "matcher": { "id": "byName", "options": "/api/health" }, "properties": [{ "id": "custom.lineStyle", "value": { "fill": "dash" } }] }]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "layout": {
+            "kind": "GridLayout",
+            "spec": {
+              "items": [
+                { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 12, "height": 10, "element": { "kind": "ElementReference", "name": "panel-3" } } },
+                { "kind": "GridLayoutItem", "spec": { "x": 12, "y": 0, "width": 12, "height": 6, "element": { "kind": "ElementReference", "name": "panel-1" } } },
+                { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 10, "width": 24, "height": 8, "element": { "kind": "ElementReference", "name": "panel-4" } } }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "a dashboard of the v2 schema with a rows layout. The last row is collapsed, and its layout is a grid. The chart has no title",
+      "args": {
+        "dashboardUid": "save-rows",
+        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries" }
+      },
+      "dashboard": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Dashboard",
+        "metadata": { "name": "save-rows", "resourceVersion": "3" },
+        "spec": {
+          "title": "Rows",
+          "elements": {
+            "panel-1": { "kind": "Panel", "spec": { "id": 1, "title": "Notes", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Notes" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } },
+            "panel-2": { "kind": "Panel", "spec": { "id": 2, "title": "Links", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Links" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } }
+          },
+          "layout": {
+            "kind": "RowsLayout",
+            "spec": {
+              "rows": [
+                {
+                  "kind": "RowsLayoutRow",
+                  "spec": {
+                    "title": "Overview",
+                    "layout": { "kind": "GridLayout", "spec": { "items": [{ "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 24, "height": 8, "element": { "kind": "ElementReference", "name": "panel-1" } } }] } }
+                  }
+                },
+                {
+                  "kind": "RowsLayoutRow",
+                  "spec": {
+                    "title": "Details",
+                    "collapse": true,
+                    "layout": { "kind": "GridLayout", "spec": { "items": [{ "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 24, "height": 8, "element": { "kind": "ElementReference", "name": "panel-2" } } }] } }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "saved": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Dashboard",
+        "metadata": { "name": "save-rows", "resourceVersion": "3" },
+        "spec": {
+          "title": "Rows",
+          "elements": {
+            "panel-1": { "kind": "Panel", "spec": { "id": 1, "title": "Notes", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Notes" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } },
+            "panel-2": { "kind": "Panel", "spec": { "id": 2, "title": "Links", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Links" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } },
+            "panel-3": {
+              "kind": "Panel",
+              "spec": {
+                "id": 3,
+                "title": "",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [{ "kind": "PanelQuery", "spec": { "refId": "A", "hidden": false, "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up", "legendFormat": "{{job}}" } } } }],
+                    "transformations": [],
+                    "queryOptions": {}
+                  }
+                },
+                "vizConfig": {
+                  "kind": "VizConfig",
+                  "group": "timeseries",
+                  "version": "12.3.0",
+                  "spec": {
+                    "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                    "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] }
+                  }
+                }
+              }
+            }
+          },
+          "layout": {
+            "kind": "RowsLayout",
+            "spec": {
+              "rows": [
+                {
+                  "kind": "RowsLayoutRow",
+                  "spec": {
+                    "title": "Overview",
+                    "layout": { "kind": "GridLayout", "spec": { "items": [{ "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 24, "height": 8, "element": { "kind": "ElementReference", "name": "panel-1" } } }] } }
+                  }
+                },
+                {
+                  "kind": "RowsLayoutRow",
+                  "spec": {
+                    "title": "Details",
+                    "collapse": true,
+                    "layout": {
+                      "kind": "GridLayout",
+                      "spec": {
+                        "items": [
+                          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 24, "height": 8, "element": { "kind": "ElementReference", "name": "panel-2" } } },
+                          { "kind": "GridLayoutItem", "spec": { "x": 0, "y": 8, "width": 24, "height": 8, "element": { "kind": "ElementReference", "name": "panel-3" } } }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "inCollapsedRow": true
+    },
+    {
+      "description": "a dashboard of the v2 schema with a tabs layout. The layout of the last tab is a rows layout, and the layout of its last row is an auto grid",
+      "args": {
+        "dashboardUid": "save-tabs",
+        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries", "title": "Up" }
+      },
+      "dashboard": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Dashboard",
+        "metadata": { "name": "save-tabs", "resourceVersion": "8" },
+        "spec": {
+          "title": "Tabs",
+          "elements": {
+            "panel-1": { "kind": "Panel", "spec": { "id": 1, "title": "Notes", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Notes" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } },
+            "panel-2": { "kind": "Panel", "spec": { "id": 2, "title": "Links", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Links" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } }
+          },
+          "layout": {
+            "kind": "TabsLayout",
+            "spec": {
+              "tabs": [
+                {
+                  "kind": "TabsLayoutTab",
+                  "spec": {
+                    "title": "Main",
+                    "layout": { "kind": "GridLayout", "spec": { "items": [{ "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 24, "height": 8, "element": { "kind": "ElementReference", "name": "panel-1" } } }] } }
+                  }
+                },
+                {
+                  "kind": "TabsLayoutTab",
+                  "spec": {
+                    "title": "More",
+                    "layout": {
+                      "kind": "RowsLayout",
+                      "spec": {
+                        "rows": [
+                          {
+                            "kind": "RowsLayoutRow",
+                            "spec": {
+                              "title": "Charts",
+                              "layout": {
+                                "kind": "AutoGridLayout",
+                                "spec": { "columnWidthMode": "standard", "rowHeightMode": "standard", "items": [{ "kind": "AutoGridLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-2" } } }] }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "saved": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Dashboard",
+        "metadata": { "name": "save-tabs", "resourceVersion": "8" },
+        "spec": {
+          "title": "Tabs",
+          "elements": {
+            "panel-1": { "kind": "Panel", "spec": { "id": 1, "title": "Notes", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Notes" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } },
+            "panel-2": { "kind": "Panel", "spec": { "id": 2, "title": "Links", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Links" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } },
+            "panel-3": {
+              "kind": "Panel",
+              "spec": {
+                "id": 3,
+                "title": "Up",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [{ "kind": "PanelQuery", "spec": { "refId": "A", "hidden": false, "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up", "legendFormat": "{{job}}" } } } }],
+                    "transformations": [],
+                    "queryOptions": {}
+                  }
+                },
+                "vizConfig": {
+                  "kind": "VizConfig",
+                  "group": "timeseries",
+                  "version": "12.3.0",
+                  "spec": {
+                    "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                    "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] }
+                  }
+                }
+              }
+            }
+          },
+          "layout": {
+            "kind": "TabsLayout",
+            "spec": {
+              "tabs": [
+                {
+                  "kind": "TabsLayoutTab",
+                  "spec": {
+                    "title": "Main",
+                    "layout": { "kind": "GridLayout", "spec": { "items": [{ "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 24, "height": 8, "element": { "kind": "ElementReference", "name": "panel-1" } } }] } }
+                  }
+                },
+                {
+                  "kind": "TabsLayoutTab",
+                  "spec": {
+                    "title": "More",
+                    "layout": {
+                      "kind": "RowsLayout",
+                      "spec": {
+                        "rows": [
+                          {
+                            "kind": "RowsLayoutRow",
+                            "spec": {
+                              "title": "Charts",
+                              "layout": {
+                                "kind": "AutoGridLayout",
+                                "spec": {
+                                  "columnWidthMode": "standard",
+                                  "rowHeightMode": "standard",
+                                  "items": [
+                                    { "kind": "AutoGridLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-2" } } },
+                                    { "kind": "AutoGridLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-3" } } }
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "a dashboard of the v2 schema with an auto grid layout",
+      "args": {
+        "dashboardUid": "save-auto-grid",
+        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries", "title": "Up" }
+      },
+      "dashboard": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Dashboard",
+        "metadata": { "name": "save-auto-grid", "resourceVersion": "5" },
+        "spec": {
+          "title": "Auto grid",
+          "elements": {
+            "panel-1": { "kind": "Panel", "spec": { "id": 1, "title": "Notes", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Notes" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } }
+          },
+          "layout": {
+            "kind": "AutoGridLayout",
+            "spec": { "maxColumnCount": 3, "columnWidthMode": "standard", "rowHeightMode": "standard", "items": [{ "kind": "AutoGridLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-1" } } }] }
+          }
+        }
+      },
+      "saved": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Dashboard",
+        "metadata": { "name": "save-auto-grid", "resourceVersion": "5" },
+        "spec": {
+          "title": "Auto grid",
+          "elements": {
+            "panel-1": { "kind": "Panel", "spec": { "id": 1, "title": "Notes", "description": "", "links": [], "data": { "kind": "QueryGroup", "spec": { "queries": [], "transformations": [], "queryOptions": {} } }, "vizConfig": { "kind": "VizConfig", "group": "text", "version": "12.3.0", "spec": { "options": { "content": "Notes" }, "fieldConfig": { "defaults": {}, "overrides": [] } } } } },
+            "panel-2": {
+              "kind": "Panel",
+              "spec": {
+                "id": 2,
+                "title": "Up",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [{ "kind": "PanelQuery", "spec": { "refId": "A", "hidden": false, "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up", "legendFormat": "{{job}}" } } } }],
+                    "transformations": [],
+                    "queryOptions": {}
+                  }
+                },
+                "vizConfig": {
+                  "kind": "VizConfig",
+                  "group": "timeseries",
+                  "version": "12.3.0",
+                  "spec": {
+                    "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                    "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] }
+                  }
+                }
+              }
+            }
+          },
+          "layout": {
+            "kind": "AutoGridLayout",
+            "spec": {
+              "maxColumnCount": 3,
+              "columnWidthMode": "standard",
+              "rowHeightMode": "standard",
+              "items": [
+                { "kind": "AutoGridLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-1" } } },
+                { "kind": "AutoGridLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-2" } } }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "a dashboard of the v2 schema with a rows layout that has no row. The Source adds a row with a grid layout",
+      "args": {
+        "dashboardUid": "save-no-row",
+        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries" }
+      },
+      "dashboard": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Dashboard",
+        "metadata": { "name": "save-no-row", "resourceVersion": "2" },
+        "spec": { "title": "No row", "elements": {}, "layout": { "kind": "RowsLayout", "spec": { "rows": [] } } }
+      },
+      "saved": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Dashboard",
+        "metadata": { "name": "save-no-row", "resourceVersion": "2" },
+        "spec": {
+          "title": "No row",
+          "elements": {
+            "panel-1": {
+              "kind": "Panel",
+              "spec": {
+                "id": 1,
+                "title": "",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [{ "kind": "PanelQuery", "spec": { "refId": "A", "hidden": false, "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up", "legendFormat": "{{job}}" } } } }],
+                    "transformations": [],
+                    "queryOptions": {}
+                  }
+                },
+                "vizConfig": {
+                  "kind": "VizConfig",
+                  "group": "timeseries",
+                  "version": "12.3.0",
+                  "spec": {
+                    "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                    "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] }
+                  }
+                }
+              }
+            }
+          },
+          "layout": {
+            "kind": "RowsLayout",
+            "spec": {
+              "rows": [
+                {
+                  "kind": "RowsLayoutRow",
+                  "spec": {
+                    "layout": { "kind": "GridLayout", "spec": { "items": [{ "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 24, "height": 8, "element": { "kind": "ElementReference", "name": "panel-1" } } }] } }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "a new dashboard of the v1 schema. The chart has no from and no to",
+      "args": {
+        "title": "HTTP requests",
+        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries", "title": "Up" }
+      },
+      "newDashboard": "v1",
+      "saved": {
+        "title": "HTTP requests",
+        "schemaVersion": 42,
+        "time": { "from": "now-1h", "to": "now" },
+        "panels": [
+          {
+            "id": 1,
+            "type": "timeseries",
+            "pluginVersion": "12.3.0",
+            "title": "Up",
+            "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" },
+            "targets": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}", "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } }],
+            "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+            "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] },
+            "gridPos": { "x": 0, "y": 0, "w": 24, "h": 8 }
+          }
+        ]
+      }
+    },
+    {
+      "description": "a new dashboard of the v2 schema, in a folder. saved has only the fields of the spec that the contract gives",
+      "args": {
+        "title": "HTTP requests",
+        "folderUid": "save-folder",
+        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "from": "now-6h", "to": "now", "type": "timeseries" }
+      },
+      "newDashboard": "dashboard.grafana.app/v2beta1",
+      "saved": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Dashboard",
+        "spec": {
+          "title": "HTTP requests",
+          "elements": {
+            "panel-1": {
+              "kind": "Panel",
+              "spec": {
+                "id": 1,
+                "title": "",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [{ "kind": "PanelQuery", "spec": { "refId": "A", "hidden": false, "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up", "legendFormat": "{{job}}" } } } }],
+                    "transformations": [],
+                    "queryOptions": {}
+                  }
+                },
+                "vizConfig": {
+                  "kind": "VizConfig",
+                  "group": "timeseries",
+                  "version": "12.3.0",
+                  "spec": {
+                    "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                    "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] }
+                  }
+                }
+              }
+            }
+          },
+          "layout": { "kind": "GridLayout", "spec": { "items": [{ "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 24, "height": 8, "element": { "kind": "ElementReference", "name": "panel-1" } } }] } },
+          "timeSettings": { "from": "now-6h", "to": "now" }
+        }
+      }
+    }
+  ]
+}

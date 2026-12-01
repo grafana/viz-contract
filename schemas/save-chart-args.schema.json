@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "save_chart arguments",
-  "description": "Save a chart of render_grafana_app to a Grafana dashboard as a new panel.",
+  "description": "Save a chart of render_grafana_app to a Grafana dashboard or notebook as a new panel.",
   "type": "object",
   "required": [
     "chart"
@@ -10,17 +10,27 @@
     "dashboardUid": {
       "type": "string",
       "minLength": 1,
-      "description": "UID of the dashboard that gets the panel. Not with title."
+      "description": "UID of the dashboard that gets the panel. Not with another target."
     },
     "title": {
       "type": "string",
       "pattern": "\\S",
-      "description": "Title of a new dashboard that gets the panel. Not with dashboardUid."
+      "description": "Title of a new dashboard that gets the panel. Not with another target."
     },
     "folderUid": {
       "type": "string",
       "minLength": 1,
       "description": "Optional UID of the folder of the new dashboard. With none, the root folder. Needs title."
+    },
+    "notebookUid": {
+      "type": "string",
+      "minLength": 1,
+      "description": "UID of the notebook that gets the panel. Not with another target."
+    },
+    "notebookTitle": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Title of a new notebook that gets the panel. Not with another target."
     },
     "chart": {
       "type": "object",
@@ -38,7 +48,7 @@
     }
   },
   "minProperties": 2,
-  "$comment": "minProperties: chart and a target. dependentRequired: folderUid needs title. dependentSchemas: a target is dashboardUid or title, not both.",
+  "$comment": "minProperties: chart and a target. dependentRequired: folderUid needs title. dependentSchemas: a target is one of dashboardUid, title, notebookUid and notebookTitle.",
   "dependentRequired": {
     "folderUid": [
       "title"
@@ -49,7 +59,22 @@
       "type": "object",
       "properties": {
         "title": false,
-        "folderUid": false
+        "folderUid": false,
+        "notebookUid": false,
+        "notebookTitle": false
+      }
+    },
+    "title": {
+      "type": "object",
+      "properties": {
+        "notebookUid": false,
+        "notebookTitle": false
+      }
+    },
+    "notebookUid": {
+      "type": "object",
+      "properties": {
+        "notebookTitle": false
       }
     }
   },

@@ -8,7 +8,7 @@ export const read = (rel) => fs.readFileSync(path.join(CONTRACT, rel), 'utf8');
 export const readJSON = (rel) => JSON.parse(read(rel));
 export const json = (value) => JSON.stringify(value, null, 2) + '\n';
 
-export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-args', 'chart-options', 'tool-result', 'save-chart-args', 'save-chart-result', 'viz-spec', 'registry'];
+export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-args', 'chart-options', 'tool-result', 'save-chart-args', 'save-chart-result', 'saved-panel', 'viz-spec', 'registry'];
 
 // The summary of the frames and the matcher of the condition rule language (schemas/registry.schema.json).
 const FIELD_TYPES = ['time', 'number', 'string', 'boolean', 'trace', 'geo', 'enum', 'other', 'frame', 'nestedFrames'];
@@ -171,18 +171,20 @@ export function saveErrorText(answers, args, toolErrors) {
   const answer = answers.read !== undefined && answers.read !== 'ok' ? answers.read : answers.write;
   if (answer === undefined || answer === 'ok') return undefined;
   const code = `save-${answer}`;
-  const kind = args.dashboardUid === undefined ? 'folder' : 'dashboard';
+  const kind = args.notebookUid !== undefined ? 'notebook' : args.dashboardUid === undefined ? 'folder' : 'dashboard';
   return `${code}: ${toolErrors.find((e) => e.code === code).message.replace('<kind>', kind)}`;
 }
 
 // The text of a result of save_chart (save.45). result is its structured content, and chart is the chart of the
-// arguments.
-export function saveText({ dashboard, panel, dropped }, chart) {
+// arguments. A save to a notebook has notebook in the place of dashboard (save.77).
+export function saveText({ dashboard, notebook, panel, dropped }, chart) {
+  const target = notebook ?? dashboard;
   return [
-    `Saved ${chart.type} as panel ${panel.id} (${panel.type}) of the dashboard ${dashboard.uid}.`,
-    `Title: ${dashboard.title.replace(/\s+/g, ' ')}`,
-    ...(dashboard.url ? [`URL: ${dashboard.url}`] : []),
+    `Saved ${chart.type} as panel ${panel.id} (${panel.type}) of the ${notebook ? 'notebook' : 'dashboard'} ${target.uid}.`,
+    `Title: ${target.title.replace(/\s+/g, ' ')}`,
+    ...(target.url ? [`URL: ${target.url}`] : []),
     ...(dropped.length ? [`Options not saved: ${dropped.join(', ')}.`] : []),
+    ...(panel.inCollapsedRow ? ['The panel is in a collapsed row. Open the row to see the panel.'] : []),
   ].join('\n');
 }
 
@@ -342,15 +344,135 @@ export function corePanel(panel, row, core, file, coreVersion) {
   return { panel: out, dropped };
 }
 
+// The major, the minor and the patch number of a version that has the form of save.9.
+const versionNumbers = (v) => /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:$|[-+])/.exec(v)?.slice(1).map(BigInt);
+
 // The result of save.9 for the version of the Grafana of the save: allowed, older or not-known. version is not a
 // string when the Source cannot read it. Only the major, the minor and the patch number count.
 export function coreVersionResult(version, coreVersion) {
-  const numbers = (v) => /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:$|[-+])/.exec(v)?.slice(1).map(BigInt);
-  const got = typeof version === 'string' ? numbers(version) : undefined;
+  const got = typeof version === 'string' ? versionNumbers(version) : undefined;
   if (!got) return 'not-known';
-  const want = numbers(coreVersion);
+  const want = versionNumbers(coreVersion);
   const n = got.findIndex((x, i) => x !== want[i]);
   return n >= 0 && got[n] < want[n] ? 'older' : 'allowed';
+}
+
+// The tool error of a save that is refused (save.60), or undefined when the save is not refused. core is the row
+// of core-panels.json, cores is the list of its rows, and version is the version of the Grafana of the save.
+// The message has only the three numbers of the version. notebookVersion is the value of the constant for a save
+// to a notebook (save.71), and undefined for a save to a dashboard.
+export function saveRefusalText(chart, core, cores, version, coreVersion, toolErrors, notebookVersion) {
+  const result = core.panel === 'none' ? 'none' : coreVersionResult(version, coreVersion);
+  // The check of notebookVersion is before the check of coreVersion, so the user reads the version that the save needs.
+  const noNotebooks = result !== 'none' && notebookVersion !== undefined && coreVersionResult(version, notebookVersion) === 'older';
+  const code = noNotebooks ? 'save-no-notebooks' : { none: 'save-no-core-panel', older: 'save-old-grafana', 'not-known': 'save-unknown-grafana' }[result];
+  if (!code) return undefined;
+  const values = { chart, charts: cores.filter((c) => c.panel !== 'none').map((c) => c.chart).join(', '), version: versionNumbers(version ?? '')?.join('.'), coreVersion, notebookVersion };
+  return `${code}: ${toolErrors.find((e) => e.code === code).message.replace(/<(\w+)>/g, (_, name) => values[name])}`;
+}
+
+// The parts of the saved panel that do not depend on the dashboard (save.61, save.62): the core panel of the
+// chart, the data source and the targets. chart is the chart of the arguments of save_chart, row is the row of
+// chart-types.json, core is the row of core-panels.json, and file is chart-options.json.
+export function savedPanel(chart, row, core, file, coreVersion, datasourceType) {
+  const plain = { type: row.panel, options: row.options };
+  if (chart.title) plain.title = chart.title;
+  if (chart.unit) plain.fieldConfig = { defaults: { unit: chart.unit } };
+  const made = corePanel(panelWithOptions(plain, chart, file.charts[chart.type]), row, core, file, coreVersion);
+  if (!made) return undefined;
+  const datasource = { type: datasourceType, uid: chart.datasourceUid };
+  const targets = chart.queries.map(({ maxDataPoints, intervalMs, ...query }) => ({ ...query, datasource }));
+  return { panel: { ...made.panel, datasource, targets }, dropped: made.dropped };
+}
+
+// A new dashboard with no panel (save.69). schema is v1, or the API version of the v2 schema. range is the time
+// range of save.23. In the v2 schema, it has only the fields that the contract gives.
+export function newDashboard(schema, title, range, constants) {
+  if (schema === 'v1') return { title, schemaVersion: constants.dashboardSchemaVersion.value, time: range, panels: [] };
+  return { apiVersion: schema, kind: 'Dashboard', spec: { title, timeSettings: range, elements: {}, layout: { kind: 'GridLayout', spec: { items: [] } } } };
+}
+
+// A new notebook with no element (save.76). range is the time range of save.23.
+export const newNotebook = (title, range) => ({
+  apiVersion: 'dashboard.grafana.app/v2beta1',
+  kind: 'Notebook',
+  spec: { title, timeSettings: range, elements: {}, layout: { kind: 'NotebookLayout', spec: { cells: [] } } },
+});
+
+// The queryOptions of the saved panel of a notebook (save.74). range is the time range of save.23, and chart is
+// the chart of the arguments. The saved panel keeps the time range only if the from or the to of the chart is
+// epoch milliseconds. A duration, for example 6h, is a time before now, so it does not count.
+export const isEpoch = (t) => /^\d+$/.test(String(t));
+export const notebookQueryOptions = (range, chart) => (isEpoch(chart.from) || isEpoch(chart.to) ? { timeFrom: range.from, timeTo: range.to } : {});
+
+// The dashboard of the write of a save, the ID of the saved panel, and inCollapsedRow: true when the saved panel
+// is in a collapsed row (save.63 to save.68, save.79). dashboard is the dashboard of the read, or a new
+// dashboard. It has the v2 schema when it has a spec. panel is the panel of savedPanel. For a notebook (save.72,
+// save.73), dashboard is the notebook, and cell has the name of the element that the Source picked and its
+// queryOptions.
+export function saveToDashboard(dashboard, panel, constants, cell) {
+  const out = structuredClone(dashboard);
+  const width = constants.savedPanelWidth.value;
+  const height = constants.savedPanelHeight.value;
+  const nextId = (ids, free = () => true) => {
+    let id = Math.max(0, ...ids.filter(Number.isInteger)) + 1;
+    while (!free(id)) id++;
+    return id;
+  };
+  const bottom = (boxes, h) => Math.max(0, ...boxes.map((b) => (b?.y ?? 0) + (b?.[h] ?? 0)));
+  if (out.spec === undefined) {
+    out.panels ??= [];
+    // The panels in a collapsed row count for the ID, and not for the place (save.65, save.66).
+    const id = nextId(out.panels.flatMap((p) => [p, ...(p.panels ?? [])]).map((p) => p.id));
+    // The lowest row: the largest y, and the last of the rows with that y (save.66).
+    const row = out.panels.filter((p) => p.type === 'row').reduce((low, p) => (!low || (p.gridPos?.y ?? 0) >= (low.gridPos?.y ?? 0) ? p : low), undefined);
+    const inCollapsedRow = row?.collapsed === true;
+    // A collapsed lowest row gets the panel in its own panels, below its last panel or below the row.
+    const list = inCollapsedRow ? (row.panels ??= []) : out.panels;
+    const y = inCollapsedRow && !list.length ? bottom([row.gridPos], 'h') : bottom(list.map((p) => p.gridPos), 'h');
+    list.push({ id, ...structuredClone(panel), gridPos: { x: 0, y, w: width, h: height } });
+    return { dashboard: out, id, inCollapsedRow };
+  }
+  const elements = (out.spec.elements ??= {});
+  // In a notebook, the name of the element does not come from the ID (save.72).
+  const id = nextId(Object.values(elements).map((e) => e.spec?.id), (n) => cell !== undefined || !Object.hasOwn(elements, `panel-${n}`));
+  const element = { kind: 'ElementReference', name: cell?.name ?? `panel-${id}` };
+  const { type, pluginVersion, title, targets, options, fieldConfig } = structuredClone(panel);
+  const queries = targets.map(({ refId, hide, datasource, ...spec }) => ({
+    kind: 'PanelQuery',
+    spec: { refId, hidden: hide === true, query: { kind: 'DataQuery', group: datasource.type, version: 'v0', datasource: { name: datasource.uid }, spec } },
+  }));
+  elements[element.name] = {
+    kind: 'Panel',
+    spec: {
+      id,
+      title: title ?? '',
+      description: '',
+      links: [],
+      data: { kind: 'QueryGroup', spec: { queries, transformations: [], queryOptions: cell?.queryOptions ?? {} } },
+      vizConfig: { kind: 'VizConfig', group: type, version: pluginVersion, spec: { options, fieldConfig } },
+    },
+  };
+  // A notebook has an ordered list of cells. The saved panel is the new last cell (save.73).
+  if (out.spec.layout.kind === 'NotebookLayout') {
+    out.spec.layout.spec.cells.push({ kind: 'NotebookLayoutItem', spec: { element, source: 'assistant' } });
+    return { dashboard: out, id, inCollapsedRow: false };
+  }
+  // The layout of the last row or tab, until the layout is a grid or an auto grid (save.67).
+  let layout = out.spec.layout;
+  let inCollapsedRow = false;
+  for (;;) {
+    const [kind, list] = layout.kind === 'RowsLayout' ? ['RowsLayoutRow', layout.spec.rows] : layout.kind === 'TabsLayout' ? ['TabsLayoutTab', layout.spec.tabs] : [];
+    if (!kind) break;
+    if (!list.length) list.push({ kind, spec: { layout: { kind: 'GridLayout', spec: { items: [] } } } });
+    // A collapsed row on the way hides the saved panel (save.79). A tab has no collapse.
+    if (kind === 'RowsLayoutRow' && list.at(-1).spec.collapse === true) inCollapsedRow = true;
+    layout = list.at(-1).spec.layout;
+  }
+  const items = layout.spec.items;
+  if (layout.kind === 'GridLayout') items.push({ kind: 'GridLayoutItem', spec: { x: 0, y: bottom(items.map((i) => i.spec), 'height'), width, height, element } });
+  else items.push({ kind: 'AutoGridLayoutItem', spec: { element } });
+  return { dashboard: out, id, inCollapsedRow };
 }
 
 // JSON with the keys of each object in order. Two values that are equal give the same text.

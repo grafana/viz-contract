@@ -1,0 +1,9 @@
+{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "save-conflict: The notebook changed during the save. The chart is not saved. Save again."
+    }
+  ]
+}

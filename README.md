@@ -44,7 +44,8 @@ flowchart TB
 | States, notices and model context | Renderer, App | App, Model | [4-states-and-notices.md](4-states-and-notices.md) |
 | Refresh | Renderer, App | App, Source | [5-refresh.md](5-refresh.md) |
 | Save | Model, App | Source | [9-save.md](9-save.md), `schemas/save-chart-args.schema.json`, `schemas/save-chart-result.schema.json` |
-| Core panel | Renderer build | Source | [9-save.md](9-save.md), [7-delivery.md](7-delivery.md), `registry/core-panels.json`, `schemas/chart-options.schema.json` |
+| Core panel | Renderer build | Source, App | [9-save.md](9-save.md), [7-delivery.md](7-delivery.md), `registry/core-panels.json`, `schemas/chart-options.schema.json` |
+| Saved panel JSON | Source | Grafana | [9-save.md](9-save.md), `schemas/saved-panel.schema.json` |
 
 ## Terms
 
@@ -68,14 +69,17 @@ flowchart TB
 | Reset range | The time range that Reset asks for: the `timeRange` of the viz spec of `render`, or the last pick of the time picker (`renderer.76`). Reset is an optional control (`renderer.71`) |
 | Toolbar | The row above the title and the chart. It has the element of `toolbarStart` at the start and the time controls at the end (`renderer.79`) |
 | Time controls | The controls that the Renderer shows in the toolbar only with `onRefresh`: the time picker, Refresh, and Reset with `onRefresh` (`renderer.79`) |
-| Target | The dashboard that gets the panel of a save: a dashboard that exists, or a new dashboard (`save.30`) |
+| Target | The dashboard or the notebook that gets the panel of a save: one that exists, or a new one (`save.30`, `save.70`) |
+| Notebook | A Grafana resource with text, code and panels. A save can add the chart to it as a new panel (`save.70`) |
+| Saved panel | The panel that a save adds to the dashboard or the notebook: the core panel of the chart with its data source, its queries, an ID and a place (`save.62`) |
 
 The Renderer draws the panels of the package `@plugins/grafana-echarts`.
 
 ## How to read
 
 1. Files 1 to 5 give the interfaces in build order. Files 6 to 8 apply to all of them. File 9 gives the save to
-   a dashboard: the core panel of a chart, the time range of a saved panel, and the `save_chart` tool.
+   a dashboard: the core panel of a chart, the time range of a saved panel, the `save_chart` tool, the saved panel,
+   its place in the dashboard, and the save to a notebook.
 2. Read the files of your part only:
 
    | Part | Files |
@@ -181,6 +185,10 @@ Renderer, pin a tagged version.
 | `deprecationDays` | 30 | days | yes | Shortest deprecation period of a change to a frozen interface |
 | `specVersion` | 1 | version | no | The viz spec version that this contract gives |
 | `coreVersion` | 12.3.0 | version | yes | The version of Grafana whose core panels the core panel map is written for. It is the pluginVersion of a core panel |
+| `dashboardSchemaVersion` | 42 | schema version | yes | The schemaVersion of a new dashboard of the v1 schema. It is the dashboard schema version of Grafana of coreVersion |
+| `savedPanelWidth` | 24 | columns | no | Width of a saved panel in a grid layout. It is the full width of the grid of a dashboard |
+| `savedPanelHeight` | 8 | grid rows | yes | Height of a saved panel in a grid layout |
+| `notebookVersion` | 13.3.0 | version | no | The oldest version of Grafana for a save to a notebook. From this version, a panel of a notebook can keep its own time range |
 <!-- constants:end -->
 
 ## Not in this contract
