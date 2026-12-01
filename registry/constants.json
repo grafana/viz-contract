@@ -22,5 +22,6 @@
   "coreVersion":          { "value": "12.3.0", "unit": "version", "meaning": "The version of Grafana whose core panels the core panel map is written for. It is the pluginVersion of a core panel", "changeable": true },
   "dashboardSchemaVersion": { "value": 42, "unit": "schema version", "meaning": "The schemaVersion of a new dashboard of the v1 schema. It is the dashboard schema version of Grafana of coreVersion", "changeable": true },
   "savedPanelWidth":      { "value": 24, "unit": "columns", "meaning": "Width of a saved panel in a grid layout. It is the full width of the grid of a dashboard" },
-  "savedPanelHeight":     { "value": 8, "unit": "grid rows", "meaning": "Height of a saved panel in a grid layout", "changeable": true }
+  "savedPanelHeight":     { "value": 8, "unit": "grid rows", "meaning": "Height of a saved panel in a grid layout", "changeable": true },
+  "notebookVersion":      { "value": "13.3.0", "unit": "version", "meaning": "The oldest version of Grafana for a save to a notebook. From this version, a panel of a notebook can keep its own time range" }
 }

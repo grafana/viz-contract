@@ -1,0 +1,20 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Saved timeseries as panel 8 (timeseries) of the notebook save-notebook.\nTitle: Latency investigation\nURL: http://localhost:3000/notebooks/save-notebook?from=now-15m&to=now"
+    }
+  ],
+  "structuredContent": {
+    "notebook": {
+      "uid": "save-notebook",
+      "title": "Latency investigation",
+      "url": "http://localhost:3000/notebooks/save-notebook?from=now-15m&to=now"
+    },
+    "panel": {
+      "id": 8,
+      "type": "timeseries"
+    },
+    "dropped": []
+  }
+}

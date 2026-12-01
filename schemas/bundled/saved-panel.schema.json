@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Saved panel JSON",
-  "description": "The panel that save_chart adds to a dashboard: a panel of panels in the v1 schema, or an element of elements in the v2 schema. Grafana reads it.",
+  "description": "The panel that save_chart adds to a dashboard: a panel of panels in the v1 schema, or an element of elements in the v2 schema. The definition notebook gives the panel that save_chart adds to a notebook. Grafana reads it.",
   "oneOf": [
     {
       "$ref": "#/$defs/v1"
@@ -164,9 +164,9 @@
         }
       }
     },
-    "v2": {
+    "element": {
       "type": "object",
-      "description": "An element of the elements of a dashboard of the v2 schema.",
+      "description": "The saved panel as an element of elements. The definitions v2 and notebook give its queryOptions.",
       "required": [
         "kind",
         "spec"
@@ -345,6 +345,88 @@
           }
         }
       }
+    },
+    "v2": {
+      "description": "An element of the elements of a dashboard of the v2 schema. Its queryOptions is empty, because the saved panel of a dashboard has no time range (save.21).",
+      "allOf": [
+        {
+          "$ref": "#/$defs/element"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "spec": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "spec": {
+                      "type": "object",
+                      "properties": {
+                        "queryOptions": {
+                          "type": "object",
+                          "maxProperties": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "notebook": {
+      "description": "An element of the elements of a notebook (save.72). Its queryOptions is empty, or it has the time range of the saved panel (save.74).",
+      "allOf": [
+        {
+          "$ref": "#/$defs/element"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "spec": {
+              "type": "object",
+              "properties": {
+                "data": {
+                  "type": "object",
+                  "properties": {
+                    "spec": {
+                      "type": "object",
+                      "properties": {
+                        "queryOptions": {
+                          "type": "object",
+                          "properties": {
+                            "timeFrom": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "timeTo": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "dependentRequired": {
+                            "timeFrom": [
+                              "timeTo"
+                            ],
+                            "timeTo": [
+                              "timeFrom"
+                            ]
+                          },
+                          "additionalProperties": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "$comment": "Generated from schemas/saved-panel.schema.json. Do not edit."

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, fits, invalidOptionsText, matches, messageText, newDashboard, optionProblems, optionsText, panelWithOptions, read, readJSON, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
+import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, fits, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, read, readJSON, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
 import { generate, stale } from './generate.mjs';
 
 let failures = 0;
@@ -243,9 +243,12 @@ for (const set of sets) {
       const early = noCore || problems.length > 0;
       // With no version, the fake Grafana has the version coreVersion (fixtures.32).
       const version = answers?.version === undefined ? constants.coreVersion.value : answers.version;
-      const refusal = problems.length ? undefined : saveRefusalText(save.chart.type, coreOf(save.chart.type), coreRows, version, constants.coreVersion.value, states.toolErrors);
-      // grafana.json has read only for a dashboard that exists, and write only after a read that is ok.
-      const wantRead = !early && !refusal && save.dashboardUid !== undefined;
+      // The target is a dashboard or a notebook (save.30, save.70). uid is the UID of a target that exists.
+      const isNotebook = save.notebookUid !== undefined || save.notebookTitle !== undefined;
+      const uid = save.dashboardUid ?? save.notebookUid;
+      const refusal = problems.length ? undefined : saveRefusalText(save.chart.type, coreOf(save.chart.type), coreRows, version, constants.coreVersion.value, states.toolErrors, isNotebook ? constants.notebookVersion.value : undefined);
+      // grafana.json has read only for a target that exists, and write only after a read that is ok.
+      const wantRead = !early && !refusal && uid !== undefined;
       const wantWrite = !early && !refusal && (answers?.read ?? 'ok') === 'ok';
       // A set with a result and no grafana.json is a set of the App test only (fixtures.35).
       const appOnly = !early && answers === undefined && got?.isError !== true && got?.structuredContent !== undefined;
@@ -256,7 +259,9 @@ for (const set of sets) {
           (answers.version === undefined || answers.version === null || isText(answers.version)) &&
           (answers.read !== undefined) === wantRead && (answers.write !== undefined) === wantWrite &&
           (!wantRead || SAVE_ANSWERS.read.includes(answers.read)) && (!wantWrite || SAVE_ANSWERS.write.includes(answers.write)) &&
-          !(answers.write === 'conflict' && save.dashboardUid === undefined));
+          !(answers.write === 'conflict' && uid === undefined) &&
+          // A new notebook has no folder, so its write cannot give not-found (save.70).
+          !(answers.write === 'not-found' && save.notebookTitle !== undefined));
       if (!answersOk) fail('fixtures', `${set}/grafana.json is not the answers of a save with these arguments (fixtures.32)`);
       else {
         // The Source checks the options before it reads the dashboard (save.33).
@@ -274,19 +279,21 @@ for (const set of sets) {
           else if (got.content?.length !== 1 || text !== saveText(got.structuredContent, save.chart)) {
             fail('fixtures', `${set}/save-result.json: the text is not the text of save.45:\n${saveText(got.structuredContent, save.chart)}`);
           } else {
-            const { dashboard, panel, dropped } = got.structuredContent;
-            // dashboard.url ends with the UID and the time range of the chart (save.43, save.24).
+            const { dashboard, notebook, panel, dropped } = got.structuredContent;
+            // The result of a save to a notebook has notebook in the place of dashboard (save.77).
+            const target = notebook ?? dashboard;
+            // The URL ends with the UID and the time range of the chart (save.43, save.24, save.77).
             const range = saveTimeRange(save.chart, files['meta.json']?.now, constants).url;
-            const urlEnd = `/d/${dashboard.uid}?from=${range.from}&to=${range.to}`;
-            if (dashboard.url !== undefined && !dashboard.url.endsWith(urlEnd)) fail('fixtures', `${set}/save-result.json: dashboard.url does not end with ${urlEnd} (save.43)`);
+            const urlEnd = `${notebook ? '/notebooks/' : '/d/'}${target.uid}?from=${range.from}&to=${range.to}`;
+            if (target.url !== undefined && !target.url.endsWith(urlEnd)) fail('fixtures', `${set}/save-result.json: the url does not end with ${urlEnd} (save.43, save.77)`);
             // The saved panel is the core panel of the chart (save.59), with the dropped options of save.5.
             const made = savedPanel(save.chart, charts.find((c) => c.name === save.chart.type), coreOf(save.chart.type), chartOptionsFile, constants.coreVersion.value);
             if (panel.type !== made?.panel.type) fail('fixtures', `${set}/save-result.json: panel.type is not the core panel of the chart (save.59)`);
             else if (canonical(dropped) !== canonical(made.dropped)) fail('fixtures', `${set}/save-result.json: dropped is not the list of save.5: ${JSON.stringify(made.dropped)}`);
-            // The dashboard of the result is the target of the arguments (save.30).
-            else if (save.dashboardUid !== undefined ? dashboard.uid !== save.dashboardUid : dashboard.title !== save.title) {
-              fail('fixtures', `${set}/save-result.json: dashboard is not the target of save-args.json (save.30)`);
-            } else saveResultSets.push({ set, url: dashboard.url !== undefined, dropped, collapsed: panel.inCollapsedRow === true, target: save.dashboardUid !== undefined ? 'dashboard' : save.folderUid !== undefined ? 'folder' : 'root' });
+            // The dashboard or the notebook of the result is the target of the arguments (save.30, save.70).
+            else if ((notebook !== undefined) !== isNotebook || (uid !== undefined ? target.uid !== uid : target.title !== (save.title ?? save.notebookTitle))) {
+              fail('fixtures', `${set}/save-result.json: the dashboard or the notebook is not the target of save-args.json (save.30, save.70)`);
+            } else saveResultSets.push({ set, url: target.url !== undefined, dropped, collapsed: panel.inCollapsedRow === true, target: isNotebook ? 'notebook' : save.dashboardUid !== undefined ? 'dashboard' : save.folderUid !== undefined ? 'folder' : 'root' });
           }
         }
       }
@@ -450,8 +457,8 @@ const saveErrorTexts = [...saveErrorSets.values()];
 for (const code of [...states.toolErrors.map((e) => e.code).filter((c) => c.startsWith('save-')), 'invalid-options']) {
   if (!saveErrorTexts.some((t) => t.startsWith(`${code}: `))) fail('fixtures', `no save set for the tool error ${code}`);
 }
-for (const kind of ['dashboard', 'folder']) {
-  if (!saveErrorTexts.some((t) => t.startsWith(`save-not-found: The ${kind} `))) fail('fixtures', `no save set for save-not-found with the kind ${kind}`);
+for (const [code, kinds] of [['save-not-found', ['dashboard', 'folder', 'notebook']], ['save-conflict', ['dashboard', 'notebook']]]) {
+  for (const kind of kinds) if (!saveErrorTexts.some((t) => t.startsWith(`${code}: The ${kind} `))) fail('fixtures', `no save set for ${code} with the kind ${kind}`);
 }
 // The set save-result is a save that works, with a URL and a dropped option of options and of fieldConfig.defaults (fixtures.35).
 const saveResult = saveResultSets.find((s) => s.set === 'save-result');
@@ -459,7 +466,7 @@ if (!(saveResult?.url && saveResult.dropped.some((d) => d.startsWith('options.')
   fail('fixtures', 'the set save-result needs a result with dashboard.url and a dropped option of options and of fieldConfig.defaults (fixtures.35)');
 }
 // A save that works has a set for each kind of target, and with and without a URL and dropped options (fixtures.35).
-for (const target of ['dashboard', 'root', 'folder']) if (!saveResultSets.some((s) => s.target === target)) fail('fixtures', `no set of a save that works for the target ${target} (fixtures.35)`);
+for (const target of ['dashboard', 'root', 'folder', 'notebook']) if (!saveResultSets.some((s) => s.target === target)) fail('fixtures', `no set of a save that works for the target ${target} (fixtures.35)`);
 if (!saveResultSets.some((s) => !s.url)) fail('fixtures', 'no set of a save that works with no dashboard.url (fixtures.35)');
 if (!saveResultSets.some((s) => !s.dropped.length)) fail('fixtures', 'no set of a save that works with no dropped option (fixtures.35)');
 for (const collapsed of [true, false]) if (!saveResultSets.some((s) => s.collapsed === collapsed)) fail('fixtures', `no set of a save that works with a panel that is ${collapsed ? '' : 'not '}in a collapsed row (fixtures.35)`);
@@ -540,7 +547,6 @@ for (const r of rules) if (!pickSets.some((s) => pickRuleOf(s) === r.id)) fail('
 if (!sets.includes('save-time-range')) fail('fixtures', 'no set save-time-range (fixtures.30)');
 const rangeCases = sets.includes('save-time-range') ? readJSON('fixtures/save-time-range/time-range.json').cases : [];
 const saveNow = sets.includes('save-time-range') ? readJSON('fixtures/save-time-range/meta.json').now : 0;
-const isEpoch = (t) => /^\d+$/.test(String(t));
 const isRelative = (t) => typeof t === 'string' && t.startsWith('now');
 rangeCases.forEach((c, i) => {
   const name = `save-time-range case ${i + 1}`;
@@ -633,6 +639,55 @@ else {
     ['a v2 element that has the name of the next ID', (c) => c.v2 && c.dashboard && c.id > Math.max(0, ...Object.values(c.dashboard.spec.elements).map((e) => e.spec.id)) + 1],
   ]) {
     if (!placed.some(test)) fail('fixtures', `no save-place case with ${part} (fixtures.39)`);
+  }
+}
+// The cases of the set save-notebook (fixtures.40): the notebook of the write of a save (save.70 to save.76).
+const notebookCases = sets.includes('save-notebook') ? readJSON('fixtures/save-notebook/notebook.json').cases : undefined;
+if (!Array.isArray(notebookCases) || !isText(placeFile?.datasourceType)) fail('fixtures', 'no set save-notebook with the cases of notebook.json (fixtures.40)');
+else {
+  // The schema gives the saved panel of a dashboard. Its notebook definition gives the saved panel of a notebook.
+  const dashboardSchema = ajv.getSchema('saved-panel.schema.json');
+  const panelSchema = ajv.getSchema('saved-panel.schema.json#/$defs/notebook');
+  const saved = [];
+  notebookCases.forEach((c, i) => {
+    const name = `save-notebook case ${i + 1}`;
+    const chart = c.args?.chart;
+    if (!isText(c.description) || !ajv.getSchema('save-chart-args.schema.json')(c.args) || !ajv.getSchema('query-datasource-args.schema.json')(chart)) {
+      return fail('fixtures', `${name}: it needs a description, and args that are arguments of save_chart with tool arguments as chart`);
+    }
+    if (!chartOptions[chart.type] || coreOf(chart.type).panel === 'none' || optionProblems(chart, chartOptions[chart.type], validValue, overrideSchema).length) {
+      return fail('fixtures', `${name}: the chart needs a core panel, and options of chart-options.json of the set options`);
+    }
+    // A notebook that exists has the UID of the arguments. A new notebook has no notebook, and args with a notebookTitle.
+    if (c.notebook === undefined ? !isText(c.args.notebookTitle) : c.args.notebookUid !== c.notebook.metadata?.name) {
+      return fail('fixtures', `${name}: it needs a notebook with the notebookUid of args, or args with a notebookTitle`);
+    }
+    // The Source picks the name of the element (save.72). The case gives it: the element of saved that the notebook does not have.
+    const added = Object.keys(c.saved?.spec?.elements ?? {}).filter((k) => !Object.hasOwn(c.notebook?.spec.elements ?? {}, k));
+    if (added.length !== 1 || !/^panel-[a-z0-9]{6}$/.test(added[0])) return fail('fixtures', `${name}: saved needs one new element, with a name of save.72`);
+    const range = saveTimeRange(chart, saveNow, constants).dashboard;
+    const queryOptions = notebookQueryOptions(range, chart);
+    const { panel } = savedPanel(chart, charts.find((x) => x.name === chart.type), coreOf(chart.type), chartOptionsFile, constants.coreVersion.value, placeFile.datasourceType);
+    const want = saveToDashboard(c.notebook ?? newNotebook(c.args.notebookTitle, range), panel, constants, { name: added[0], queryOptions });
+    if (canonical(c.saved) !== canonical(want.dashboard)) return fail('fixtures', `${name}: saved is not the notebook of save.72 to save.76:\n${JSON.stringify(want.dashboard)}`);
+    if (!panelSchema(c.saved.spec.elements[added[0]])) fail('fixtures', `${name}: the saved panel does not validate: ${errorText(panelSchema)}`);
+    // The saved panel of a dashboard has no time range (save.21), so the dashboard form must refuse one.
+    if (Object.keys(queryOptions).length && dashboardSchema(c.saved.spec.elements[added[0]])) fail('fixtures', `${name}: a saved panel with a time range validates as the saved panel of a dashboard (save.21)`);
+    // epochs is the number of the from and the to of the chart that are epoch milliseconds (save.74).
+    saved.push({ ...c, chart, kept: Object.keys(queryOptions).length > 0, epochs: [chart.from, chart.to].filter(isEpoch).length });
+  });
+  const lastCell = (n) => n.spec.elements[n.spec.layout.spec.cells.at(-1).spec.element.name];
+  const isDuration = (t) => typeof t === 'string' && !isRelative(t) && !isEpoch(t);
+  for (const [part, test] of [
+    ['a notebook that exists, with an element that is not a panel', (c) => c.notebook && Object.values(c.notebook.spec.elements).some((e) => e.kind !== 'Panel')],
+    ['a notebook that exists, with a panel that is not the last cell', (c) => c.notebook && Object.values(c.notebook.spec.elements).some((e) => e.kind === 'Panel') && lastCell(c.notebook).kind !== 'Panel'],
+    ['a new notebook', (c) => !c.notebook],
+    ['a time range with two epoch times, which the saved panel keeps', (c) => c.kept && c.epochs === 2],
+    ['a time range with one epoch time, which the saved panel keeps', (c) => c.kept && c.epochs === 1],
+    ['a relative time range, which the saved panel does not keep', (c) => !c.kept && !isDuration(c.chart.from) && !isDuration(c.chart.to)],
+    ['a duration, which the saved panel does not keep', (c) => !c.kept && (isDuration(c.chart.from) || isDuration(c.chart.to))],
+  ]) {
+    if (!saved.some(test)) fail('fixtures', `no save-notebook case with ${part} (fixtures.40)`);
   }
 }
 if (failures === fixtureFailures) pass('fixtures', `${sets.length} sets are valid`);

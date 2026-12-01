@@ -3,7 +3,8 @@
 A save writes the chart to a Grafana dashboard as a new panel. The Source does the save. The App and the model
 only ask for it, with the `save_chart` tool of mcp-grafana. This file gives the parts of a save: the core panel
 of a chart, the time range of a saved panel, the `save_chart` tool, the saved panel, and its place in the
-dashboard. A save of the panel of the chart is not specified yet (`future.md`).
+dashboard. A save can also write the chart to a Grafana notebook (`save.70`). A save of the panel of the chart
+is not specified yet (`future.md`).
 
 The panel of a chart is a Grafana panel plugin (`tool.22`). A Grafana can draw it only when that plugin is
 installed. A core Grafana panel needs no plugin. The core panel of a chart is the core Grafana panel that is
@@ -131,8 +132,8 @@ from the App has the last tool arguments (`save.48`). Thus, in these two cases, 
 the last tool arguments, and not the time range of the chart on screen.
 
 `save.20` gives the time range of a save. It does not depend on the place of the save. `save.21` to `save.24`
-are rules for a save to a dashboard only. If the contract later saves the chart to another place, for example a
-notebook, that place needs its own rules for the time range.
+are rules for a save to a dashboard only. A save to a notebook has its own rules for the time range
+(`save.74`).
 
 - `save.20` The time range of a save is the `from` and the `to` of the tool arguments of the save. If the
   arguments have no `from` or no `to`, that value is `defaultFrom` or `defaultTo`, as in `tool.5`. A value that
@@ -177,8 +178,8 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
   `--disable-write`. Thus a server with `--disable-write` and `--enable-query` draws a chart and cannot save it
   (`tool.2`). A server can also leave `save_chart` out.
 - `save.27` The description of `save_chart` is one sentence: `Save a chart of render_grafana_app to a Grafana
-  dashboard as a new panel.` The schema of its arguments does not repeat the schema of the tool arguments
-  (`save.31`). Thus the tool list of a Host grows by a small amount only (`tool.47`).
+  dashboard or notebook as a new panel.` The schema of its arguments does not repeat the schema of the tool
+  arguments (`save.31`). Thus the tool list of a Host grows by a small amount only (`tool.47`).
 - `save.28` The annotations of the tool have `readOnlyHint` `false`, `destructiveHint` `false` and `idempotentHint`
   `false`. A save is not destructive, because it only adds (`save.36`), and it cannot remove the change of
   another user (`save.37`). MCP takes a tool with no `destructiveHint` as destructive, so the tool sets it. A save
@@ -194,7 +195,8 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
   - `title`: a new dashboard with this title. With a `folderUid`, the new dashboard is in that folder. With none,
     it is in the root folder of Grafana.
 
-  Arguments with `dashboardUid` and `title`, or with none of the two, do not validate.
+  The target can also be a notebook, with `notebookUid` or `notebookTitle` (`save.70`). Arguments with two of
+  these four ways, or with none of them, do not validate.
 - `save.31` `chart` holds the tool arguments of the chart: the arguments of a `query_datasource` call. The schema
   gives `chart` as an object that must have a `type`, and it gives no other part of `chart`. When the tool is
   called, the Source checks `chart` against the schema of the tool arguments, as in `tool.4`. `tool.10` applies
@@ -221,7 +223,8 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
   version is the `version` of the dashboard, and the write has `overwrite` `false`. In v2, the version is
   `metadata.resourceVersion`.
 - `save.38` If Grafana refuses the write because the dashboard changed after the read, the Source returns the
-  `save-conflict` tool error of `states.json`. The Source does not read and write a second time. A new call reads
+  `save-conflict` tool error of `states.json`. `<kind>` is `dashboard`. The Source does not read and write a
+  second time. A new call reads
   the dashboard again. Only the write of a dashboard that exists gives `save-conflict`. The write of a new
   dashboard never gives it. The Source knows a dashboard that changed by the value that Grafana gives for it, and
   not by the HTTP status alone. In v1, the value is the `status` `version-mismatch` of the body
@@ -234,7 +237,8 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
 - `save.39` If Grafana refuses the read or the write because the user does not have the permission, the Source
   returns the `save-forbidden` tool error.
 - `save.40` If the dashboard of `dashboardUid` or the folder of `folderUid` does not exist, the Source returns the
-  `save-not-found` tool error. `<kind>` is `dashboard` or `folder`.
+  `save-not-found` tool error. `<kind>` is `dashboard` or `folder`. For a notebook, it is `notebook`
+  (`save.75`).
 - `save.41` If the read or the write fails for another cause, the Source returns a tool error with the cause. Its
   text does not start with a code of `states.json`. If the save is refused (`save.7`, `save.9`), the Source
   returns a tool error whose text tells what those rules give to the user and the model (`save.60`). Each tool
@@ -382,6 +386,104 @@ or after the last panel of its last row.
 
   The folder of `folderUid` is not one of these fields. The Source gives it to Grafana with the write
   (`save.30`).
+
+## The notebook
+
+A notebook of Grafana keeps the work of an investigation: text, code and panels. A save can add the chart to a
+notebook as a new panel. A panel of a notebook is an element in the form of the v2 schema of a dashboard. Thus
+the saved panel of a notebook is the element of `save.64`, with the differences of `save.72`.
+
+The rules of a save apply to a save to a notebook, with the notebook in the place of the dashboard: the checks
+(`save.60`), the data source (`save.61`), the parts of the saved panel (`save.62`), the write (`save.35` to
+`save.41`) and the App (`save.46` to `save.58`, `save.80`). The rules of this section give the differences.
+
+Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the saved panel of a notebook.
+
+- `save.70` The target of a save can be a notebook. The arguments give it in one of two ways:
+  - `notebookUid`: a notebook that exists. The UID is the `name` of the `metadata` of the notebook. The URL of
+    the notebook in Grafana has it.
+  - `notebookTitle`: a new notebook with this title.
+
+  A notebook has no folder. Thus arguments with `folderUid` and a notebook do not validate. Grafana serves a
+  notebook with the API version `dashboard.grafana.app/v2beta1` only. The Source reads and writes a notebook
+  with that API version.
+- `save.71` A save to a notebook makes the checks of `save.60`, with one more check before check 4: the version
+  of the Grafana of the save is `notebookVersion` or a newer version. An older Grafana has no notebooks, or it
+  cannot lock a panel of a notebook to a time range (`save.74`). For an older version, the Source returns the
+  `save-no-notebooks` tool error, and it writes nothing. It returns this tool error also for a version that is
+  older than `coreVersion`. Thus the user reads the version that the save needs in one message. `<version>` is
+  the version as in `save.60`, and `<notebookVersion>` is the value of `notebookVersion`. The Source compares
+  the two versions as in `save.9`. For a version that is not known, the Source returns the
+  `save-unknown-grafana` tool error of check 4. A Grafana of `notebookVersion` or of a newer version can have
+  notebooks turned off. It then refuses the read and the write of a notebook with the same answer as for a user
+  who does not have the permission. Thus the Source returns the `save-forbidden` tool error (`save.39`).
+- `save.72` In a notebook, the saved panel is one element of `elements`. It has the form of `save.64`, with
+  these differences:
+  - The name of the element is `panel-` and then 6 characters. Each character is a lowercase letter of ASCII or
+    a digit. The Source picks the characters, and no other element of the notebook has the name. The name does
+    not come from the ID. Grafana names a new element from the title of the panel or from its kind, with a
+    counter, for example `panel-2`. A notebook that the user has open can have such an element that Grafana
+    did not store yet. A name with random characters is not one of those names.
+  - `queryOptions` has the time range of the saved panel, if `save.74` gives one. Otherwise it is an empty
+    object.
+
+  The ID follows `save.65`, with the elements of the notebook. An element of a notebook that is not a panel has
+  no `id`, so it does not count.
+- `save.73` The Source adds one item for the saved panel as the new last object of the `cells` of the `layout`
+  of the notebook. The item has the `kind` `NotebookLayoutItem`, and a `spec` with the `element` of `save.67`
+  and the `source` `assistant`. Thus the saved panel is after the last element of the notebook. `source` tells
+  who made the element: `user` or `assistant`. The model made the chart of the conversation, and the Source
+  does not know if the App or the model called `save_chart`. Thus the value is `assistant` for each save.
+- `save.74` The time range of a save to a notebook is the time range of `save.20`. `save.21` to `save.23` do not
+  apply, because a panel of a notebook can keep its own time range, also an absolute one:
+  - If the `from` or the `to` of the tool arguments of the save is epoch milliseconds, the saved panel keeps
+    the time range. `queryOptions` then has `timeFrom` and `timeTo`. Each is written as `save.23` writes the
+    `from` and the `to` of a new dashboard. Grafana shows the panel as locked to that time range, and the time
+    picker of the notebook does not change it. An epoch time is a time that the user looked at, for example
+    after a zoom.
+  - Otherwise the saved panel keeps no time range. It follows the time range of the notebook, as a saved panel
+    of a dashboard follows its dashboard (`save.21`). This applies to a relative value, and also to a duration,
+    for example `6h`. `save.20` resolves a duration to an absolute time, but a duration is a time before now,
+    as a relative value is. A saved panel that keeps it has a start that does not move.
+
+  The form of Grafana that adds a panel to a notebook makes the same choice.
+- `save.75` For a notebook that exists, the Source reads the notebook, adds the element and the item, and
+  writes the notebook with the version of the read, which is `metadata.resourceVersion` (`save.37`). The Source
+  changes no other part of the notebook (`save.36`). It does not change the time range of the notebook, as in
+  `save.22`. The tool errors of the write are those of a dashboard:
+  - If Grafana refuses the write because the notebook changed after the read, the Source returns the
+    `save-conflict` tool error with the `<kind>` `notebook` (`save.38`). The Source knows it by the reason
+    `Conflict` of the Kubernetes API.
+  - If the notebook of `notebookUid` does not exist, the Source returns the `save-not-found` tool error with the
+    `<kind>` `notebook` (`save.40`).
+
+  Grafana stores a notebook with an element that is not correct, and it gives no error. For example, it stores
+  two panels with the same `id`. Thus the answer of the write does not show that the saved panel is correct.
+
+  The user can have the notebook open in Grafana at the time of the save. Grafana saves an open notebook by
+  itself, with the version that the tab read. After the save of the Source, the next change of the user in that
+  tab gets a conflict. Grafana then lets the user write the notebook of the tab over the stored notebook. The
+  notebook of the tab does not have the saved panel. Thus the saved panel can be lost, and nothing tells the
+  user or the Source. The Source cannot prevent this, because it cannot add the panel through the open tab, as
+  Grafana does (`future.md`).
+- `save.76` For a new notebook, the Source gives no `name` in the `metadata` of the write. It gives a
+  `generateName`, and Grafana makes the UID from it. Grafana refuses a write that has none of the two. The
+  Source sets these fields: `title` (the
+  `notebookTitle` of the arguments), `timeSettings` with the `from` and the `to` of `save.23`, `elements` with
+  the saved panel only, and `layout`: the `kind` `NotebookLayout`, and a `spec` whose `cells` has the item of
+  the saved panel only (`save.73`). Each other field has the default of Grafana. The write of a new notebook
+  never gives `save-conflict`.
+- `save.77` The structured content of the result has `notebook` in the place of `dashboard` (`save.42`): the
+  `uid` and the `title` of the notebook. If the Source knows a URL of its Grafana that a browser can open
+  (`tool.27`), `notebook.url` is that URL, then `/notebooks/`, the UID of the notebook, `?from=`, the `from`
+  value of `save.24`, `&to=` and the `to` value of `save.24`. The notebook then opens with the time range of
+  the chart. A saved panel that keeps its time range does not use it (`save.74`). In line 1 of the text
+  (`save.45`), `the notebook <uid>` is in the place of `the dashboard <uid>`. A notebook has no row, so `panel`
+  has no `inCollapsedRow`, and the text has no line 5 (`save.79`).
+- `save.78` The form of `save.47` can also offer a notebook as the target: a new notebook with a title, or a
+  notebook that exists. An App that shows the Save control can leave the notebook out of the form. After a
+  result, the App shows the title of the notebook and a link to `notebook.url`, as in `save.50`. The `save` of
+  the tool result does not tell if the user can save to a notebook (`tool.51`, `future.md`).
 
 ## The result
 
