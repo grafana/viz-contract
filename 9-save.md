@@ -388,13 +388,16 @@ The rules of a save apply to a save to a notebook, with the notebook in the plac
   A notebook has no folder. Thus arguments with `folderUid` and a notebook do not validate. Grafana serves a
   notebook with the API version `dashboard.grafana.app/v2beta1` only. The Source reads and writes a notebook
   with that API version.
-- `save.71` A save to a notebook makes the checks of `save.60`, and then one more check: the Grafana of the save
-  has notebooks. Grafana has notebooks from the version `notebookVersion`. For an older version, the Source
-  returns the `save-no-notebooks` tool error, and it writes nothing. `<version>` is the version as in `save.60`,
-  and `<notebookVersion>` is the value of `notebookVersion`. The Source compares the two versions as in
-  `save.9`. A Grafana of `notebookVersion` or of a newer version can have notebooks turned off. It then refuses
-  the read and the write of a notebook with the same answer as for a user who does not have the permission.
-  Thus the Source returns the `save-forbidden` tool error (`save.39`).
+- `save.71` A save to a notebook makes the checks of `save.60`, with one more check before check 4: the version
+  of the Grafana of the save is `notebookVersion` or a newer version. An older Grafana has no notebooks, or it
+  cannot lock a panel of a notebook to a time range (`save.74`). For an older version, the Source returns the
+  `save-no-notebooks` tool error, and it writes nothing. It returns this tool error also for a version that is
+  older than `coreVersion`. Thus the user reads the version that the save needs in one message. `<version>` is
+  the version as in `save.60`, and `<notebookVersion>` is the value of `notebookVersion`. The Source compares
+  the two versions as in `save.9`. For a version that is not known, the Source returns the
+  `save-unknown-grafana` tool error of check 4. A Grafana of `notebookVersion` or of a newer version can have
+  notebooks turned off. It then refuses the read and the write of a notebook with the same answer as for a user
+  who does not have the permission. Thus the Source returns the `save-forbidden` tool error (`save.39`).
 - `save.72` In a notebook, the saved panel is one element of `elements`. It has the form of `save.64`, with
   these differences:
   - The name of the element is `panel-` and then 6 characters. Each character is a lowercase letter of ASCII or
@@ -413,13 +416,15 @@ The rules of a save apply to a save to a notebook, with the notebook in the plac
   does not know if the App or the model called `save_chart`. Thus the value is `assistant` for each save.
 - `save.74` The time range of a save to a notebook is the time range of `save.20`. `save.21` to `save.23` do not
   apply, because a panel of a notebook can keep its own time range, also an absolute one:
-  - If the `from` or the `to` of the time range is an absolute time, the saved panel keeps the time range.
-    `queryOptions` then has `timeFrom` and `timeTo`. Each is written as `save.23` writes the `from` and the `to`
-    of a new dashboard. Grafana shows the panel as locked to that time range, and the time picker of the
-    notebook does not change it. An absolute time range is a range that the user looked at, for example after a
-    zoom.
-  - If the `from` and the `to` are relative values, the saved panel keeps no time range. It follows the time
-    range of the notebook, as a saved panel of a dashboard follows its dashboard (`save.21`).
+  - If the `from` or the `to` of the tool arguments of the save is epoch milliseconds, the saved panel keeps
+    the time range. `queryOptions` then has `timeFrom` and `timeTo`. Each is written as `save.23` writes the
+    `from` and the `to` of a new dashboard. Grafana shows the panel as locked to that time range, and the time
+    picker of the notebook does not change it. An epoch time is a time that the user looked at, for example
+    after a zoom.
+  - Otherwise the saved panel keeps no time range. It follows the time range of the notebook, as a saved panel
+    of a dashboard follows its dashboard (`save.21`). This applies to a relative value, and also to a duration,
+    for example `6h`. `save.20` resolves a duration to an absolute time, but a duration is a time before now,
+    as a relative value is. A saved panel that keeps it has a start that does not move.
 
   The form of Grafana that adds a panel to a notebook makes the same choice.
 - `save.75` For a notebook that exists, the Source reads the notebook, adds the element and the item, and

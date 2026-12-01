@@ -163,9 +163,12 @@ are in `fixtures/`, one directory for each set.
     dashboard.
   - `save-unknown-grafana`: a new dashboard. The `version` of `grafana.json` is `null`, so the Source cannot
     read the version (`save.9`, `save.60`). `grafana.json` has no `write`.
-  - `save-no-notebooks`: a notebook that exists. The `version` of `grafana.json` is not older than
-    `coreVersion`, and it is older than `notebookVersion` (`save.71`). `grafana.json` has no `read` and no
-    `write`, because the Source does not read the notebook.
+  - `save-no-notebooks`: a notebook that exists. The `version` of `grafana.json` is older than `coreVersion`,
+    so it is also older than `notebookVersion`. The expected tool error is `save-no-notebooks`, and not
+    `save-old-grafana` (`save.71`). `grafana.json` has no `read` and no `write`, because the Source does not
+    read the notebook.
+  - `save-conflict-notebook`: a notebook that exists. The write gets the answer `conflict`. `<kind>` is
+    `notebook` (`save.75`).
   - `save-not-found-notebook`: the read of the notebook gets the answer `not-found`. `<kind>` is `notebook`
     (`save.75`). The `version` of `grafana.json` is `notebookVersion`, because a fake Grafana with no `version`
     has the version `coreVersion` (`fixtures.32`).
@@ -185,9 +188,9 @@ are in `fixtures/`, one directory for each set.
 
   Only the App test uses these sets (`fixtures.33`, `fixtures.34`). The Source test does not, because a set does
   not give the dashboard that the ID of the saved panel comes from. The set `save-place` gives it
-  (`fixtures.39`). A check makes sure that the text,
-  `dashboard.url` and `dropped` follow from the structured content and the `chart`, and that the `dashboard` is
-  the target of the arguments: the `uid` of `dashboardUid`, or the `title` of a new dashboard.
+  (`fixtures.39`). A check makes sure that the text, `dashboard.url` or `notebook.url`, and `dropped` follow
+  from the structured content and the `chart`, and that the `dashboard` or the `notebook` is the target of the
+  arguments: the `uid` of a target that exists, or the title of a new one.
 - `fixtures.36` Two sets for the `save` of the tool result (`tool.51`). Each set has `args.json`, `result.json`
   and `spec.json` only. `args.json` and `spec.json` are the files of the set `epoch-range`. `result.json` is the
   `result.json` of that set with a `save`. Thus `spec.json` has no `save` (`save.58`). Only the App test uses
@@ -244,8 +247,8 @@ are in `fixtures/`, one directory for each set.
   - A notebook that exists, with an element that is not a panel, and with a panel that is not the last cell
     (`save.72`, `save.73`).
   - A new notebook (`save.76`).
-  - A relative time range, which the saved panel does not keep. An absolute time range, and a time range with
-    one absolute time, which the saved panel keeps (`save.74`).
+  - A relative time range and a duration, which the saved panel does not keep. A time range with two epoch
+    times, and a time range with one epoch time, which the saved panel keeps (`save.74`).
 
   A check makes sure that `saved` follows from `args` and `notebook`, and that the saved panel of each case
   validates against `schemas/saved-panel.schema.json`.
@@ -288,7 +291,9 @@ are in `fixtures/`, one directory for each set.
 - `fixtures.33` This test and the test of `fixtures.34` are for an App that can show the Save control
   (`save.46`). If the App shows the control only with a setting, the test turns the setting on. An App that
   cannot show the control skips both tests (`delivery.28`). The two tests do not use the set
-  `save-no-core-panel` (`fixtures.31`). For each other set with `save-args.json`, the App test draws
+  `save-no-core-panel` (`fixtures.31`). An App that leaves the notebook out of its form (`save.78`) skips each
+  set whose `save-args.json` has a `notebookUid` or a `notebookTitle`. For each other set with
+  `save-args.json`, the App test draws
   the chart of the set `prometheus-line` with the `result.json` of that set. The test adds a `save` with the
   `available` `true` to that tool result, so the App shows the Save control (`save.58`). If the set has
   `args.json`, the last tool arguments of the App are `args.json`. Otherwise they are the `chart` of
@@ -297,7 +302,8 @@ are in `fixtures/`, one directory for each set.
   `save-retry-args.json`, the App must call `save_chart` a second time, and the arguments of that call must
   equal `save-retry-args.json` (`save.51`). Otherwise the App must make no second call. If `save-result.json`
   is a tool error, the App must show the message of the tool error (`save.52`). If it is a result, the App must
-  show the title of the dashboard, a link to `dashboard.url` and each path of `dropped` (`save.50`).
+  show the title of the dashboard or the notebook, a link to `dashboard.url` or `notebook.url`, and each path
+  of `dropped` (`save.50`, `save.78`).
 - `fixtures.34` For a set of the test of `fixtures.33`, the App test also runs the save of `fixtures.33` with a Host
   that answers the call of `save_chart` with a JSON-RPC error. The App must send no message before the user uses
   the control of `save.53`. Then it must send one message. The text must be the `save-chart` pattern of

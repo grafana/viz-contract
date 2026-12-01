@@ -107,7 +107,7 @@
     {
       "code": "save-no-notebooks",
       "when": "The target of save_chart is a notebook, and the version of the Grafana of save_chart is older than notebookVersion",
-      "message": "Grafana <version> is older than <notebookVersion>, and it has no notebooks. The chart is not saved."
+      "message": "Grafana <version> is older than <notebookVersion>, and a save to a notebook needs that version or a newer version. The chart is not saved."
     }
   ],
   "refresh": [

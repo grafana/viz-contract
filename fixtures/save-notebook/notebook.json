@@ -289,6 +289,93 @@
           }
         }
       }
+    },
+    {
+      "description": "a notebook that exists. The from of the chart is a duration and its to is now. A duration is a time before now, so the saved panel keeps no time range",
+      "args": {
+        "notebookUid": "save-notes",
+        "chart": {
+          "datasourceUid": "lgtm-prometheus",
+          "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }],
+          "from": "6h",
+          "to": "now",
+          "type": "timeseries"
+        }
+      },
+      "notebook": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Notebook",
+        "metadata": { "name": "save-notes", "resourceVersion": "3" },
+        "spec": {
+          "title": "Notes",
+          "tags": [],
+          "timeSettings": { "from": "now-1h", "to": "now", "timezone": "browser", "autoRefresh": "", "autoRefreshIntervals": ["5s", "1m"], "hideTimepicker": false, "fiscalYearStartMonth": 0 },
+          "elements": {
+            "cell-1": { "kind": "Cell", "spec": { "content": { "kind": "Markdown", "spec": { "text": "## Notes" } } } }
+          },
+          "layout": {
+            "kind": "NotebookLayout",
+            "spec": { "cells": [{ "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "cell-1" }, "source": "user" } }] }
+          }
+        }
+      },
+      "saved": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Notebook",
+        "metadata": { "name": "save-notes", "resourceVersion": "3" },
+        "spec": {
+          "title": "Notes",
+          "tags": [],
+          "timeSettings": { "from": "now-1h", "to": "now", "timezone": "browser", "autoRefresh": "", "autoRefreshIntervals": ["5s", "1m"], "hideTimepicker": false, "fiscalYearStartMonth": 0 },
+          "elements": {
+            "cell-1": { "kind": "Cell", "spec": { "content": { "kind": "Markdown", "spec": { "text": "## Notes" } } } },
+            "panel-d2f8h1": {
+              "kind": "Panel",
+              "spec": {
+                "id": 1,
+                "title": "",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [
+                      {
+                        "kind": "PanelQuery",
+                        "spec": {
+                          "refId": "A",
+                          "hidden": false,
+                          "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up", "legendFormat": "{{job}}" } }
+                        }
+                      }
+                    ],
+                    "transformations": [],
+                    "queryOptions": {}
+                  }
+                },
+                "vizConfig": {
+                  "kind": "VizConfig",
+                  "group": "timeseries",
+                  "version": "12.3.0",
+                  "spec": {
+                    "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                    "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] }
+                  }
+                }
+              }
+            }
+          },
+          "layout": {
+            "kind": "NotebookLayout",
+            "spec": {
+              "cells": [
+                { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "cell-1" }, "source": "user" } },
+                { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-d2f8h1" }, "source": "assistant" } }
+              ]
+            }
+          }
+        }
+      }
     }
   ]
 }

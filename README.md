@@ -185,7 +185,7 @@ Renderer, pin a tagged version.
 | `dashboardSchemaVersion` | 42 | schema version | yes | The schemaVersion of a new dashboard of the v1 schema. It is the dashboard schema version of Grafana of coreVersion |
 | `savedPanelWidth` | 24 | columns | no | Width of a saved panel in a grid layout. It is the full width of the grid of a dashboard |
 | `savedPanelHeight` | 8 | grid rows | yes | Height of a saved panel in a grid layout |
-| `notebookVersion` | 13.2.0 | version | no | The first version of Grafana that has notebooks. A save to a notebook needs this version or a newer version |
+| `notebookVersion` | 13.3.0 | version | no | The oldest version of Grafana for a save to a notebook. From this version, a panel of a notebook can keep its own time range |
 <!-- constants:end -->
 
 ## Not in this contract

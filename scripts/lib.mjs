@@ -362,7 +362,8 @@ export function coreVersionResult(version, coreVersion) {
 // to a notebook (save.71), and undefined for a save to a dashboard.
 export function saveRefusalText(chart, core, cores, version, coreVersion, toolErrors, notebookVersion) {
   const result = core.panel === 'none' ? 'none' : coreVersionResult(version, coreVersion);
-  const noNotebooks = result === 'allowed' && notebookVersion !== undefined && coreVersionResult(version, notebookVersion) === 'older';
+  // The check of notebookVersion is before the check of coreVersion, so the user reads the version that the save needs.
+  const noNotebooks = result !== 'none' && notebookVersion !== undefined && coreVersionResult(version, notebookVersion) === 'older';
   const code = noNotebooks ? 'save-no-notebooks' : { none: 'save-no-core-panel', older: 'save-old-grafana', 'not-known': 'save-unknown-grafana' }[result];
   if (!code) return undefined;
   const values = { chart, charts: cores.filter((c) => c.panel !== 'none').map((c) => c.chart).join(', '), version: versionNumbers(version ?? '')?.join('.'), coreVersion, notebookVersion };
@@ -399,9 +400,11 @@ export const newNotebook = (title, range) => ({
   spec: { title, timeSettings: range, elements: {}, layout: { kind: 'NotebookLayout', spec: { cells: [] } } },
 });
 
-// The queryOptions of the saved panel of a notebook (save.74). range is the time range of save.23. The saved
-// panel keeps the time range only if its from or its to is an absolute time.
-export const notebookQueryOptions = (range) => (range.from.startsWith('now') && range.to.startsWith('now') ? {} : { timeFrom: range.from, timeTo: range.to });
+// The queryOptions of the saved panel of a notebook (save.74). range is the time range of save.23, and chart is
+// the chart of the arguments. The saved panel keeps the time range only if the from or the to of the chart is
+// epoch milliseconds. A duration, for example 6h, is a time before now, so it does not count.
+export const isEpoch = (t) => /^\d+$/.test(String(t));
+export const notebookQueryOptions = (range, chart) => (isEpoch(chart.from) || isEpoch(chart.to) ? { timeFrom: range.from, timeTo: range.to } : {});
 
 // The dashboard of the write of a save, and the ID of the saved panel (save.63 to save.68). dashboard is the
 // dashboard of the read, or a new dashboard. It has the v2 schema when it has a spec. panel is the panel of
