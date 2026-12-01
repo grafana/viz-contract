@@ -55,7 +55,8 @@ are in `fixtures/`, one directory for each set.
     The cases of `message.json` cover each step of `state.23`, each pattern of `messages.json`, and the length rule
     of `state.25`. A case with `renderer` `true` is a point of `spec.json`. A case with `renderer` `false` tests
     the App only. Its series or its point can be absent from `spec.json`, for example a category x, because the
-    App uses the `request` as it is. `image.json` has the values for this title (`state.32`, `state.35`).
+    App uses the `request` as it is. `image.json` has the values for this title (`state.32`, `state.35`). The
+    title has a `#` and a `%`, so the `uri` has their percent-encoding.
   - `message-no-title`: the same files, with no `panel.title`. The text has the panel type (`state.22`), and so
     has the file name (`state.32`).
   - `too-large`: the set has `args.json` and `meta.json` only. The test makes the response at run time: it repeats
