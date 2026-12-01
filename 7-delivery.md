@@ -248,3 +248,23 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     user must be able to save again (`save.56`).
   - After that time, the Host answers the call with the result of the set `save-result`. The App must show the
     title of the dashboard (`save.56`). A tool error after that time must change nothing.
+- `delivery.32` A CI check of the Renderer draws the `prometheus-line` fixture with no `onRefresh` and no
+  `toolbarStart`, in an `el` whose width and height are whole CSS pixels. Thus the title and the chart have the
+  size of `el` (`renderer.93`). The check calls `toImage` in the state `ready`. It fails in these cases:
+  - `data` is not a PNG as base64 with no data URL prefix, or `width` and `height` are not the size of that PNG
+    (`renderer.90`).
+  - `width` and `height` are not the width and the height of `el` times `imageScale` (`renderer.93`).
+  - With an `el` whose longer side times `imageScale` is longer than `maxImageSidePx`, the longer side of the
+    image is longer than `maxImageSidePx`, or it is shorter by more than one pixel (`renderer.93`).
+  - The promise does not reject with the `no-data` fixture, with the `error-all-queries-failed` fixture, or after
+    `destroy` (`renderer.94`).
+- `delivery.33` This is a check for an App that can show Download image or Send image to chat (`state.28`). If
+  the App shows a control only with a setting, the check turns the setting on. The check covers only the controls
+  that the App can show. An App that can show none skips the check. A CI check of the App runs the test of
+  `fixtures.41` for each set that has `image.json`. It also checks these cases with a Host that the test makes:
+  - The `hostCapabilities` have no `downloadFile`. The App must show no Download image (`state.30`).
+  - The `hostCapabilities` have `message` with no `image`, or `message` with no `text`. In each case, the App
+    must show no Send image to chat. With no `message` capability, the App must show the control (`state.34`).
+  - The user clicks each control. The `ui/download-file` must have the shape of `state.31`, and the `ui/message`
+    must have the shape of `state.35`. The `blob` of the resource and the `data` of the image item must equal
+    the `data` of the image that `toImage` gave.

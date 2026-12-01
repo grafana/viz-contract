@@ -15,6 +15,7 @@ are in `fixtures/`, one directory for each set.
 | `spec.json` | The expected viz spec | App, Renderer |
 | `state.json` | The expected state, error and notices of `onState` | Renderer |
 | `message.json` | `cases`: a list. Each case has a `description`, a `request` (a `MessageRequest`), the expected `text` of the message or `null`, and `renderer`. With `renderer` `true`, the Renderer must give the `request` for a point of `spec.json` | App, Renderer |
+| `image.json` | The expected values of the image controls for the chart of `spec.json`: `fileName` (the name of the downloaded file), `uri` (the `uri` of `ui/download-file`) and `text` (the text of the message) | App |
 | `chart-options.json` | A `chart-options.json`, as the Renderer build writes it | Source |
 | `options-args.json` | The arguments of `get_chart_options` | Source |
 | `options-result.json` | The expected tool result of `get_chart_options` | Source |
@@ -47,14 +48,16 @@ are in `fixtures/`, one directory for each set.
   - `hostile-label`: series names and label values with HTML and script text. The Renderer shows them as text.
   - `title`: the query of `prometheus-line` with a `title` that has HTML text. Each panel of `result.json` and the
     panel of `spec.json` have the title (`tool.31`, `spec.15`). The Renderer shows it as text (`renderer.88`).
-  - `hostile-message`: the set has `spec.json`, `state.json` and `message.json` only. The title, the series names
-    and the labels have quotes, HTML text, control characters and characters that do not show. One series has more
-    labels than `maxMessageLabels`. `spec.json` has a `timeZone`, so the text of x does not depend on the browser.
+  - `hostile-message`: the set has `spec.json`, `state.json`, `message.json` and `image.json` only. The title,
+    the series names and the labels have quotes, HTML text, control characters and characters that do not show.
+    One series has more labels than `maxMessageLabels`. `spec.json` has a `timeZone`, so the text of x does not
+    depend on the browser.
     The cases of `message.json` cover each step of `state.23`, each pattern of `messages.json`, and the length rule
     of `state.25`. A case with `renderer` `true` is a point of `spec.json`. A case with `renderer` `false` tests
     the App only. Its series or its point can be absent from `spec.json`, for example a category x, because the
-    App uses the `request` as it is.
-  - `message-no-title`: the same files, with no `panel.title`. The text has the panel type (`state.22`).
+    App uses the `request` as it is. `image.json` has the values for this title (`state.32`, `state.35`).
+  - `message-no-title`: the same files, with no `panel.title`. The text has the panel type (`state.22`), and so
+    has the file name (`state.32`).
   - `too-large`: the set has `args.json` and `meta.json` only. The test makes the response at run time: it repeats
     the frames of `prometheus-line` with new label values until the tool result is larger than `maxResultBytes`.
     The expected result is the `too-large` tool error.
@@ -279,3 +282,9 @@ are in `fixtures/`, one directory for each set.
 - `fixtures.16` The Renderer test draws `spec.json` with `onMessage`. For each case of `message.json` with
   `renderer` `true`, it opens the tooltip at the x of `point.xRaw`, and clicks Ask in chat for the series
   `series.name`. `onMessage` must get one `MessageRequest` that equals `request` (`renderer.31`, `renderer.32`).
+- `fixtures.41` This test is for an App that can show Download image or Send image to chat (`state.28`). For a
+  set with `image.json`, the App test draws `spec.json` with a Host whose `hostCapabilities` have `downloadFile`.
+  The user clicks each of the two controls that the App can show. The `uri` of the `ui/download-file` must equal
+  `uri` (`state.31`, `state.32`). The text of the `ui/message` must equal `text` (`state.35`). `fileName` is the
+  name of the file that a Host takes from `uri`. No set has an expected PNG, so the test does not compare the
+  image.

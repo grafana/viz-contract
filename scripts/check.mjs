@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, fits, invalidOptionsText, matches, messageText, optionProblems, optionsText, panelWithOptions, read, readJSON, SAVE_ACTIONS, saveAvailable, saveErrorText, saveMessageText, saveText, saveTimeRange, sourceRequest, summary, unknownChartText } from './lib.mjs';
+import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, fits, imageValues, invalidOptionsText, matches, messageText, optionProblems, optionsText, panelWithOptions, read, readJSON, SAVE_ACTIONS, saveAvailable, saveErrorText, saveMessageText, saveText, saveTimeRange, sourceRequest, summary, unknownChartText } from './lib.mjs';
 import { generate, stale } from './generate.mjs';
 
 let failures = 0;
@@ -59,6 +59,7 @@ const X_TYPES = ['time', 'number', 'string'];
 const rel = [
   [X_TYPES.every((t) => messagePatterns.some((m) => m.code === `point-${t}`)), 'each xType of the Renderer API has a message pattern'],
   [messagePatterns.some((m) => m.code === 'save-chart' && m.message.endsWith('<arguments>')), 'the save-chart message pattern ends with the arguments (save.54)'],
+  [messagePatterns.some((m) => m.code === 'chart-image'), 'the image message has a pattern (state.35)'],
   [new Set(names).size === names.length, 'chart names are unique'],
   [charts.every((c) => panels.includes(c.panel)), 'each chart names a panel of panel-types.json'],
   [panels.every((p) => charts.some((c) => c.panel === p)), 'each panel has a chart'],
@@ -163,6 +164,12 @@ for (const set of sets) {
         else if (c.text !== messageText(c.request, files['spec.json'], constants, messagePatterns)) fail('fixtures', `${where}: text is not the text of state.22 to state.25`);
         else if (c.text !== null && [...c.text].length > constants.maxMessageChars.value) fail('fixtures', `${where}: text is longer than maxMessageChars`);
       });
+    }
+  }
+  if (files['image.json']) {
+    if (!files['spec.json']) fail('fixtures', `${set}/image.json: it needs a spec.json`);
+    else if (canonical(files['image.json']) !== canonical(imageValues(files['spec.json'], constants, messagePatterns))) {
+      fail('fixtures', `${set}/image.json is not the file name and the uri of state.32 and the text of state.35 (fixtures.41)`);
     }
   }
   const result = files['result.json'];
@@ -562,6 +569,8 @@ for (const [part, test] of [
 ]) {
   if (!test()) fail('fixtures', `no save-time-range case with ${part} (fixtures.30)`);
 }
+// The sets with a title of the data source and with no title have an image.json (fixtures.4).
+for (const set of ['hostile-message', 'message-no-title']) if (!fs.existsSync(path.join(FIX, set, 'image.json'))) fail('fixtures', `no ${set}/image.json (fixtures.4)`);
 if (failures === fixtureFailures) pass('fixtures', `${sets.length} sets are valid`);
 
 // 5. Prose files: no literal constant value, and no internal text.

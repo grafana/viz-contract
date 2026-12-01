@@ -175,6 +175,9 @@ Renderer, pin a tagged version.
 | `messageTimeoutMs` | 60000 | ms | yes | Time that the App waits for the answer of the Host to a message |
 | `maxSaveMessageChars` | 4000 | characters | yes | Longest text of the message that sends a save to the conversation |
 | `saveTimeoutMs` | 60000 | ms | yes | Time that the App waits for the answer of the Host to a call of save_chart |
+| `imageScale` | 2 | ratio | yes | Pixels of the image of the chart for each CSS pixel of the chart on screen |
+| `maxImageSidePx` | 2000 | px | yes | Longest side of the image of the chart |
+| `imageTimeoutMs` | 60000 | ms | yes | Time that the App waits for the answer of the Host to a download of the image of the chart |
 | `deprecationDays` | 30 | days | yes | Shortest deprecation period of a change to a frozen interface |
 | `specVersion` | 1 | version | no | The viz spec version that this contract gives |
 | `coreVersion` | 12.3.0 | version | yes | The version of Grafana whose core panels the core panel map is written for. It is the pluginVersion of a core panel |
