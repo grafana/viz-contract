@@ -245,7 +245,9 @@ are in `fixtures/`, one directory for each set.
   `args` to `save_chart`, as in `fixtures.39`. The fake Grafana has the version `notebookVersion`, and the data
   source of `datasourceUid` with the `datasourceType` of the set `save-place`. With a `notebook`, the fake
   Grafana gives it to the read of the notebook, and the `name` of its `metadata` is `notebookUid`. With no
-  `notebook`, the arguments have a `notebookTitle`.
+  `notebook`, the arguments have a `notebookTitle`. The fake Grafana then refuses a write that has no
+  `generateName` in its `metadata`, as Grafana does. The test also fails if that write has a `name`
+  (`save.76`). The value of `generateName` is free, so the test does not compare it.
 
   The Source picks the name of the element of the saved panel (`save.72`). The test finds it: it is the one
   element of the notebook of the write that `notebook` does not have. The name must have the form of `save.72`.
