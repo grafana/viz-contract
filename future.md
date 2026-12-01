@@ -26,8 +26,10 @@ specified.
      `save.10`).
    - The `save` of the tool result does not name the targets that the user can write (`tool.51`). Thus the
      form of a save can offer a target that the save then refuses (`save.39`). A later version can give the
-     targets in `save`. The Save control also shows for a chart with no core panel, and the save is then
-     refused (`save.60`).
+     targets in `save`.
+   - The saved panel does not have the `maxDataPoints` of a query (`save.62`). Thus a chart that sets it can
+     draw other points in the dashboard than in the App. A Grafana panel has one `maxDataPoints` for all its
+     queries. The save rules must say which value the saved panel gets when the queries have different values.
    - A dashboard of the v1 schema that has `rows` and no `panels` is older than the grid of Grafana. The save
      rules do not give the place of the saved panel in it (`save.66`).
 4. Open a dashboard panel. The App draws a panel of an existing dashboard from its panel JSON.

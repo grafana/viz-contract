@@ -2,7 +2,7 @@
   "datasourceType": "prometheus",
   "cases": [
     {
-      "description": "a dashboard of the v1 schema. The lowest panel is a collapsed row that is not the last panel of the list, and the largest ID is in that row. The chart has a title, a unit, one option that the core panel drops, an override, a query with maxDataPoints, and a query with hide and its own datasource",
+      "description": "a dashboard of the v1 schema. The lowest row is collapsed, it is not the last panel of the list, and the largest ID is in that row. The saved panel is the last object of the panels of that row, below its last panel. The chart has a title, a unit, one option that the core panel drops, an override, a query with maxDataPoints, and a query with hide and its own datasource",
       "args": {
         "dashboardUid": "save-target",
         "chart": {
@@ -56,28 +56,117 @@
             "title": "Details",
             "collapsed": true,
             "gridPos": { "x": 0, "y": 8, "w": 24, "h": 1 },
-            "panels": [{ "id": 9, "type": "table", "title": "Requests", "gridPos": { "x": 0, "y": 9, "w": 24, "h": 8 } }]
+            "panels": [
+              { "id": 9, "type": "table", "title": "Requests", "gridPos": { "x": 0, "y": 9, "w": 24, "h": 8 } },
+              {
+                "id": 10,
+                "type": "timeseries",
+                "pluginVersion": "12.3.0",
+                "title": "Requests by handler",
+                "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" },
+                "targets": [
+                  { "refId": "A", "expr": "sum by (handler) (rate(grafana_http_request_duration_seconds_count[5m]))", "legendFormat": "{{handler}}", "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } },
+                  { "refId": "B", "expr": "up", "legendFormat": "{{job}}", "hide": true, "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } }
+                ],
+                "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                "fieldConfig": {
+                  "defaults": { "custom": { "stacking": { "mode": "none" }, "spanNulls": false, "lineWidth": 2 }, "min": 0, "unit": "reqps" },
+                  "overrides": [{ "matcher": { "id": "byName", "options": "/api/health" }, "properties": [{ "id": "custom.lineStyle", "value": { "fill": "dash" } }] }]
+                },
+                "gridPos": { "x": 0, "y": 17, "w": 24, "h": 8 }
+              }
+            ]
           },
-          { "id": 3, "type": "stat", "title": "Errors", "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 } },
+          { "id": 3, "type": "stat", "title": "Errors", "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 } }
+        ]
+      },
+      "inCollapsedRow": true
+    },
+    {
+      "description": "a dashboard of the v1 schema whose lowest row is open. The lowest panel is not the last panel of the list, so the saved panel is the last object of the panels of the dashboard, below the lowest panel. The chart has a title",
+      "args": {
+        "dashboardUid": "save-open-row",
+        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries", "title": "Up" }
+      },
+      "dashboard": {
+        "uid": "save-open-row",
+        "title": "Open row",
+        "version": 2,
+        "schemaVersion": 42,
+        "panels": [
+          { "id": 1, "type": "row", "title": "Overview", "collapsed": false, "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 } },
+          { "id": 2, "type": "timeseries", "title": "Latency", "gridPos": { "x": 0, "y": 1, "w": 12, "h": 10 } },
+          { "id": 3, "type": "stat", "title": "Errors", "gridPos": { "x": 12, "y": 1, "w": 12, "h": 6 } }
+        ]
+      },
+      "saved": {
+        "uid": "save-open-row",
+        "title": "Open row",
+        "version": 2,
+        "schemaVersion": 42,
+        "panels": [
+          { "id": 1, "type": "row", "title": "Overview", "collapsed": false, "gridPos": { "x": 0, "y": 0, "w": 24, "h": 1 } },
+          { "id": 2, "type": "timeseries", "title": "Latency", "gridPos": { "x": 0, "y": 1, "w": 12, "h": 10 } },
+          { "id": 3, "type": "stat", "title": "Errors", "gridPos": { "x": 12, "y": 1, "w": 12, "h": 6 } },
           {
-            "id": 10,
+            "id": 4,
             "type": "timeseries",
             "pluginVersion": "12.3.0",
-            "title": "Requests by handler",
+            "title": "Up",
             "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" },
-            "targets": [
-              { "refId": "A", "expr": "sum by (handler) (rate(grafana_http_request_duration_seconds_count[5m]))", "legendFormat": "{{handler}}", "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } },
-              { "refId": "B", "expr": "up", "legendFormat": "{{job}}", "hide": true, "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } }
-            ],
+            "targets": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}", "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } }],
             "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
-            "fieldConfig": {
-              "defaults": { "custom": { "stacking": { "mode": "none" }, "spanNulls": false, "lineWidth": 2 }, "min": 0, "unit": "reqps" },
-              "overrides": [{ "matcher": { "id": "byName", "options": "/api/health" }, "properties": [{ "id": "custom.lineStyle", "value": { "fill": "dash" } }] }]
-            },
-            "gridPos": { "x": 0, "y": 9, "w": 24, "h": 8 }
+            "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] },
+            "gridPos": { "x": 0, "y": 11, "w": 24, "h": 8 }
           }
         ]
       }
+    },
+    {
+      "description": "a dashboard of the v1 schema whose lowest row is collapsed and has no panels list. The Source adds the list, and the saved panel is below the row. The chart has no title",
+      "args": {
+        "dashboardUid": "save-empty-row",
+        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries" }
+      },
+      "dashboard": {
+        "uid": "save-empty-row",
+        "title": "Empty row",
+        "version": 3,
+        "schemaVersion": 42,
+        "panels": [
+          { "id": 2, "type": "stat", "title": "Errors", "gridPos": { "x": 0, "y": 0, "w": 24, "h": 4 } },
+          { "id": 1, "type": "row", "title": "Details", "collapsed": true, "gridPos": { "x": 0, "y": 4, "w": 24, "h": 1 } }
+        ]
+      },
+      "saved": {
+        "uid": "save-empty-row",
+        "title": "Empty row",
+        "version": 3,
+        "schemaVersion": 42,
+        "panels": [
+          { "id": 2, "type": "stat", "title": "Errors", "gridPos": { "x": 0, "y": 0, "w": 24, "h": 4 } },
+          {
+            "id": 1,
+            "type": "row",
+            "title": "Details",
+            "collapsed": true,
+            "gridPos": { "x": 0, "y": 4, "w": 24, "h": 1 },
+            "panels": [
+              {
+                "id": 3,
+                "type": "timeseries",
+                "pluginVersion": "12.3.0",
+                "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" },
+                "targets": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}", "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } }],
+                "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] },
+                "gridPos": { "x": 0, "y": 5, "w": 24, "h": 8 }
+              }
+            ]
+          }
+        ]
+      },
+      "inCollapsedRow": true
     },
     {
       "description": "a dashboard of the v1 schema with no panels list. The chart has no title",
@@ -310,7 +399,8 @@
             }
           }
         }
-      }
+      },
+      "inCollapsedRow": true
     },
     {
       "description": "a dashboard of the v2 schema with a tabs layout. The layout of the last tab is a rows layout, and the layout of its last row is an auto grid",
@@ -610,7 +700,7 @@
       }
     },
     {
-      "description": "a new dashboard of the v2 schema, in a folder",
+      "description": "a new dashboard of the v2 schema, in a folder. saved has only the fields of the spec that the contract gives",
       "args": {
         "title": "HTTP requests",
         "folderUid": "save-folder",
@@ -622,8 +712,6 @@
         "kind": "Dashboard",
         "spec": {
           "title": "HTTP requests",
-          "annotations": [],
-          "cursorSync": "Off",
           "elements": {
             "panel-1": {
               "kind": "Panel",
@@ -653,11 +741,7 @@
             }
           },
           "layout": { "kind": "GridLayout", "spec": { "items": [{ "kind": "GridLayoutItem", "spec": { "x": 0, "y": 0, "width": 24, "height": 8, "element": { "kind": "ElementReference", "name": "panel-1" } } }] } },
-          "links": [],
-          "preload": false,
-          "tags": [],
-          "timeSettings": { "from": "now-6h", "to": "now", "autoRefresh": "", "autoRefreshIntervals": ["5s", "10s", "30s", "1m", "5m", "15m", "30m", "1h", "2h", "1d"], "hideTimepicker": false, "fiscalYearStartMonth": 0 },
-          "variables": []
+          "timeSettings": { "from": "now-6h", "to": "now" }
         }
       }
     }
