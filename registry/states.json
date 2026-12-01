@@ -76,8 +76,8 @@
     },
     {
       "code": "save-conflict",
-      "when": "Grafana refuses the write of save_chart, because the dashboard changed after the Source read it",
-      "message": "The dashboard changed during the save. The chart is not saved. Save again."
+      "when": "Grafana refuses the write of save_chart, because the dashboard or the notebook changed after the Source read it",
+      "message": "The <kind> changed during the save. The chart is not saved. Save again."
     },
     {
       "code": "save-forbidden",
@@ -86,7 +86,7 @@
     },
     {
       "code": "save-not-found",
-      "when": "The dashboard or the folder of the target of save_chart does not exist",
+      "when": "The dashboard, the folder or the notebook of the target of save_chart does not exist",
       "message": "The <kind> of the target does not exist. The chart is not saved."
     },
     {
@@ -103,6 +103,11 @@
       "code": "save-unknown-grafana",
       "when": "The Source cannot read the version of the Grafana of save_chart, or the version does not have the form of a version",
       "message": "The version of Grafana is not known. The saved panel needs Grafana <coreVersion> or a newer version. The chart is not saved."
+    },
+    {
+      "code": "save-no-notebooks",
+      "when": "The target of save_chart is a notebook, and the version of the Grafana of save_chart is older than notebookVersion",
+      "message": "Grafana <version> is older than <notebookVersion>, and it has no notebooks. The chart is not saved."
     }
   ],
   "refresh": [

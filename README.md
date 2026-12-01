@@ -69,8 +69,9 @@ flowchart TB
 | Reset range | The time range that Reset asks for: the `timeRange` of the viz spec of `render`, or the last pick of the time picker (`renderer.76`). Reset is an optional control (`renderer.71`) |
 | Toolbar | The row above the title and the chart. It has the element of `toolbarStart` at the start and the time controls at the end (`renderer.79`) |
 | Time controls | The controls that the Renderer shows in the toolbar only with `onRefresh`: the time picker, Refresh, and Reset with `onRefresh` (`renderer.79`) |
-| Target | The dashboard that gets the panel of a save: a dashboard that exists, or a new dashboard (`save.30`) |
-| Saved panel | The panel that a save adds to the dashboard: the core panel of the chart with its data source, its queries, an ID and a place (`save.62`) |
+| Target | The dashboard or the notebook that gets the panel of a save: one that exists, or a new one (`save.30`, `save.70`) |
+| Notebook | A Grafana resource with text, code and panels. A save can add the chart to it as a new panel (`save.70`) |
+| Saved panel | The panel that a save adds to the dashboard or the notebook: the core panel of the chart with its data source, its queries, an ID and a place (`save.62`) |
 
 The Renderer draws the panels of the package `@plugins/grafana-echarts`.
 
@@ -78,7 +79,7 @@ The Renderer draws the panels of the package `@plugins/grafana-echarts`.
 
 1. Files 1 to 5 give the interfaces in build order. Files 6 to 8 apply to all of them. File 9 gives the save to
    a dashboard: the core panel of a chart, the time range of a saved panel, the `save_chart` tool, the saved panel,
-   and its place in the dashboard.
+   its place in the dashboard, and the save to a notebook.
 2. Read the files of your part only:
 
    | Part | Files |
@@ -184,6 +185,7 @@ Renderer, pin a tagged version.
 | `dashboardSchemaVersion` | 42 | schema version | yes | The schemaVersion of a new dashboard of the v1 schema. It is the dashboard schema version of Grafana of coreVersion |
 | `savedPanelWidth` | 24 | columns | no | Width of a saved panel in a grid layout. It is the full width of the grid of a dashboard |
 | `savedPanelHeight` | 8 | grid rows | yes | Height of a saved panel in a grid layout |
+| `notebookVersion` | 13.2.0 | version | no | The first version of Grafana that has notebooks. A save to a notebook needs this version or a newer version |
 <!-- constants:end -->
 
 ## Not in this contract

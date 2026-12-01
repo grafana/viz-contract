@@ -171,17 +171,18 @@ export function saveErrorText(answers, args, toolErrors) {
   const answer = answers.read !== undefined && answers.read !== 'ok' ? answers.read : answers.write;
   if (answer === undefined || answer === 'ok') return undefined;
   const code = `save-${answer}`;
-  const kind = args.dashboardUid === undefined ? 'folder' : 'dashboard';
+  const kind = args.notebookUid !== undefined ? 'notebook' : args.dashboardUid === undefined ? 'folder' : 'dashboard';
   return `${code}: ${toolErrors.find((e) => e.code === code).message.replace('<kind>', kind)}`;
 }
 
 // The text of a result of save_chart (save.45). result is its structured content, and chart is the chart of the
-// arguments.
-export function saveText({ dashboard, panel, dropped }, chart) {
+// arguments. A save to a notebook has notebook in the place of dashboard (save.77).
+export function saveText({ dashboard, notebook, panel, dropped }, chart) {
+  const target = notebook ?? dashboard;
   return [
-    `Saved ${chart.type} as panel ${panel.id} (${panel.type}) of the dashboard ${dashboard.uid}.`,
-    `Title: ${dashboard.title.replace(/\s+/g, ' ')}`,
-    ...(dashboard.url ? [`URL: ${dashboard.url}`] : []),
+    `Saved ${chart.type} as panel ${panel.id} (${panel.type}) of the ${notebook ? 'notebook' : 'dashboard'} ${target.uid}.`,
+    `Title: ${target.title.replace(/\s+/g, ' ')}`,
+    ...(target.url ? [`URL: ${target.url}`] : []),
     ...(dropped.length ? [`Options not saved: ${dropped.join(', ')}.`] : []),
   ].join('\n');
 }
@@ -357,12 +358,14 @@ export function coreVersionResult(version, coreVersion) {
 
 // The tool error of a save that is refused (save.60), or undefined when the save is not refused. core is the row
 // of core-panels.json, cores is the list of its rows, and version is the version of the Grafana of the save.
-// The message has only the three numbers of the version.
-export function saveRefusalText(chart, core, cores, version, coreVersion, toolErrors) {
+// The message has only the three numbers of the version. notebookVersion is the value of the constant for a save
+// to a notebook (save.71), and undefined for a save to a dashboard.
+export function saveRefusalText(chart, core, cores, version, coreVersion, toolErrors, notebookVersion) {
   const result = core.panel === 'none' ? 'none' : coreVersionResult(version, coreVersion);
-  const code = { none: 'save-no-core-panel', older: 'save-old-grafana', 'not-known': 'save-unknown-grafana' }[result];
+  const noNotebooks = result === 'allowed' && notebookVersion !== undefined && coreVersionResult(version, notebookVersion) === 'older';
+  const code = noNotebooks ? 'save-no-notebooks' : { none: 'save-no-core-panel', older: 'save-old-grafana', 'not-known': 'save-unknown-grafana' }[result];
   if (!code) return undefined;
-  const values = { chart, charts: cores.filter((c) => c.panel !== 'none').map((c) => c.chart).join(', '), version: versionNumbers(version ?? '')?.join('.'), coreVersion };
+  const values = { chart, charts: cores.filter((c) => c.panel !== 'none').map((c) => c.chart).join(', '), version: versionNumbers(version ?? '')?.join('.'), coreVersion, notebookVersion };
   return `${code}: ${toolErrors.find((e) => e.code === code).message.replace(/<(\w+)>/g, (_, name) => values[name])}`;
 }
 
@@ -389,10 +392,22 @@ export function newDashboard(schema, title, range, constants) {
   return { apiVersion: schema, kind: 'Dashboard', spec };
 }
 
+// A new notebook with no element (save.76). range is the time range of save.23.
+export const newNotebook = (title, range) => ({
+  apiVersion: 'dashboard.grafana.app/v2beta1',
+  kind: 'Notebook',
+  spec: { title, timeSettings: range, elements: {}, layout: { kind: 'NotebookLayout', spec: { cells: [] } } },
+});
+
+// The queryOptions of the saved panel of a notebook (save.74). range is the time range of save.23. The saved
+// panel keeps the time range only if its from or its to is an absolute time.
+export const notebookQueryOptions = (range) => (range.from.startsWith('now') && range.to.startsWith('now') ? {} : { timeFrom: range.from, timeTo: range.to });
+
 // The dashboard of the write of a save, and the ID of the saved panel (save.63 to save.68). dashboard is the
 // dashboard of the read, or a new dashboard. It has the v2 schema when it has a spec. panel is the panel of
-// savedPanel.
-export function saveToDashboard(dashboard, panel, constants) {
+// savedPanel. For a notebook (save.72, save.73), dashboard is the notebook, and cell has the name of the element
+// that the Source picked and its queryOptions.
+export function saveToDashboard(dashboard, panel, constants, cell) {
   const out = structuredClone(dashboard);
   const width = constants.savedPanelWidth.value;
   const height = constants.savedPanelHeight.value;
@@ -410,8 +425,9 @@ export function saveToDashboard(dashboard, panel, constants) {
     return { dashboard: out, id };
   }
   const elements = (out.spec.elements ??= {});
-  const id = nextId(Object.values(elements).map((e) => e.spec?.id), (n) => !Object.hasOwn(elements, `panel-${n}`));
-  const element = { kind: 'ElementReference', name: `panel-${id}` };
+  // In a notebook, the name of the element does not come from the ID (save.72).
+  const id = nextId(Object.values(elements).map((e) => e.spec?.id), (n) => cell !== undefined || !Object.hasOwn(elements, `panel-${n}`));
+  const element = { kind: 'ElementReference', name: cell?.name ?? `panel-${id}` };
   const { type, pluginVersion, title, targets, options, fieldConfig } = structuredClone(panel);
   const queries = targets.map(({ refId, hide, datasource, ...spec }) => ({
     kind: 'PanelQuery',
@@ -424,10 +440,15 @@ export function saveToDashboard(dashboard, panel, constants) {
       title: title ?? '',
       description: '',
       links: [],
-      data: { kind: 'QueryGroup', spec: { queries, transformations: [], queryOptions: {} } },
+      data: { kind: 'QueryGroup', spec: { queries, transformations: [], queryOptions: cell?.queryOptions ?? {} } },
       vizConfig: { kind: 'VizConfig', group: type, version: pluginVersion, spec: { options, fieldConfig } },
     },
   };
+  // A notebook has an ordered list of cells. The saved panel is the new last cell (save.73).
+  if (out.spec.layout.kind === 'NotebookLayout') {
+    out.spec.layout.spec.cells.push({ kind: 'NotebookLayoutItem', spec: { element, source: 'assistant' } });
+    return { dashboard: out, id };
+  }
   // The layout of the last row or tab, until the layout is a grid or an auto grid (save.67).
   let layout = out.spec.layout;
   for (;;) {

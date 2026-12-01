@@ -4,14 +4,33 @@
   "description": "The structuredContent of the result of save_chart. The App reads it.",
   "type": "object",
   "required": [
-    "dashboard",
     "panel",
     "dropped"
   ],
-  "properties": {
-    "dashboard": {
+  "$comment": "Generated from schemas/save-chart-result.schema.json. Do not edit.",
+  "oneOf": [
+    {
       "type": "object",
-      "description": "The dashboard that has the saved panel.",
+      "properties": {
+        "dashboard": true
+      },
+      "required": [
+        "dashboard"
+      ]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "notebook": true
+      },
+      "required": [
+        "notebook"
+      ]
+    }
+  ],
+  "$defs": {
+    "target": {
+      "type": "object",
       "required": [
         "uid",
         "title"
@@ -27,9 +46,19 @@
         "url": {
           "type": "string",
           "format": "uri",
-          "description": "The URL of the dashboard that a browser can open. Absent when the Source knows no such URL."
+          "description": "The URL of the target that a browser can open. Absent when the Source knows no such URL."
         }
       }
+    }
+  },
+  "properties": {
+    "dashboard": {
+      "$ref": "#/$defs/target",
+      "description": "The dashboard that has the saved panel."
+    },
+    "notebook": {
+      "$ref": "#/$defs/target",
+      "description": "The notebook that has the saved panel."
     },
     "panel": {
       "type": "object",
@@ -41,7 +70,7 @@
       "properties": {
         "id": {
           "type": "integer",
-          "description": "The ID of the panel in the dashboard."
+          "description": "The ID of the panel in the dashboard or the notebook."
         },
         "type": {
           "type": "string",
@@ -58,6 +87,5 @@
         "minLength": 1
       }
     }
-  },
-  "$comment": "Generated from schemas/save-chart-result.schema.json. Do not edit."
+  }
 }

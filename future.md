@@ -26,8 +26,9 @@ specified.
      `save.10`).
    - The `save` of the tool result does not name the targets that the user can write (`tool.51`). Thus the
      form of a save can offer a target that the save then refuses (`save.39`). A later version can give the
-     targets in `save`. The Save control also shows for a chart with no core panel, and the save is then
-     refused (`save.60`).
+     targets in `save`. The `save` also does not tell if the Grafana of the save has notebooks, and if the user
+     can write a notebook (`save.78`). The Save control also shows for a chart with no core panel, and the save
+     is then refused (`save.60`).
    - A dashboard of the v1 schema that has `rows` and no `panels` is older than the grid of Grafana. The save
      rules do not give the place of the saved panel in it (`save.66`).
 4. Open a dashboard panel. The App draws a panel of an existing dashboard from its panel JSON.

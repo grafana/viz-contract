@@ -1,0 +1,9 @@
+{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "save-no-notebooks: Grafana 13.1.0 is older than 13.2.0, and it has no notebooks. The chart is not saved."
+    }
+  ]
+}

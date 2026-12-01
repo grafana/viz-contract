@@ -297,7 +297,26 @@
                       "type": "array"
                     },
                     "queryOptions": {
-                      "type": "object"
+                      "type": "object",
+                      "description": "Empty in a dashboard. In a notebook, it can have the time range of the saved panel (save.74).",
+                      "properties": {
+                        "timeFrom": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "timeTo": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "dependentRequired": {
+                        "timeFrom": [
+                          "timeTo"
+                        ],
+                        "timeTo": [
+                          "timeFrom"
+                        ]
+                      }
                     }
                   }
                 }

@@ -22,5 +22,6 @@
   "coreVersion":          { "value": "12.3.0", "unit": "version", "meaning": "The version of Grafana whose core panels the core panel map is written for. It is the pluginVersion of a core panel", "changeable": true },
   "dashboardSchemaVersion": { "value": 42, "unit": "schema version", "meaning": "The schemaVersion of a new dashboard of the v1 schema. It is the dashboard schema version of Grafana of coreVersion", "changeable": true },
   "savedPanelWidth":      { "value": 24, "unit": "columns", "meaning": "Width of a saved panel in a grid layout. It is the full width of the grid of a dashboard" },
-  "savedPanelHeight":     { "value": 8, "unit": "grid rows", "meaning": "Height of a saved panel in a grid layout", "changeable": true }
+  "savedPanelHeight":     { "value": 8, "unit": "grid rows", "meaning": "Height of a saved panel in a grid layout", "changeable": true },
+  "notebookVersion":      { "value": "13.2.0", "unit": "version", "meaning": "The first version of Grafana that has notebooks. A save to a notebook needs this version or a newer version" }
 }

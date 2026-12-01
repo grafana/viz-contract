@@ -41,6 +41,7 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
 | Viz spec | Internal. Frozen when the Renderer loads from a CDN |
 | Renderer API | Internal. Frozen when the Renderer loads from a CDN |
 | Saved panel JSON | Provisional until the first tagged mcp-grafana release that contains `save_chart`. Frozen from that release |
+| Saved panel of a notebook | Provisional |
 
 - `version.10` The tool arguments reach consumers that do not ship with mcp-grafana: models, agent prompts and the
   tool lists that a Host keeps. Thus they become frozen first.
@@ -80,3 +81,8 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
   of a new dashboard (`save.69`). A minor version can change those parts, with `internal` release notes. The
   values of `options`, of `fieldConfig` and of the version of the panel are not in the promise. They come from
   `registry/core-panels.json`, from `chart-options.json` and from `coreVersion` (`version.13`, `version.14`).
+- `version.17` The saved panel of a notebook is the element of `save.72`. It has the provisional promise, also
+  after a Source that has `save_chart` ships. Grafana serves a notebook with a beta API version only
+  (`save.70`), so Grafana can change the form of a notebook. Thus the contract does not make that form frozen.
+  The arguments `notebookUid` and `notebookTitle` have the promise of the arguments of `save_chart`
+  (`version.15`).

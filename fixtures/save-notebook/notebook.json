@@ -1,0 +1,294 @@
+{
+  "cases": [
+    {
+      "description": "a notebook that exists, with a panel and a text cell. The largest ID is 7, and the panel is not the last cell. The time range of the chart is relative, so the saved panel keeps no time range. The chart has a title",
+      "args": {
+        "notebookUid": "save-notebook",
+        "chart": {
+          "datasourceUid": "lgtm-prometheus",
+          "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }],
+          "from": "now-15m",
+          "to": "now",
+          "type": "timeseries",
+          "title": "Up by job"
+        }
+      },
+      "notebook": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Notebook",
+        "metadata": { "name": "save-notebook", "resourceVersion": "12" },
+        "spec": {
+          "title": "Latency investigation",
+          "tags": ["incident"],
+          "timeSettings": { "from": "now-6h", "to": "now", "timezone": "browser", "autoRefresh": "", "autoRefreshIntervals": ["5s", "1m"], "hideTimepicker": false, "fiscalYearStartMonth": 0 },
+          "elements": {
+            "panel-1": {
+              "kind": "Panel",
+              "spec": {
+                "id": 7,
+                "title": "Targets up",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [
+                      {
+                        "kind": "PanelQuery",
+                        "spec": { "refId": "A", "hidden": false, "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up" } } }
+                      }
+                    ],
+                    "transformations": [],
+                    "queryOptions": {}
+                  }
+                },
+                "vizConfig": { "kind": "VizConfig", "group": "timeseries", "version": "13.0.0", "spec": { "options": {}, "fieldConfig": { "defaults": {}, "overrides": [] } } }
+              }
+            },
+            "cell-1": { "kind": "Cell", "spec": { "content": { "kind": "Markdown", "spec": { "text": "## Summary\nLatency increased after the 07:00 deployment." } } } }
+          },
+          "layout": {
+            "kind": "NotebookLayout",
+            "spec": {
+              "cells": [
+                { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-1" }, "source": "user" } },
+                { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "cell-1" }, "source": "user" } }
+              ]
+            }
+          }
+        }
+      },
+      "saved": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Notebook",
+        "metadata": { "name": "save-notebook", "resourceVersion": "12" },
+        "spec": {
+          "title": "Latency investigation",
+          "tags": ["incident"],
+          "timeSettings": { "from": "now-6h", "to": "now", "timezone": "browser", "autoRefresh": "", "autoRefreshIntervals": ["5s", "1m"], "hideTimepicker": false, "fiscalYearStartMonth": 0 },
+          "elements": {
+            "panel-1": {
+              "kind": "Panel",
+              "spec": {
+                "id": 7,
+                "title": "Targets up",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [
+                      {
+                        "kind": "PanelQuery",
+                        "spec": { "refId": "A", "hidden": false, "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up" } } }
+                      }
+                    ],
+                    "transformations": [],
+                    "queryOptions": {}
+                  }
+                },
+                "vizConfig": { "kind": "VizConfig", "group": "timeseries", "version": "13.0.0", "spec": { "options": {}, "fieldConfig": { "defaults": {}, "overrides": [] } } }
+              }
+            },
+            "cell-1": { "kind": "Cell", "spec": { "content": { "kind": "Markdown", "spec": { "text": "## Summary\nLatency increased after the 07:00 deployment." } } } },
+            "panel-k3x9qz": {
+              "kind": "Panel",
+              "spec": {
+                "id": 8,
+                "title": "Up by job",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [
+                      {
+                        "kind": "PanelQuery",
+                        "spec": {
+                          "refId": "A",
+                          "hidden": false,
+                          "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up", "legendFormat": "{{job}}" } }
+                        }
+                      }
+                    ],
+                    "transformations": [],
+                    "queryOptions": {}
+                  }
+                },
+                "vizConfig": {
+                  "kind": "VizConfig",
+                  "group": "timeseries",
+                  "version": "12.3.0",
+                  "spec": {
+                    "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                    "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] }
+                  }
+                }
+              }
+            }
+          },
+          "layout": {
+            "kind": "NotebookLayout",
+            "spec": {
+              "cells": [
+                { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-1" }, "source": "user" } },
+                { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "cell-1" }, "source": "user" } },
+                { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-k3x9qz" }, "source": "assistant" } }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "a notebook that exists, with a text cell and no panel, so the ID of the saved panel is 1. The time range of the chart is absolute, so the saved panel keeps it. The chart has no title",
+      "args": {
+        "notebookUid": "save-notes",
+        "chart": {
+          "datasourceUid": "lgtm-prometheus",
+          "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }],
+          "from": 1790352577294,
+          "to": 1790353477294,
+          "type": "timeseries"
+        }
+      },
+      "notebook": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Notebook",
+        "metadata": { "name": "save-notes", "resourceVersion": "3" },
+        "spec": {
+          "title": "Notes",
+          "tags": [],
+          "timeSettings": { "from": "now-1h", "to": "now", "timezone": "browser", "autoRefresh": "", "autoRefreshIntervals": ["5s", "1m"], "hideTimepicker": false, "fiscalYearStartMonth": 0 },
+          "elements": {
+            "cell-1": { "kind": "Cell", "spec": { "content": { "kind": "Markdown", "spec": { "text": "## Notes" } } } }
+          },
+          "layout": {
+            "kind": "NotebookLayout",
+            "spec": { "cells": [{ "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "cell-1" }, "source": "user" } }] }
+          }
+        }
+      },
+      "saved": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Notebook",
+        "metadata": { "name": "save-notes", "resourceVersion": "3" },
+        "spec": {
+          "title": "Notes",
+          "tags": [],
+          "timeSettings": { "from": "now-1h", "to": "now", "timezone": "browser", "autoRefresh": "", "autoRefreshIntervals": ["5s", "1m"], "hideTimepicker": false, "fiscalYearStartMonth": 0 },
+          "elements": {
+            "cell-1": { "kind": "Cell", "spec": { "content": { "kind": "Markdown", "spec": { "text": "## Notes" } } } },
+            "panel-q7w8e9": {
+              "kind": "Panel",
+              "spec": {
+                "id": 1,
+                "title": "",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [
+                      {
+                        "kind": "PanelQuery",
+                        "spec": {
+                          "refId": "A",
+                          "hidden": false,
+                          "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up", "legendFormat": "{{job}}" } }
+                        }
+                      }
+                    ],
+                    "transformations": [],
+                    "queryOptions": { "timeFrom": "2026-09-25T16:09:37.294Z", "timeTo": "2026-09-25T16:24:37.294Z" }
+                  }
+                },
+                "vizConfig": {
+                  "kind": "VizConfig",
+                  "group": "timeseries",
+                  "version": "12.3.0",
+                  "spec": {
+                    "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                    "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] }
+                  }
+                }
+              }
+            }
+          },
+          "layout": {
+            "kind": "NotebookLayout",
+            "spec": {
+              "cells": [
+                { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "cell-1" }, "source": "user" } },
+                { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-q7w8e9" }, "source": "assistant" } }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "a new notebook. The from of the chart is an absolute time and its to is now, so the saved panel keeps the time range, and the notebook has it too. The chart has a title",
+      "args": {
+        "notebookTitle": "Latency investigation",
+        "chart": {
+          "datasourceUid": "lgtm-prometheus",
+          "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }],
+          "from": "1790352577294",
+          "to": "now",
+          "type": "timeseries",
+          "title": "Up by job"
+        }
+      },
+      "saved": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Notebook",
+        "spec": {
+          "title": "Latency investigation",
+          "timeSettings": { "from": "2026-09-25T16:09:37.294Z", "to": "now" },
+          "elements": {
+            "panel-m4n5b6": {
+              "kind": "Panel",
+              "spec": {
+                "id": 1,
+                "title": "Up by job",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [
+                      {
+                        "kind": "PanelQuery",
+                        "spec": {
+                          "refId": "A",
+                          "hidden": false,
+                          "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up", "legendFormat": "{{job}}" } }
+                        }
+                      }
+                    ],
+                    "transformations": [],
+                    "queryOptions": { "timeFrom": "2026-09-25T16:09:37.294Z", "timeTo": "now" }
+                  }
+                },
+                "vizConfig": {
+                  "kind": "VizConfig",
+                  "group": "timeseries",
+                  "version": "12.3.0",
+                  "spec": {
+                    "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                    "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] }
+                  }
+                }
+              }
+            }
+          },
+          "layout": {
+            "kind": "NotebookLayout",
+            "spec": { "cells": [{ "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-m4n5b6" }, "source": "assistant" } }] }
+          }
+        }
+      }
+    }
+  ]
+}
