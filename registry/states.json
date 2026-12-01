@@ -88,6 +88,21 @@
       "code": "save-not-found",
       "when": "The dashboard or the folder of the target of save_chart does not exist",
       "message": "The <kind> of the target does not exist. The chart is not saved."
+    },
+    {
+      "code": "save-no-core-panel",
+      "when": "The chart of save_chart has no core panel",
+      "message": "A save writes a core panel, and <chart> has no core panel. The chart is not saved. Charts that have a core panel: <charts>."
+    },
+    {
+      "code": "save-old-grafana",
+      "when": "The version of the Grafana of save_chart is older than coreVersion",
+      "message": "Grafana <version> is older than <coreVersion>, and it cannot read the saved panel. The chart is not saved."
+    },
+    {
+      "code": "save-unknown-grafana",
+      "when": "The Source cannot read the version of the Grafana of save_chart, or the version does not have the form of a version",
+      "message": "The version of Grafana is not known. The saved panel needs Grafana <coreVersion> or a newer version. The chart is not saved."
     }
   ],
   "refresh": [

@@ -2,7 +2,7 @@
   "content": [
     {
       "type": "text",
-      "text": "Saved timeseries as panel 1 (grafana-echartscartesian-panel) of the dashboard save-new.\nTitle: HTTP requests"
+      "text": "Saved timeseries as panel 1 (timeseries) of the dashboard save-new.\nTitle: HTTP requests"
     }
   ],
   "structuredContent": {
@@ -12,7 +12,7 @@
     },
     "panel": {
       "id": 1,
-      "type": "grafana-echartscartesian-panel"
+      "type": "timeseries"
     },
     "dropped": []
   }

@@ -7,20 +7,31 @@ specified.
 2. Send the chart to the chat. The App sends a message about the chart, or about a series or a range, to the
    conversation with `ui/message` of MCP Apps. A message about a point is specified (`renderer.30`, `state.20`).
    See https://github.com/grafana/viz-contract/issues/17.
-3. The saved panel. `save_chart` saves the chart to a Grafana dashboard (`save.25`). These parts of a save are
-   not specified: the JSON of the saved panel, its place in the dashboard, and how the Source knows that a save
-   needs the core panel. The core panel of a chart lets a Grafana that cannot draw the panel of the
-   chart open the saved panel (`save.1` to `save.10`). The frames of a chart can fit the chart and not its core
-   panel (`save.8`). The Source does not query in a save, so it has no frames (`save.35`). The save rules must
-   say how a save finds such frames, and what it does then. The saved panel also needs the legend overrides, and
-   now only the Renderer has them (`renderer.37`). A legend override is an override property, so the core panel
-   gets it or drops it as each other property (`save.4`, `save.10`). The saved panel also has the chart options
-   (`tool.41`). Grafana runs the migrations of a panel from the `pluginVersion` of the saved panel. Thus a saved
-   panel of the chart needs as its `pluginVersion` the version of the panel that the Source checked the options
-   against, and that panel must give its migrations to Grafana. `chart-options.json` gives this version
-   (`delivery.23`). A saved core panel has `coreVersion` (`save.2`). The `save` of the tool result does not name
-   the targets that the user can write (`tool.51`). Thus the form of a save can offer a target that the save
-   then refuses (`save.39`). A later version can give the targets in `save`.
+3. The saved panel. `save_chart` saves the chart to a Grafana dashboard as its core panel (`save.59`). These
+   parts of a save are not specified:
+   - A save of the panel of the chart. A saved core panel does not have each option of the chart (`save.5`),
+     and a chart with no core panel cannot be saved (`save.7`). A Grafana that has the panel plugin of the chart
+     can draw the chart as the App draws it. The Source must then read the installed panel plugins of the
+     Grafana of the save and their versions, and it saves the panel of the chart when its plugin is installed.
+     Grafana runs the migrations of a panel from the `pluginVersion` of the saved panel. Thus a saved panel of
+     the chart needs as its `pluginVersion` the version of the panel that the Source checked the options
+     against, and that panel must give its migrations to Grafana. `chart-options.json` gives this version
+     (`delivery.23`). The rules must say what the Source does when the installed panel is older than that
+     version.
+   - The frames of a chart can fit the chart and not its core panel (`save.8`). The Source does not query in a
+     save, so it has no frames (`save.35`). The save rules must say how a save finds such frames, and what it
+     does then.
+   - The saved panel needs the legend overrides, and now only the Renderer has them (`renderer.37`). A legend
+     override is an override property, so the core panel gets it or drops it as each other property (`save.4`,
+     `save.10`).
+   - The `save` of the tool result does not name the targets that the user can write (`tool.51`). Thus the
+     form of a save can offer a target that the save then refuses (`save.39`). A later version can give the
+     targets in `save`.
+   - The saved panel does not have the `maxDataPoints` of a query (`save.62`). Thus a chart that sets it can
+     draw other points in the dashboard than in the App. A Grafana panel has one `maxDataPoints` for all its
+     queries. The save rules must say which value the saved panel gets when the queries have different values.
+   - A dashboard of the v1 schema that has `rows` and no `panels` is older than the grid of Grafana. The save
+     rules do not give the place of the saved panel in it (`save.66`).
 4. Open a dashboard panel. The App draws a panel of an existing dashboard from its panel JSON.
 5. Visualization suggestions. The core Grafana visualization suggestions replace `pick.json`, and the pick moves to
    the App.

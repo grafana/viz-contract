@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, fits, invalidOptionsText, matches, messageText, optionProblems, optionsText, panelWithOptions, read, readJSON, SAVE_ACTIONS, saveAvailable, saveErrorText, saveMessageText, saveText, saveTimeRange, sourceRequest, summary, unknownChartText } from './lib.mjs';
+import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, fits, invalidOptionsText, matches, messageText, newDashboard, optionProblems, optionsText, panelWithOptions, read, readJSON, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
 import { generate, stale } from './generate.mjs';
 
 let failures = 0;
@@ -81,7 +81,8 @@ const fileSchema = {
   'save-args.json': 'save-chart-args',
   'save-retry-args.json': 'save-chart-args',
 };
-// The answers of the fake Grafana in grafana.json (fixtures.32), and the save sets that the loop finds.
+// The answers of the fake Grafana in grafana.json (fixtures.32), and the save sets that the loop finds. The file
+// can also have version: the version of the fake Grafana, or null when the Source cannot read it.
 const SAVE_ANSWERS = { read: ['ok', 'forbidden', 'not-found'], write: ['ok', 'conflict', 'forbidden', 'not-found'] };
 const saveErrorSets = new Map();
 const saveResultSets = [];
@@ -229,31 +230,40 @@ for (const set of sets) {
     const text = got?.content?.[0]?.text;
     const answers = files['grafana.json'];
     const { options, fieldConfig, ...chartWithNoOptions } = save.chart ?? {};
-    // chart holds tool arguments with a type (save.31). The type is the chart that the App test draws (fixtures.33).
-    if (!ajv.getSchema('query-datasource-args.schema.json')(save.chart) || save.chart.type !== saveBase.chart) {
+    // A chart with no core panel is refused before each other check of the chart (save.60).
+    const noCore = coreOf(save.chart?.type)?.panel === 'none';
+    // chart holds tool arguments with a type (save.31). The type is the chart that the App test draws (fixtures.33),
+    // or a chart with no core panel in a set of the Source test only (fixtures.31).
+    if (!ajv.getSchema('query-datasource-args.schema.json')(save.chart) || (save.chart.type !== saveBase.chart && !noCore)) {
       fail('fixtures', `${set}/save-args.json: chart is not tool arguments with the type ${saveBase.chart} (save.31, fixtures.33)`);
-    } else if (!chartOptions[save.chart.type]) fail('fixtures', `${set}: chart-options.json of the set options has no chart ${save.chart.type}`);
+    } else if (!noCore && !chartOptions[save.chart.type]) fail('fixtures', `${set}: chart-options.json of the set options has no chart ${save.chart.type}`);
     else {
-      const problems = optionProblems(save.chart, chartOptions[save.chart.type], validValue, overrideSchema);
+      const problems = noCore ? [] : optionProblems(save.chart, chartOptions[save.chart.type], validValue, overrideSchema);
+      // The Source makes no request to Grafana for a chart with no core panel, or with options that are not correct.
+      const early = noCore || problems.length > 0;
+      // With no version, the fake Grafana has the version coreVersion (fixtures.32).
+      const version = answers?.version === undefined ? constants.coreVersion.value : answers.version;
+      const refusal = problems.length ? undefined : saveRefusalText(save.chart.type, coreOf(save.chart.type), coreRows, version, constants.coreVersion.value, states.toolErrors);
       // grafana.json has read only for a dashboard that exists, and write only after a read that is ok.
-      const wantRead = !problems.length && save.dashboardUid !== undefined;
-      const wantWrite = !problems.length && (answers?.read ?? 'ok') === 'ok';
+      const wantRead = !early && !refusal && save.dashboardUid !== undefined;
+      const wantWrite = !early && !refusal && (answers?.read ?? 'ok') === 'ok';
       // A set with a result and no grafana.json is a set of the App test only (fixtures.35).
-      const appOnly = !problems.length && answers === undefined && got?.isError !== true && got?.structuredContent !== undefined;
-      const answersOk = appOnly || (problems.length
+      const appOnly = !early && answers === undefined && got?.isError !== true && got?.structuredContent !== undefined;
+      const answersOk = appOnly || (early
         ? answers === undefined
         : answers !== undefined &&
-          Object.keys(answers).every((k) => k in SAVE_ANSWERS) &&
+          Object.keys(answers).every((k) => k === 'version' || k in SAVE_ANSWERS) &&
+          (answers.version === undefined || answers.version === null || isText(answers.version)) &&
           (answers.read !== undefined) === wantRead && (answers.write !== undefined) === wantWrite &&
           (!wantRead || SAVE_ANSWERS.read.includes(answers.read)) && (!wantWrite || SAVE_ANSWERS.write.includes(answers.write)) &&
           !(answers.write === 'conflict' && save.dashboardUid === undefined));
       if (!answersOk) fail('fixtures', `${set}/grafana.json is not the answers of a save with these arguments (fixtures.32)`);
       else {
         // The Source checks the options before it reads the dashboard (save.33).
-        const want = problems.length ? invalidOptionsText(save.chart.type, problems) : appOnly ? undefined : saveErrorText(answers, save, states.toolErrors);
+        const want = problems.length ? invalidOptionsText(save.chart.type, problems) : appOnly ? undefined : refusal ?? saveErrorText(answers, save, states.toolErrors);
         if (want !== undefined) {
           if (got?.isError !== true || got.content?.length !== 1 || text !== want || got.structuredContent !== undefined) {
-            fail('fixtures', `${set}/save-result.json is not the tool error of save.33 and save.38 to save.40: ${want}`);
+            fail('fixtures', `${set}/save-result.json is not the tool error of save.33, save.38 to save.40 and save.60: ${want}`);
           } else {
             saveErrorSets.set(set, want);
             if (want.startsWith('save-forbidden: ')) saveForbiddenBy.add(answers.read === 'forbidden' ? 'read' : 'write');
@@ -269,24 +279,14 @@ for (const set of sets) {
             const range = saveTimeRange(save.chart, files['meta.json']?.now, constants).url;
             const urlEnd = `/d/${dashboard.uid}?from=${range.from}&to=${range.to}`;
             if (dashboard.url !== undefined && !dashboard.url.endsWith(urlEnd)) fail('fixtures', `${set}/save-result.json: dashboard.url does not end with ${urlEnd} (save.43)`);
-            // The saved panel is the panel of the chart, which drops no option, or its core panel (save.44, save.5).
-            const row = charts.find((c) => c.name === save.chart.type);
-            const chartPanel = { type: row.panel, options: row.options };
-            if (save.chart.title) chartPanel.title = save.chart.title;
-            if (save.chart.unit) chartPanel.fieldConfig = { defaults: { unit: save.chart.unit } };
-            const core = coreOf(save.chart.type);
-            const wantDropped =
-              panel.type === row.panel
-                ? []
-                : panel.type === core?.panel
-                  ? corePanel(panelWithOptions(chartPanel, save.chart, chartOptions[save.chart.type]), row, core, chartOptionsFile, constants.coreVersion.value).dropped
-                  : undefined;
-            if (!wantDropped) fail('fixtures', `${set}/save-result.json: panel.type is not the panel of the chart or its core panel`);
-            else if (canonical(dropped) !== canonical(wantDropped)) fail('fixtures', `${set}/save-result.json: dropped is not the list of save.5: ${JSON.stringify(wantDropped)}`);
+            // The saved panel is the core panel of the chart (save.59), with the dropped options of save.5.
+            const made = savedPanel(save.chart, charts.find((c) => c.name === save.chart.type), coreOf(save.chart.type), chartOptionsFile, constants.coreVersion.value);
+            if (panel.type !== made?.panel.type) fail('fixtures', `${set}/save-result.json: panel.type is not the core panel of the chart (save.59)`);
+            else if (canonical(dropped) !== canonical(made.dropped)) fail('fixtures', `${set}/save-result.json: dropped is not the list of save.5: ${JSON.stringify(made.dropped)}`);
             // The dashboard of the result is the target of the arguments (save.30).
             else if (save.dashboardUid !== undefined ? dashboard.uid !== save.dashboardUid : dashboard.title !== save.title) {
               fail('fixtures', `${set}/save-result.json: dashboard is not the target of save-args.json (save.30)`);
-            } else saveResultSets.push({ set, url: dashboard.url !== undefined, dropped, target: save.dashboardUid !== undefined ? 'dashboard' : save.folderUid !== undefined ? 'folder' : 'root' });
+            } else saveResultSets.push({ set, url: dashboard.url !== undefined, dropped, collapsed: panel.inCollapsedRow === true, target: save.dashboardUid !== undefined ? 'dashboard' : save.folderUid !== undefined ? 'folder' : 'root' });
           }
         }
       }
@@ -462,6 +462,7 @@ if (!(saveResult?.url && saveResult.dropped.some((d) => d.startsWith('options.')
 for (const target of ['dashboard', 'root', 'folder']) if (!saveResultSets.some((s) => s.target === target)) fail('fixtures', `no set of a save that works for the target ${target} (fixtures.35)`);
 if (!saveResultSets.some((s) => !s.url)) fail('fixtures', 'no set of a save that works with no dashboard.url (fixtures.35)');
 if (!saveResultSets.some((s) => !s.dropped.length)) fail('fixtures', 'no set of a save that works with no dropped option (fixtures.35)');
+for (const collapsed of [true, false]) if (!saveResultSets.some((s) => s.collapsed === collapsed)) fail('fixtures', `no set of a save that works with a panel that is ${collapsed ? '' : 'not '}in a collapsed row (fixtures.35)`);
 // save-forbidden has a set for a refused read and one for a refused write (save.39).
 for (const step of ['read', 'write']) if (!saveForbiddenBy.has(step)) fail('fixtures', `no save set for save-forbidden from the ${step} (fixtures.31)`);
 if (![...saveErrorSets.keys()].some((s) => fs.existsSync(path.join(FIX, s, 'args.json')))) fail('fixtures', 'no save set with args.json (fixtures.31)');
@@ -481,6 +482,11 @@ for (const [set, available] of [['save-available', true], ['save-not-available',
     if (canonical(file(name)) !== canonical(base(name))) fail('fixtures', `${set}/${name} is not the ${name} of epoch-range (fixtures.36)`);
   }
   if (fs.readdirSync(path.join(FIX, set)).length !== 3) fail('fixtures', `${set} has args.json, result.json and spec.json only (fixtures.36)`);
+}
+// The App test picks an alternative of these sets that has no core panel (fixtures.37, save.80).
+const drawn = readJSON('fixtures/epoch-range/result.json');
+if (coreOf(drawn.chart)?.panel === 'none' || !drawn.alternatives?.some((a) => coreOf(a.chart)?.panel === 'none')) {
+  fail('fixtures', 'epoch-range/result.json needs a chart with a core panel and an alternative with no core panel (fixtures.37)');
 }
 // The cases of the set save-actions (fixtures.38): the available of the save of the tool result (tool.51).
 const availableFile = path.join(FIX, 'save-actions', 'available.json');
@@ -561,6 +567,73 @@ for (const [part, test] of [
   ['a relative value that the URL percent-encodes', () => rangeCases.some((c) => ['from', 'to'].some((k) => isRelative(c.args?.[k]) && /%/.test(c.url?.[k] ?? '')))],
 ]) {
   if (!test()) fail('fixtures', `no save-time-range case with ${part} (fixtures.30)`);
+}
+// The cases of the set save-place (fixtures.39): the dashboard of the write of a save (save.61 to save.69).
+const placeFile = sets.includes('save-place') ? readJSON('fixtures/save-place/place.json') : undefined;
+if (!Array.isArray(placeFile?.cases) || !isText(placeFile.datasourceType)) fail('fixtures', 'no set save-place with a datasourceType and the cases of place.json (fixtures.39)');
+else {
+  const isV2 = (d) => d?.spec !== undefined;
+  // The kinds of the layouts, from the layout of the dashboard to the layout that gets the panel (save.67).
+  const walk = (d) => {
+    const kinds = [];
+    for (let l = d.spec.layout; l; l = (l.spec.rows ?? l.spec.tabs)?.at(-1)?.spec.layout) kinds.push(l.kind);
+    return kinds;
+  };
+  const panelSchema = ajv.getSchema('saved-panel.schema.json');
+  const placed = [];
+  placeFile.cases.forEach((c, i) => {
+    const name = `save-place case ${i + 1}`;
+    const chart = c.args?.chart;
+    if (!isText(c.description) || !ajv.getSchema('save-chart-args.schema.json')(c.args) || !ajv.getSchema('query-datasource-args.schema.json')(chart)) {
+      return fail('fixtures', `${name}: it needs a description, and args that are arguments of save_chart with tool arguments as chart`);
+    }
+    if (!chartOptions[chart.type] || coreOf(chart.type).panel === 'none' || optionProblems(chart, chartOptions[chart.type], validValue, overrideSchema).length) {
+      return fail('fixtures', `${name}: the chart needs a core panel, and options of chart-options.json of the set options`);
+    }
+    // A dashboard that exists has the UID of the arguments. A new dashboard has newDashboard and no dashboard.
+    const uid = isV2(c.dashboard) ? c.dashboard.metadata?.name : c.dashboard?.uid;
+    if (c.dashboard === undefined ? !(isText(c.args.title) && isText(c.newDashboard)) : !(c.args.dashboardUid === uid && c.newDashboard === undefined)) {
+      return fail('fixtures', `${name}: it needs a dashboard with the dashboardUid of args, or a newDashboard and args with a title`);
+    }
+    const made = savedPanel(chart, charts.find((x) => x.name === chart.type), coreOf(chart.type), chartOptionsFile, constants.coreVersion.value, placeFile.datasourceType);
+    if (!made) return fail('fixtures', `${name}: the chart has no core panel`);
+    const want = saveToDashboard(c.dashboard ?? newDashboard(c.newDashboard, c.args.title, saveTimeRange(chart, saveNow, constants).dashboard, constants), made.panel, constants);
+    if (canonical(c.saved) !== canonical(want.dashboard)) return fail('fixtures', `${name}: saved is not the dashboard of save.61 to save.69:\n${JSON.stringify(want.dashboard)}`);
+    // A case has inCollapsedRow only with the value true (save.79).
+    if (c.inCollapsedRow !== (want.inCollapsedRow || undefined)) return fail('fixtures', `${name}: inCollapsedRow is not ${want.inCollapsedRow ? 'true' : 'absent'} (save.79)`);
+    // In the v1 schema, the saved panel can be in the panels of a collapsed row (save.66).
+    const saved = isV2(c.saved) ? c.saved.spec.elements[`panel-${want.id}`] : c.saved.panels.flatMap((p) => [p, ...(p.panels ?? [])]).find((p) => p.id === want.id);
+    if (!panelSchema(saved)) fail('fixtures', `${name}: the saved panel does not validate: ${errorText(panelSchema)}`);
+    placed.push({ ...c, chart, v2: isV2(c.saved), id: want.id, dropped: made.dropped });
+  });
+  const bottoms = (boxes, h) => boxes.map((b) => b.y + b[h]);
+  const lowestIsNotLast = (list) => list.length > 1 && list.indexOf(Math.max(...list)) !== list.length - 1;
+  for (const [part, test] of [
+    ['a v1 dashboard whose lowest panel is not the last panel, and whose lowest row is open', (c) => !c.v2 && !c.inCollapsedRow && c.dashboard?.panels?.some((p) => p.type === 'row') && lowestIsNotLast(bottoms(c.dashboard.panels.map((p) => p.gridPos), 'h'))],
+    ['a v1 dashboard whose lowest row is collapsed', (c) => !c.v2 && c.inCollapsedRow],
+    ['a v1 dashboard whose lowest row is collapsed and has no panels', (c) => !c.v2 && c.inCollapsedRow && !c.dashboard.panels.some((p) => p.collapsed && p.panels)],
+    ['a v1 dashboard whose largest ID is in a collapsed row', (c) => !c.v2 && (c.dashboard?.panels ?? []).some((p) => p.collapsed && (p.panels ?? []).some((q) => q.id === c.id - 1))],
+    ['a v1 dashboard with no panel', (c) => !c.v2 && c.dashboard && !c.dashboard.panels?.length],
+    ['a new v1 dashboard', (c) => !c.v2 && !c.dashboard],
+    ['a new v2 dashboard', (c) => c.v2 && !c.dashboard],
+    ['a chart with a title in each schema', () => [true, false].every((v2) => placed.some((c) => c.v2 === v2 && c.chart.title !== undefined))],
+    ['a chart with no title in each schema', () => [true, false].every((v2) => placed.some((c) => c.v2 === v2 && c.chart.title === undefined))],
+    ['a query with hide in the v2 schema', (c) => c.v2 && c.chart.queries.some((q) => q.hide === true)],
+    ['a query with maxDataPoints', (c) => c.chart.queries.some((q) => q.maxDataPoints !== undefined)],
+    ['a query with its own datasource', (c) => c.chart.queries.some((q) => q.datasource !== undefined)],
+    ['an option that the core panel drops', (c) => c.dropped.length > 0],
+    ['an override', (c) => c.chart.fieldConfig?.overrides?.length > 0],
+    ['a v2 dashboard whose last row is collapsed', (c) => c.v2 && c.inCollapsedRow],
+    ['a v2 dashboard with a row that is not collapsed', (c) => c.v2 && !c.inCollapsedRow && c.dashboard && walk(c.dashboard).includes('RowsLayout')],
+    ['a v2 dashboard whose layout is a grid, and whose lowest item is not the last item', (c) => c.v2 && c.dashboard && walk(c.dashboard).join() === 'GridLayout' && lowestIsNotLast(bottoms(c.dashboard.spec.layout.spec.items.map((x) => x.spec), 'height'))],
+    ['a v2 dashboard whose layout is an auto grid', (c) => c.v2 && c.dashboard && walk(c.dashboard).join() === 'AutoGridLayout'],
+    ['a v2 dashboard with a rows layout', (c) => c.v2 && c.dashboard && walk(c.dashboard).includes('RowsLayout')],
+    ['a v2 dashboard with a tabs layout', (c) => c.v2 && c.dashboard && walk(c.dashboard).includes('TabsLayout')],
+    ['a v2 rows layout or tabs layout with no row or tab', (c) => c.v2 && c.dashboard && /^(Rows|Tabs)Layout$/.test(walk(c.dashboard).at(-1))],
+    ['a v2 element that has the name of the next ID', (c) => c.v2 && c.dashboard && c.id > Math.max(0, ...Object.values(c.dashboard.spec.elements).map((e) => e.spec.id)) + 1],
+  ]) {
+    if (!placed.some(test)) fail('fixtures', `no save-place case with ${part} (fixtures.39)`);
+  }
 }
 if (failures === fixtureFailures) pass('fixtures', `${sets.length} sets are valid`);
 

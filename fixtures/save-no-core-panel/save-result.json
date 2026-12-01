@@ -1,0 +1,9 @@
+{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "save-no-core-panel: A save writes a core panel, and streamgraph has no core panel. The chart is not saved. Charts that have a core panel: timeseries, barchart, histogram, candlestick, piechart, heatmap, geomap, state-timeline, status-history, nodeGraph, gauge, stat."
+    }
+  ]
+}

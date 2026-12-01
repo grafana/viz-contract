@@ -1,0 +1,9 @@
+{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "save-old-grafana: Grafana 11.6.0 is older than 12.3.0, and it cannot read the saved panel. The chart is not saved."
+    }
+  ]
+}
