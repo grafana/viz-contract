@@ -184,6 +184,7 @@ export function saveText({ dashboard, notebook, panel, dropped }, chart) {
     `Title: ${target.title.replace(/\s+/g, ' ')}`,
     ...(target.url ? [`URL: ${target.url}`] : []),
     ...(dropped.length ? [`Options not saved: ${dropped.join(', ')}.`] : []),
+    ...(panel.inCollapsedRow ? ['The panel is in a collapsed row. Open the row to see the panel.'] : []),
   ].join('\n');
 }
 
@@ -385,12 +386,10 @@ export function savedPanel(chart, row, core, file, coreVersion, datasourceType) 
 }
 
 // A new dashboard with no panel (save.69). schema is v1, or the API version of the v2 schema. range is the time
-// range of save.23.
+// range of save.23. In the v2 schema, it has only the fields that the contract gives.
 export function newDashboard(schema, title, range, constants) {
   if (schema === 'v1') return { title, schemaVersion: constants.dashboardSchemaVersion.value, time: range, panels: [] };
-  const timeSettings = { ...range, autoRefresh: '', autoRefreshIntervals: ['5s', '10s', '30s', '1m', '5m', '15m', '30m', '1h', '2h', '1d'], hideTimepicker: false, fiscalYearStartMonth: 0 };
-  const spec = { title, annotations: [], cursorSync: 'Off', elements: {}, layout: { kind: 'GridLayout', spec: { items: [] } }, links: [], preload: false, tags: [], timeSettings, variables: [] };
-  return { apiVersion: schema, kind: 'Dashboard', spec };
+  return { apiVersion: schema, kind: 'Dashboard', spec: { title, timeSettings: range, elements: {}, layout: { kind: 'GridLayout', spec: { items: [] } } } };
 }
 
 // A new notebook with no element (save.76). range is the time range of save.23.
@@ -406,10 +405,11 @@ export const newNotebook = (title, range) => ({
 export const isEpoch = (t) => /^\d+$/.test(String(t));
 export const notebookQueryOptions = (range, chart) => (isEpoch(chart.from) || isEpoch(chart.to) ? { timeFrom: range.from, timeTo: range.to } : {});
 
-// The dashboard of the write of a save, and the ID of the saved panel (save.63 to save.68). dashboard is the
-// dashboard of the read, or a new dashboard. It has the v2 schema when it has a spec. panel is the panel of
-// savedPanel. For a notebook (save.72, save.73), dashboard is the notebook, and cell has the name of the element
-// that the Source picked and its queryOptions.
+// The dashboard of the write of a save, the ID of the saved panel, and inCollapsedRow: true when the saved panel
+// is in a collapsed row (save.63 to save.68, save.79). dashboard is the dashboard of the read, or a new
+// dashboard. It has the v2 schema when it has a spec. panel is the panel of savedPanel. For a notebook (save.72,
+// save.73), dashboard is the notebook, and cell has the name of the element that the Source picked and its
+// queryOptions.
 export function saveToDashboard(dashboard, panel, constants, cell) {
   const out = structuredClone(dashboard);
   const width = constants.savedPanelWidth.value;
@@ -424,8 +424,14 @@ export function saveToDashboard(dashboard, panel, constants, cell) {
     out.panels ??= [];
     // The panels in a collapsed row count for the ID, and not for the place (save.65, save.66).
     const id = nextId(out.panels.flatMap((p) => [p, ...(p.panels ?? [])]).map((p) => p.id));
-    out.panels.push({ id, ...structuredClone(panel), gridPos: { x: 0, y: bottom(out.panels.map((p) => p.gridPos), 'h'), w: width, h: height } });
-    return { dashboard: out, id };
+    // The lowest row: the largest y, and the last of the rows with that y (save.66).
+    const row = out.panels.filter((p) => p.type === 'row').reduce((low, p) => (!low || (p.gridPos?.y ?? 0) >= (low.gridPos?.y ?? 0) ? p : low), undefined);
+    const inCollapsedRow = row?.collapsed === true;
+    // A collapsed lowest row gets the panel in its own panels, below its last panel or below the row.
+    const list = inCollapsedRow ? (row.panels ??= []) : out.panels;
+    const y = inCollapsedRow && !list.length ? bottom([row.gridPos], 'h') : bottom(list.map((p) => p.gridPos), 'h');
+    list.push({ id, ...structuredClone(panel), gridPos: { x: 0, y, w: width, h: height } });
+    return { dashboard: out, id, inCollapsedRow };
   }
   const elements = (out.spec.elements ??= {});
   // In a notebook, the name of the element does not come from the ID (save.72).
@@ -450,20 +456,23 @@ export function saveToDashboard(dashboard, panel, constants, cell) {
   // A notebook has an ordered list of cells. The saved panel is the new last cell (save.73).
   if (out.spec.layout.kind === 'NotebookLayout') {
     out.spec.layout.spec.cells.push({ kind: 'NotebookLayoutItem', spec: { element, source: 'assistant' } });
-    return { dashboard: out, id };
+    return { dashboard: out, id, inCollapsedRow: false };
   }
   // The layout of the last row or tab, until the layout is a grid or an auto grid (save.67).
   let layout = out.spec.layout;
+  let inCollapsedRow = false;
   for (;;) {
     const [kind, list] = layout.kind === 'RowsLayout' ? ['RowsLayoutRow', layout.spec.rows] : layout.kind === 'TabsLayout' ? ['TabsLayoutTab', layout.spec.tabs] : [];
     if (!kind) break;
     if (!list.length) list.push({ kind, spec: { layout: { kind: 'GridLayout', spec: { items: [] } } } });
+    // A collapsed row on the way hides the saved panel (save.79). A tab has no collapse.
+    if (kind === 'RowsLayoutRow' && list.at(-1).spec.collapse === true) inCollapsedRow = true;
     layout = list.at(-1).spec.layout;
   }
   const items = layout.spec.items;
   if (layout.kind === 'GridLayout') items.push({ kind: 'GridLayoutItem', spec: { x: 0, y: bottom(items.map((i) => i.spec), 'height'), width, height, element } });
   else items.push({ kind: 'AutoGridLayoutItem', spec: { element } });
-  return { dashboard: out, id };
+  return { dashboard: out, id, inCollapsedRow };
 }
 
 // JSON with the keys of each object in order. Two values that are equal give the same text.

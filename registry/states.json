@@ -92,7 +92,7 @@
     {
       "code": "save-no-core-panel",
       "when": "The chart of save_chart has no core panel",
-      "message": "Grafana cannot draw the panel of <chart>, and <chart> has no core panel. The chart is not saved. Charts that have a core panel: <charts>."
+      "message": "A save writes a core panel, and <chart> has no core panel. The chart is not saved. Charts that have a core panel: <charts>."
     },
     {
       "code": "save-old-grafana",

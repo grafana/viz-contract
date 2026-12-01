@@ -288,12 +288,12 @@ for (const set of sets) {
             if (target.url !== undefined && !target.url.endsWith(urlEnd)) fail('fixtures', `${set}/save-result.json: the url does not end with ${urlEnd} (save.43, save.77)`);
             // The saved panel is the core panel of the chart (save.59), with the dropped options of save.5.
             const made = savedPanel(save.chart, charts.find((c) => c.name === save.chart.type), coreOf(save.chart.type), chartOptionsFile, constants.coreVersion.value);
-            if (panel.type !== made.panel.type) fail('fixtures', `${set}/save-result.json: panel.type is not the core panel of the chart (save.59)`);
+            if (panel.type !== made?.panel.type) fail('fixtures', `${set}/save-result.json: panel.type is not the core panel of the chart (save.59)`);
             else if (canonical(dropped) !== canonical(made.dropped)) fail('fixtures', `${set}/save-result.json: dropped is not the list of save.5: ${JSON.stringify(made.dropped)}`);
             // The dashboard or the notebook of the result is the target of the arguments (save.30, save.70).
             else if ((notebook !== undefined) !== isNotebook || (uid !== undefined ? target.uid !== uid : target.title !== (save.title ?? save.notebookTitle))) {
               fail('fixtures', `${set}/save-result.json: the dashboard or the notebook is not the target of save-args.json (save.30, save.70)`);
-            } else saveResultSets.push({ set, url: target.url !== undefined, dropped, target: isNotebook ? 'notebook' : save.dashboardUid !== undefined ? 'dashboard' : save.folderUid !== undefined ? 'folder' : 'root' });
+            } else saveResultSets.push({ set, url: target.url !== undefined, dropped, collapsed: panel.inCollapsedRow === true, target: isNotebook ? 'notebook' : save.dashboardUid !== undefined ? 'dashboard' : save.folderUid !== undefined ? 'folder' : 'root' });
           }
         }
       }
@@ -469,6 +469,7 @@ if (!(saveResult?.url && saveResult.dropped.some((d) => d.startsWith('options.')
 for (const target of ['dashboard', 'root', 'folder', 'notebook']) if (!saveResultSets.some((s) => s.target === target)) fail('fixtures', `no set of a save that works for the target ${target} (fixtures.35)`);
 if (!saveResultSets.some((s) => !s.url)) fail('fixtures', 'no set of a save that works with no dashboard.url (fixtures.35)');
 if (!saveResultSets.some((s) => !s.dropped.length)) fail('fixtures', 'no set of a save that works with no dropped option (fixtures.35)');
+for (const collapsed of [true, false]) if (!saveResultSets.some((s) => s.collapsed === collapsed)) fail('fixtures', `no set of a save that works with a panel that is ${collapsed ? '' : 'not '}in a collapsed row (fixtures.35)`);
 // save-forbidden has a set for a refused read and one for a refused write (save.39).
 for (const step of ['read', 'write']) if (!saveForbiddenBy.has(step)) fail('fixtures', `no save set for save-forbidden from the ${step} (fixtures.31)`);
 if (![...saveErrorSets.keys()].some((s) => fs.existsSync(path.join(FIX, s, 'args.json')))) fail('fixtures', 'no save set with args.json (fixtures.31)');
@@ -488,6 +489,11 @@ for (const [set, available] of [['save-available', true], ['save-not-available',
     if (canonical(file(name)) !== canonical(base(name))) fail('fixtures', `${set}/${name} is not the ${name} of epoch-range (fixtures.36)`);
   }
   if (fs.readdirSync(path.join(FIX, set)).length !== 3) fail('fixtures', `${set} has args.json, result.json and spec.json only (fixtures.36)`);
+}
+// The App test picks an alternative of these sets that has no core panel (fixtures.37, save.80).
+const drawn = readJSON('fixtures/epoch-range/result.json');
+if (coreOf(drawn.chart)?.panel === 'none' || !drawn.alternatives?.some((a) => coreOf(a.chart)?.panel === 'none')) {
+  fail('fixtures', 'epoch-range/result.json needs a chart with a core panel and an alternative with no core panel (fixtures.37)');
 }
 // The cases of the set save-actions (fixtures.38): the available of the save of the tool result (tool.51).
 const availableFile = path.join(FIX, 'save-actions', 'available.json');
@@ -595,23 +601,36 @@ else {
     if (c.dashboard === undefined ? !(isText(c.args.title) && isText(c.newDashboard)) : !(c.args.dashboardUid === uid && c.newDashboard === undefined)) {
       return fail('fixtures', `${name}: it needs a dashboard with the dashboardUid of args, or a newDashboard and args with a title`);
     }
-    const { panel } = savedPanel(chart, charts.find((x) => x.name === chart.type), coreOf(chart.type), chartOptionsFile, constants.coreVersion.value, placeFile.datasourceType);
-    const want = saveToDashboard(c.dashboard ?? newDashboard(c.newDashboard, c.args.title, saveTimeRange(chart, saveNow, constants).dashboard, constants), panel, constants);
+    const made = savedPanel(chart, charts.find((x) => x.name === chart.type), coreOf(chart.type), chartOptionsFile, constants.coreVersion.value, placeFile.datasourceType);
+    if (!made) return fail('fixtures', `${name}: the chart has no core panel`);
+    const want = saveToDashboard(c.dashboard ?? newDashboard(c.newDashboard, c.args.title, saveTimeRange(chart, saveNow, constants).dashboard, constants), made.panel, constants);
     if (canonical(c.saved) !== canonical(want.dashboard)) return fail('fixtures', `${name}: saved is not the dashboard of save.61 to save.69:\n${JSON.stringify(want.dashboard)}`);
-    if (!panelSchema(isV2(c.saved) ? c.saved.spec.elements[`panel-${want.id}`] : c.saved.panels.at(-1))) fail('fixtures', `${name}: the saved panel does not validate: ${errorText(panelSchema)}`);
-    placed.push({ ...c, chart, v2: isV2(c.saved), id: want.id });
+    // A case has inCollapsedRow only with the value true (save.79).
+    if (c.inCollapsedRow !== (want.inCollapsedRow || undefined)) return fail('fixtures', `${name}: inCollapsedRow is not ${want.inCollapsedRow ? 'true' : 'absent'} (save.79)`);
+    // In the v1 schema, the saved panel can be in the panels of a collapsed row (save.66).
+    const saved = isV2(c.saved) ? c.saved.spec.elements[`panel-${want.id}`] : c.saved.panels.flatMap((p) => [p, ...(p.panels ?? [])]).find((p) => p.id === want.id);
+    if (!panelSchema(saved)) fail('fixtures', `${name}: the saved panel does not validate: ${errorText(panelSchema)}`);
+    placed.push({ ...c, chart, v2: isV2(c.saved), id: want.id, dropped: made.dropped });
   });
   const bottoms = (boxes, h) => boxes.map((b) => b.y + b[h]);
   const lowestIsNotLast = (list) => list.length > 1 && list.indexOf(Math.max(...list)) !== list.length - 1;
   for (const [part, test] of [
-    ['a v1 dashboard whose lowest panel is not the last panel', (c) => !c.v2 && lowestIsNotLast(bottoms((c.dashboard?.panels ?? []).map((p) => p.gridPos), 'h'))],
-    ['a v1 dashboard whose largest ID is in a collapsed row', (c) => !c.v2 && (c.dashboard?.panels ?? []).some((p) => (p.panels ?? []).some((q) => q.id === c.id - 1))],
+    ['a v1 dashboard whose lowest panel is not the last panel, and whose lowest row is open', (c) => !c.v2 && !c.inCollapsedRow && c.dashboard?.panels?.some((p) => p.type === 'row') && lowestIsNotLast(bottoms(c.dashboard.panels.map((p) => p.gridPos), 'h'))],
+    ['a v1 dashboard whose lowest row is collapsed', (c) => !c.v2 && c.inCollapsedRow],
+    ['a v1 dashboard whose lowest row is collapsed and has no panels', (c) => !c.v2 && c.inCollapsedRow && !c.dashboard.panels.some((p) => p.collapsed && p.panels)],
+    ['a v1 dashboard whose largest ID is in a collapsed row', (c) => !c.v2 && (c.dashboard?.panels ?? []).some((p) => p.collapsed && (p.panels ?? []).some((q) => q.id === c.id - 1))],
     ['a v1 dashboard with no panel', (c) => !c.v2 && c.dashboard && !c.dashboard.panels?.length],
     ['a new v1 dashboard', (c) => !c.v2 && !c.dashboard],
     ['a new v2 dashboard', (c) => c.v2 && !c.dashboard],
     ['a chart with a title in each schema', () => [true, false].every((v2) => placed.some((c) => c.v2 === v2 && c.chart.title !== undefined))],
     ['a chart with no title in each schema', () => [true, false].every((v2) => placed.some((c) => c.v2 === v2 && c.chart.title === undefined))],
     ['a query with hide in the v2 schema', (c) => c.v2 && c.chart.queries.some((q) => q.hide === true)],
+    ['a query with maxDataPoints', (c) => c.chart.queries.some((q) => q.maxDataPoints !== undefined)],
+    ['a query with its own datasource', (c) => c.chart.queries.some((q) => q.datasource !== undefined)],
+    ['an option that the core panel drops', (c) => c.dropped.length > 0],
+    ['an override', (c) => c.chart.fieldConfig?.overrides?.length > 0],
+    ['a v2 dashboard whose last row is collapsed', (c) => c.v2 && c.inCollapsedRow],
+    ['a v2 dashboard with a row that is not collapsed', (c) => c.v2 && !c.inCollapsedRow && c.dashboard && walk(c.dashboard).includes('RowsLayout')],
     ['a v2 dashboard whose layout is a grid, and whose lowest item is not the last item', (c) => c.v2 && c.dashboard && walk(c.dashboard).join() === 'GridLayout' && lowestIsNotLast(bottoms(c.dashboard.spec.layout.spec.items.map((x) => x.spec), 'height'))],
     ['a v2 dashboard whose layout is an auto grid', (c) => c.v2 && c.dashboard && walk(c.dashboard).join() === 'AutoGridLayout'],
     ['a v2 dashboard with a rows layout', (c) => c.v2 && c.dashboard && walk(c.dashboard).includes('RowsLayout')],

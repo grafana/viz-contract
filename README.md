@@ -44,7 +44,7 @@ flowchart TB
 | States, notices and model context | Renderer, App | App, Model | [4-states-and-notices.md](4-states-and-notices.md) |
 | Refresh | Renderer, App | App, Source | [5-refresh.md](5-refresh.md) |
 | Save | Model, App | Source | [9-save.md](9-save.md), `schemas/save-chart-args.schema.json`, `schemas/save-chart-result.schema.json` |
-| Core panel | Renderer build | Source | [9-save.md](9-save.md), [7-delivery.md](7-delivery.md), `registry/core-panels.json`, `schemas/chart-options.schema.json` |
+| Core panel | Renderer build | Source, App | [9-save.md](9-save.md), [7-delivery.md](7-delivery.md), `registry/core-panels.json`, `schemas/chart-options.schema.json` |
 | Saved panel JSON | Source | Grafana | [9-save.md](9-save.md), `schemas/saved-panel.schema.json` |
 
 ## Terms

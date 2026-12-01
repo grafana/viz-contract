@@ -90,10 +90,11 @@ to `save.3` and `save.4`, and `save.5` uses it.
 - `save.6` A save that writes the core panel saves it without the dropped options. It tells the user and the
   model each dropped option of the list.
 - `save.7` A chart whose row has `none` has no core panel. When a save needs the core panel of such a chart, the
-  save is refused: it writes no panel. It tells the user and the model the panel of the chart that the Grafana
-  of the save cannot draw, and that the chart has no core panel. It names each chart that has one, in the order
-  of `chart-types.json`. Thus the user can install the panel or pick another chart, and no dashboard gets a panel
-  that its Grafana cannot draw.
+  save is refused: it writes no panel. It tells the user and the model that a save writes a core panel, and that
+  the chart has no core panel. It names each chart that has one, in the order of `chart-types.json`. Thus the
+  user can pick another chart, and no dashboard gets a panel that its Grafana cannot draw. The save does not
+  tell that the Grafana of the save cannot draw the panel of the chart, because the Source does not know this
+  (`save.59`).
 - `save.8` A core panel does not draw each set of frames that its chart draws. A row can have `fits`: a list of
   conditions in the condition rule language of `registry.schema.json`. The frames fit the core panel when they
   fit the chart (`tool.20`) and one condition of `fits` matches. With no `fits`, the frames that fit the chart
@@ -286,8 +287,9 @@ Grafana dashboard.
   - The queries: each query of `chart`, in the order of the arguments. A query keeps each of its keys with no
     change, but not `maxDataPoints` and `intervalMs`. Grafana gives these two values to each query of a
     dashboard panel from the width of the panel and the time range. Each query gets the data source of the
-    saved panel. If a query has its own `datasource` (`tool.10`), the data source of the saved panel replaces
-    it.
+    saved panel. If a query has its own `datasource`, the data source of the saved panel replaces it. The `uid`
+    of that `datasource` is `datasourceUid`, because the Source checks `chart` with `tool.10` (`save.31`). Thus
+    the replacement does not change the data source of a query, and `dropped` does not name it.
   - The ID (`save.65`) and the place (`save.66`, `save.67`).
 
   The saved panel has no time range (`save.21`), no description, no links and no transformations.
@@ -325,23 +327,34 @@ Grafana dashboard.
 
 ## The place
 
-The arguments give no place (`save.34`). The Source puts the saved panel after the last panel of the dashboard.
+The arguments give no place (`save.34`). The Source puts the saved panel after the last panel of the dashboard,
+or after the last panel of its last row.
 
 - `save.66` In the v1 schema, the saved panel is the new last object of `panels`. If the dashboard has no
   `panels`, the Source adds the list. The `gridPos` of the saved panel has the `x` 0, the `w` `savedPanelWidth`
   and the `h` `savedPanelHeight`. Its `y` is the largest sum of the `y` and the `h` of the `gridPos` of an
   object of `panels`. With no such object, it is 0. Thus the saved panel has the full width, below the lowest
   panel. The panels in a collapsed row do not count for the place, because the dashboard does not show them.
-  The Source does not change the `gridPos` of another panel. Grafana gives a panel that is below a row to that
-  row. Thus, if the dashboard has a row, the saved panel is in the lowest row, also if that row is collapsed.
-  The saved panel then shows only when the user opens the row, as in the v2 schema (`save.67`).
+  The Source does not change the `gridPos` of another panel. Grafana gives a panel that is below an open row
+  to that row.
+
+  A row is an object of `panels` with the `type` `row`. The lowest row is the row with the largest `y`. If more
+  than one row has that `y`, it is the last of them in `panels`. A collapsed row has `collapsed` set to `true`,
+  and it holds its panels in its own `panels`. If the lowest row is collapsed, the saved panel is not an object
+  of the `panels` of the dashboard. It is the new last object of the `panels` of that row. If the row has no
+  `panels`, the Source adds the list. The `y` of the saved panel is then the largest sum of the `y` and the `h`
+  of an object of the `panels` of the row. With no such object, it is the sum of the `y` and the `h` of the
+  row. Grafana has two layouts for a dashboard of the v1 schema. For an object of `panels` after a collapsed
+  row, one layout shows the panel below the row, and the other puts it in the row. The two read the `panels` of
+  a collapsed row in the same way. Thus the saved panel is in the lowest row in each layout. It shows only when
+  the user opens the row, as in the v2 schema (`save.67`), and the result tells this (`save.79`).
 - `save.67` In the v2 schema, the Source adds one item for the saved panel to a layout. The item names the
   element with an `element` object: the `kind` `ElementReference` and the `name` of the element. The Source
   finds the layout from the `layout` of the `spec` of the dashboard:
   1. If the layout has the `kind` `RowsLayout`, the Source goes to the `layout` of its last row. If the layout
      has the `kind` `TabsLayout`, it goes to the `layout` of its last tab. It does this again until the layout
-     has another `kind`. It does not read the other fields of the row or the tab, for example `collapse` or
-     `repeat`.
+     has another `kind`. The other fields of the row or the tab do not change the place, for example `collapse`
+     or `repeat`. The Source reads the `collapse` of each row that it goes to only for the result (`save.79`).
   2. If a `RowsLayout` has no row, the Source adds one row to it: the `kind` `RowsLayoutRow`, and a `spec` with
      only a `layout`. If a `TabsLayout` has no tab, the Source adds one tab in the same way, with the `kind`
      `TabsLayoutTab`. The `layout` is a `GridLayout` with an empty `items` list.
@@ -359,13 +372,17 @@ The arguments give no place (`save.34`). The Source puts the saved panel after t
   (`save.36`), and it writes with the version of the read (`save.37`).
 - `save.69` For a new dashboard, the Source writes the schema that the Grafana of the save writes for a new
   dashboard. How the Source reads this is not in this contract. If the Source cannot read it, it writes the v1
-  schema, which each Grafana reads. The Source sets these fields, and Grafana gives the UID:
+  schema, which each Grafana reads. Grafana gives the UID. How the Source asks Grafana for the UID is not in
+  this contract. For example, the v2 API makes a dashboard only with a `name` or a `generateName` in its
+  `metadata`. The Source sets these fields:
   - In the v1 schema: `title` (the `title` of the arguments), `time` with the `from` and the `to` of
     `save.23`, `schemaVersion` with the value `dashboardSchemaVersion`, and `panels` with the saved panel only.
     A Grafana of `coreVersion` or of a newer version reads a dashboard of that schema version (`save.9`).
   - In the v2 schema: a `spec` with `title`, `timeSettings` with the `from` and the `to` of `save.23`,
     `elements` with the saved panel only, and `layout`: a `GridLayout` with the item of the saved panel only
-    (`save.67`). Each other field that the v2 schema requires has the default of that schema.
+    (`save.67`). The Source gives each other field that the v2 schema requires a value that Grafana accepts,
+    for example the default of that schema. These values are not in this contract, and the Source test does
+    not compare them (`fixtures.39`).
 
   The folder of `folderUid` is not one of these fields. The Source gives it to Grafana with the write
   (`save.30`).
@@ -378,7 +395,7 @@ the saved panel of a notebook is the element of `save.64`, with the differences 
 
 The rules of a save apply to a save to a notebook, with the notebook in the place of the dashboard: the checks
 (`save.60`), the data source (`save.61`), the parts of the saved panel (`save.62`), the write (`save.35` to
-`save.41`) and the App (`save.46` to `save.58`). The rules of this section give the differences.
+`save.41`) and the App (`save.46` to `save.58`, `save.80`). The rules of this section give the differences.
 
 Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the saved panel of a notebook.
 
@@ -461,7 +478,8 @@ Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the 
   (`tool.27`), `notebook.url` is that URL, then `/notebooks/`, the UID of the notebook, `?from=`, the `from`
   value of `save.24`, `&to=` and the `to` value of `save.24`. The notebook then opens with the time range of
   the chart. A saved panel that keeps its time range does not use it (`save.74`). In line 1 of the text
-  (`save.45`), `the notebook <uid>` is in the place of `the dashboard <uid>`.
+  (`save.45`), `the notebook <uid>` is in the place of `the dashboard <uid>`. A notebook has no row, so `panel`
+  has no `inCollapsedRow`, and the text has no line 5 (`save.79`).
 - `save.78` The form of `save.47` can also offer a notebook as the target: a new notebook with a title, or a
   notebook that exists. An App that shows the Save control can leave the notebook out of the form. After a
   result, the App shows the title of the notebook and a link to `notebook.url`, as in `save.50`. The `save` of
@@ -470,8 +488,8 @@ Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the 
 ## The result
 
 - `save.42` The structured content of the result has `dashboard` (the `uid` and the `title` of the dashboard),
-  `panel` (the `id` and the `type` of the saved panel) and `dropped`. The result never has the dashboard JSON or
-  the panel JSON.
+  `panel` (the `id` and the `type` of the saved panel, and `inCollapsedRow` only as `save.79` gives) and
+  `dropped`. The result never has the dashboard JSON or the panel JSON.
 - `save.43` If the Source knows a URL of its Grafana that a browser can open (`tool.27`), `dashboard.url` is that
   URL, then `/d/`, the UID of the dashboard, `?from=`, the `from` value of `save.24`, `&to=` and the `to` value
   of `save.24`. Otherwise `dashboard` has no `url`.
@@ -484,16 +502,22 @@ Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the 
   3. `URL: <url>`, only if `dashboard` has a `url`.
   4. `Options not saved: <paths>.`, only if `dropped` is not empty. `<paths>` is the paths of `dropped`, joined
      with `, `.
+  5. `The panel is in a collapsed row. Open the row to see the panel.`, only if `panel` has `inCollapsedRow`.
 
   The model reads the text. The App reads the structured content. The two give the same values (`tool.28`).
+- `save.79` The saved panel is in a collapsed row in two cases. In the v1 schema, it is in the `panels` of a
+  collapsed row (`save.66`). In the v2 schema, a row that the Source went to in step 1 of `save.67` has
+  `collapse` set to `true`. The dashboard then does not show the saved panel until the user opens the row. Thus
+  the `panel` of the result has `inCollapsedRow` with the value `true`, and the text has line 5 of `save.45`.
+  In each other case, `panel` has no `inCollapsedRow`.
 
 ## The App
 
 - `save.46` Save is a control of the App, in its shell. The Renderer shows no Save control, and the Renderer API
   has no option for a save. The Renderer gives nothing to a save, and the form of a save needs the dashboards of
   Grafana, which the Renderer cannot read (`renderer.7`). The App can leave the Save control out. An App that
-  can show the control shows it only as `save.58` gives. The rules `save.47` to `save.56` apply only to an App
-  that shows the Save control.
+  can show the control shows it only as `save.58` and `save.80` give. The rules `save.47` to `save.56` apply
+  only to an App that shows the Save control.
 - `save.58` This is a rule for an App that can show the Save control (`save.46`). If the App shows the control
   only with a setting, the rule applies when the setting is on. The App uses the `save` of the last tool result
   that it drew the chart on screen from. It shows the control if the `available` of that `save` is `true`
@@ -515,6 +539,18 @@ Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the 
   target can fail each time for a user, for example a new dashboard for a user who can write one dashboard
   only. A save can also fail for another cause. The App then does as in `save.52` and `save.53`. The App does
   not write `save` to the viz spec, because the Renderer shows no Save control (`save.46`).
+- `save.80` This is also a rule for an App that can show the Save control (`save.46`). The App shows the control
+  only for a chart that has a core panel. The chart is the chart that the user sees: the `chart` of the tool
+  result, or the alternative that the user picked (`tool.23`). The row of that chart in
+  `registry/core-panels.json` gives its core panel (`save.1`). If the `panel` of the row is `none`, the App
+  shows no Save control, also if the `available` of `save` is `true` (`save.58`). The Source refuses each save
+  of such a chart (`save.7`, `save.60`). Thus the App offers no save that the Source then refuses. When the
+  user picks a chart that has a core panel, the App shows the control again if `save.58` allows it.
+
+  The user can pick a chart with no core panel while the form of a save is open. The App then does not close
+  the form, as in `save.58`. A save of that chart gives the `save-no-core-panel` tool error, and the App shows
+  its message (`save.52`). The model can call `save_chart` for each chart. Thus the Source keeps the check of
+  `save.60`.
 - `save.47` The user picks the target in a form of the App: a new dashboard with a title and an optional folder,
   or a dashboard that exists. How the App finds the dashboards and the folders of the form is not in this
   contract.
@@ -531,7 +567,8 @@ Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the 
   `saveTimeoutMs` (`save.56`).
 - `save.50` If the call gives a result, the App shows the title of the dashboard. If `dashboard` has a `url`, the
   App shows a link to it and opens it with `ui/open-link`, as in `spec.7`. If `dropped` is not empty, the App
-  shows its paths.
+  shows its paths. If `panel` has `inCollapsedRow`, the App tells the user that the panel is in a collapsed row
+  (`save.79`).
 - `save.51` If the call gives the `invalid-options` tool error, the App calls `save_chart` one more time, with a
   `chart` that has no `options` and no `fieldConfig`. A later Renderer version can rename or remove an option
   (`version.13`), as for a refresh (`refresh.19`). The App knows the error by its code (`refresh.10`). If the

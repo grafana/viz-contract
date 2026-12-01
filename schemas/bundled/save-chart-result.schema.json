@@ -76,6 +76,10 @@
           "type": "string",
           "minLength": 1,
           "description": "The panel type of the saved panel. It can be a core panel of Grafana."
+        },
+        "inCollapsedRow": {
+          "const": true,
+          "description": "The saved panel is in a collapsed row, so the dashboard does not show it until the user opens the row. Absent in each other case."
         }
       }
     },
