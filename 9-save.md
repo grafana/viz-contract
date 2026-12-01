@@ -241,10 +241,8 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
 
 ## The saved panel
 
-Grafana opens the saved panel with no Source and no App. Thus the JSON of the saved panel in the v1 schema
-becomes frozen when a Source that has `save_chart` ships (`version.16`). The rules for the v2 schema
-(`save.64`, `save.67`, `save.69`) come from the code of Grafana, and no one tested them against a Grafana.
-Thus the JSON of the saved panel in the v2 schema stays internal until that test (`version.17`).
+Grafana opens the saved panel with no Source and no App. Thus the JSON of the saved panel becomes frozen when
+a Source that has `save_chart` ships (`version.16`).
 
 Shape: `schemas/saved-panel.schema.json` gives the saved panel in the v1 schema and in the v2 schema of a
 Grafana dashboard.
@@ -330,7 +328,9 @@ The arguments give no place (`save.34`). The Source puts the saved panel after t
   and the `h` `savedPanelHeight`. Its `y` is the largest sum of the `y` and the `h` of the `gridPos` of an
   object of `panels`. With no such object, it is 0. Thus the saved panel has the full width, below the lowest
   panel. The panels in a collapsed row do not count for the place, because the dashboard does not show them.
-  The Source does not change the `gridPos` of another panel.
+  The Source does not change the `gridPos` of another panel. Grafana gives a panel that is below a row to that
+  row. Thus, if the dashboard has a row, the saved panel is in the lowest row, also if that row is collapsed.
+  The saved panel then shows only when the user opens the row, as in the v2 schema (`save.67`).
 - `save.67` In the v2 schema, the Source adds one item for the saved panel to a layout. The item names the
   element with an `element` object: the `kind` `ElementReference` and the `name` of the element. The Source
   finds the layout from the `layout` of the `spec` of the dashboard:

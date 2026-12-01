@@ -40,8 +40,7 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
 | `chart-options.json` | Internal |
 | Viz spec | Internal. Frozen when the Renderer loads from a CDN |
 | Renderer API | Internal. Frozen when the Renderer loads from a CDN |
-| Saved panel JSON of a v1 dashboard | Provisional until the first tagged mcp-grafana release that contains `save_chart`. Frozen from that release |
-| Saved panel JSON of a v2 dashboard | Internal until one save to each v2 layout is tested against a Grafana that stores the v2 schema |
+| Saved panel JSON | Provisional until the first tagged mcp-grafana release that contains `save_chart`. Frozen from that release |
 
 - `version.10` The tool arguments reach consumers that do not ship with mcp-grafana: models, agent prompts and the
   tool lists that a Host keeps. Thus they become frozen first.
@@ -74,19 +73,10 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
   the v1 schema (`save.63`), and the element of `elements` in the v2 schema (`save.64`).
   `schemas/saved-panel.schema.json` gives it. Grafana opens a saved panel with no Source and no App. Thus a
   saved panel must stay correct after the contract changes. No dashboard has a saved panel before a Source
-  that has `save_chart` ships. Thus the form of the v1 schema is provisional until the first tagged mcp-grafana
-  release that contains `save_chart`, and frozen from that release, as the arguments of `save_chart`
-  (`version.15`). `version.17` gives the promise of the form of the v2 schema. Each of the two
-  promises is for the saved panel only. It is not for the other
+  that has `save_chart` ships. Thus the form is provisional until the first tagged mcp-grafana release that
+  contains `save_chart`, and frozen from that release, as the arguments of `save_chart` (`version.15`). The
+  promise is for the saved panel only. It is not for the other
   parts of the dashboard that a save writes: the place of the saved panel (`save.66`, `save.67`) and the fields
   of a new dashboard (`save.69`). A minor version can change those parts, with `internal` release notes. The
   values of `options`, of `fieldConfig` and of the version of the panel are not in the promise. They come from
   `registry/core-panels.json`, from `chart-options.json` and from `coreVersion` (`version.13`, `version.14`).
-- `version.17` The form of the saved panel in the v2 schema (`save.64`) has the internal promise. Its rules
-  come from the code of Grafana, and no save to a dashboard of the v2 schema was tested against a Grafana. A
-  test can show that a rule is not correct. A minor version then changes the form, with `internal` release
-  notes (`version.3`). The form stays internal until one save to each layout of `save.67` is tested against a
-  Grafana that stores the v2 schema: a `GridLayout`, a `RowsLayout`, a `TabsLayout` and an `AutoGridLayout`.
-  A later change of the contract then makes the form frozen. The rules for the place in the v2 schema
-  (`save.67`) and for a new dashboard of the v2 schema (`save.69`) come from the same code, and a minor version
-  can change them (`version.16`).
