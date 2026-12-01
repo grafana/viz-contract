@@ -241,8 +241,10 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
 
 ## The saved panel
 
-Grafana opens the saved panel with no Source and no App. Thus the JSON of the saved panel becomes frozen when
-a Source that has `save_chart` ships (`version.16`).
+Grafana opens the saved panel with no Source and no App. Thus the JSON of the saved panel in the v1 schema
+becomes frozen when a Source that has `save_chart` ships (`version.16`). The rules for the v2 schema
+(`save.64`, `save.67`, `save.69`) come from the code of Grafana, and no one tested them against a Grafana.
+Thus the JSON of the saved panel in the v2 schema stays internal until that test (`version.17`).
 
 Shape: `schemas/saved-panel.schema.json` gives the saved panel in the v1 schema and in the v2 schema of a
 Grafana dashboard.
