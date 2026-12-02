@@ -67,7 +67,7 @@ flowchart TB
 | Data line | A text line with numbers of the data of a tool result: the count line, or the line of one number field. The Source gives the data lines only when the tool arguments have `dataLines` `true`, and the model reads them in the same turn (`tool.53`). Not a note: `maxAppNotes` does not count it |
 | Log entry | One line of text in logfmt that says what a part did. It starts with the time, the level, the part and the message (`tool.61`). It has no value of a field of the data (`tool.62`) |
 | Debug line | A log entry of the Source in the text of a tool result. The Source gives the debug lines only when the tool arguments have `debug` `true`, and the model reads them in the same turn (`tool.60`). Not a note: `maxAppNotes` does not count it |
-| Debug report | The JSON file with the log entries of the App and of the Renderer, the tool arguments, the state and the viz spec. The App gives it to the user for a report of a problem, and not to the model (`state.43`, `state.48`) |
+| Debug report | The JSON file with the log entries of the App and of the Renderer, the tool arguments, the state and the viz spec. The App gives it to the user for a report of a problem, and not to the model (`state.47`, `state.52`) |
 | Legend overrides | The `fieldConfig` overrides that the user makes with the legend: hide, show and color an item. Only the Renderer keeps them (`renderer.37`) |
 | Time axis | An x axis that the panel draws from a field of type `time`. For example, a `timeseries` chart has a time axis. A `barchart` has one only if its categories are a `time` field. A `histogram` has none |
 | Saved annotations | The annotations that the user adds from the chart and that the App saves. Only the Renderer keeps them (`renderer.63`) |

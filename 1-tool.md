@@ -43,7 +43,7 @@ gives the tool result. [Chart options](#chart-options) gives the shapes of the c
   `false`, or with no `debug`, the Source gives no debug lines, and the text of the tool result is the same as
   with no `debug`. The description of `debug` in the schema of the tool arguments is one sentence, as for
   `dataLines` (`tool.52`). Thus a call that does not ask for the debug lines pays only for that sentence. The App
-  also reads `debug` (`state.38`).
+  also reads `debug` (`state.42`).
 
 ## Query rules
 
@@ -227,7 +227,7 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
   `states.json`, the text is the code, a colon, a space and the message, for example `type-mismatch: sankey needs
   source, target and value fields. Charts that fit: timeseries, barchart.`
   `render_grafana_app` gives a tool error of the Source to the model in the same turn. With `debug` `true`, the
-  debug lines follow that text (`tool.64`).
+  tool error has a second text item with the debug lines (`tool.64`).
 - `tool.27` If the Source knows a URL of its Grafana that a browser can open, it writes that URL to `grafanaUrl`.
 - `tool.51` The Source writes `save` to each tool result, also to the tool result of a refresh (`refresh.9`). The
   `available` of `save` is `true` if both of these are true. Otherwise it is `false`:
@@ -351,18 +351,21 @@ The model can ask for a log of a call. A log costs tokens, so the Source gives i
   a password. A name or a label of the data source can be in a log entry, and the model can read it as text. So
   the part that writes the entry does steps 1 to 3 of `state.23` on that value, with `maxMessageValueChars`, and
   it writes it as a quoted value. These steps lower the risk that a value reads as an instruction. They do not
-  remove it.
+  remove it. A part does not copy the text of an error that other code made into a log entry, for example the
+  message of an error that a library throws. That text can have a value of the data. The log entry has the name
+  of the error, for example `SyntaxError`, and the part can add its own text.
 - `tool.63` The debug lines are the log entries of the Source, with the `part` `source`. The Source decides the
   entries. They say what the Source did with the arguments. For example: the chart that it picked and the cause,
   each option that got a default, the interval that it sent, the time of each query and the number of the
   frames. `maxDebugLines` and `maxDebugLineChars` limit the debug lines:
   - If the Source has more than `maxDebugLines` entries, it removes the oldest entries first, as the App does
-    (`state.39`). Thus the entries of the end of the call stay, and they have the cause of a tool error.
+    (`state.43`). Thus the entries of the end of the call stay, and they have the cause of a tool error.
   - If an entry is longer than `maxDebugLineChars`, the Source cuts it to `maxDebugLineChars`, with `…` as its
     last character. A character is a Unicode code point. A line that the Source cut can end in a quoted value
     with no closing quote.
 - `tool.64` With `debug` `true`, a tool error also has debug lines. The Source gives them to
-  `render_grafana_app` with the tool error, and `render_grafana_app` adds them after the text of the tool error
-  (`tool.25`), one debug line on each line, in the same text item. Thus the text still starts with the code, and
-  the App reads the code as before (`refresh.10`, `refresh.19`). If the arguments do not validate (`tool.4`),
-  the Source gives debug lines only if `debug` of the arguments is the boolean `true`.
+  `render_grafana_app` with the tool error, and `render_grafana_app` adds them as a second text item, one debug
+  line on each line. The first text item is the text of `tool.25`, with no change. Thus the App reads the code
+  and the message from the first text item only, as with no `debug` (`refresh.10`, `refresh.11`, `refresh.19`),
+  and the Renderer does not show the debug lines for a refresh that fails (`refresh.5`). If the arguments do
+  not validate (`tool.4`), the Source gives debug lines only if `debug` of the arguments is the boolean `true`.

@@ -272,16 +272,46 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     the `data` of the image that `toImage` gave.
   - The test makes a `panel.title` at run time: the letter `a` and a surrogate with no pair. The `uri` must be
     `file:///a.png` (`state.32`), and the `<chart>` of the text must be `"a"` (`state.35`).
-- `delivery.34` This is a check for an App that can show Download debug report (`state.42`). If the App shows the
+- `delivery.34` This is a check for an App that can show Download debug report (`state.46`). If the App shows the
   control only with a setting, the check turns the setting on. An App that cannot show the control skips the
   check. A CI check of the App runs the test of `fixtures.44` for each set that has `debug-report.json`. It also
   checks these cases with a Host that the test makes:
   - The user does not click Include data values. The `spec` of the report must have no values of the fields
-    (`state.44`). The tool arguments of the test have `debug` `true`. Thus no tool argument turns the control on
-    (`state.45`).
+    (`state.48`). The tool arguments of the test have `debug` `true`. Thus no tool argument turns the control on
+    (`state.49`).
   - The user clicks Include data values and downloads the report. The `spec` of the report must equal the viz
     spec. After the download, the control must be off again. The test then completes a refresh, and the next
-    report must have no values of the fields (`state.45`). Thus no tool result turns the control on.
+    report must have no values of the fields (`state.49`). Thus no tool result turns the control on.
   - The `hostCapabilities` have no `downloadFile`. The App must send no `ui/download-file`, and it must show
-    the report in the text box (`state.47`).
-  - In each of these cases, no model context and no `ui/message` of the App has the report (`state.48`).
+    the report in the text box (`state.51`).
+  - In each of these cases, no model context and no `ui/message` of the App has the report (`state.52`).
+  - The test calls the `onLog` that the App gave to `render` one time more than `maxLogEntries`, each time with
+    an entry of the level `error`. The `entries` of the report must have `maxLogEntries` entries, and they must
+    not have the first entry of the test (`state.43`).
+- `delivery.35` A CI check of the Renderer covers the log (`renderer.96` to `renderer.101`). A check cannot see
+  that the Renderer makes no entry with no `onLog`, so no case covers this part of `renderer.98`. The cases are:
+  - The check draws the `debug` fixture with `onLog` and the `logLevel` `debug`. No `message` and no value of
+    `fields` has the text of a value of the number field of `spec.json` (`renderer.101`, `fixtures.43`).
+  - It draws the `debug` fixture with `onLog` and no `logLevel`. Each entry that `onLog` gets must have the
+    level `warn` or `error`. With the `logLevel` `error`, each entry must have the level `error`
+    (`renderer.96`, `renderer.98`).
+  - It draws the `error-invalid-spec` fixture with `onLog`. `onLog` must get an entry with the level `error`
+    (`renderer.99`).
+  - It draws the `error-invalid-spec` fixture with an `onLog` that throws. The state must equal `state.json`,
+    and `console.error` must get a text with the prefix `grafana-viz:` (`renderer.100`).
+- `delivery.36` A CI check of the App covers the log of the App (`state.42` to `state.45`). The check calls the
+  `onLog` that the App gave to `render`, as the test of `fixtures.15` calls `onMessage`. The cases are:
+  - The tool arguments have no `debug`. The check calls `onLog` with one entry of the level `warn`, and then it
+    completes a refresh with the cause `timeRange`. The model context of the refresh must be the text of
+    `state.15` only: no line of it starts with `ts=` (`state.45`).
+  - The check shows the chart of the `debug` fixture. The first draw is `ready` with no notices, and the App
+    must send model context. Each line after the text of `state.15` must start with the four keys of
+    `tool.61`, with the `part` `app` or `renderer`. No line has the text of a value of the number field of
+    `spec.json` (`tool.62`, `fixtures.43`).
+  - With the same chart, the check calls `onLog` with entries of the level `error` whose lines together are
+    longer than `maxDebugContextChars`. Then it completes a refresh with the cause `timeRange`. The entries of
+    the model context must not be longer than `maxDebugContextChars`. They must have the last entry of the
+    check, and they must not have the first (`state.45`).
+  - With the same chart, the Renderer asks for a refresh with the cause `refresh`. The check answers with a
+    tool error that has two text items: a text of `tool.25` and one debug line. The `error` that
+    `setRefreshed` gets must not have the debug line (`refresh.11`, `tool.64`).

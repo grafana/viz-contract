@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Debug report",
-  "description": "The file that the App gives to the user for a report of a problem (state.43). The App does not send it to the model.",
+  "description": "The file that the App gives to the user for a report of a problem (state.47). The App does not send it to the model.",
   "type": "object",
   "required": [
     "renderer",
@@ -78,15 +78,15 @@
         "object",
         "null"
       ],
-      "description": "The last viz spec. With dataValues false, each frame is an object with refId and fields, and it has no values (state.44). null if there is none."
+      "description": "The last viz spec. With dataValues false, each frame is an object with refId and fields, and it has no values (state.48). null if there is none."
     },
     "dataValues": {
       "type": "boolean",
-      "description": "true if spec has the values of the fields (state.45)."
+      "description": "true if spec has the values of the fields (state.49)."
     },
     "entries": {
       "type": "array",
-      "description": "The log entries of the App and of the Renderer, from the oldest to the newest (state.39).",
+      "description": "The log entries of the App and of the Renderer, from the oldest to the newest (state.43).",
       "items": {
         "type": "string",
         "pattern": "^ts=\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z level=(debug|info|warn|error) part=(app|renderer) msg=\"",

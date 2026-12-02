@@ -513,7 +513,7 @@ export function imageValues(spec, constants, patterns) {
   };
 }
 
-// The spec of a default debug report (state.44): in place of each frame, its refId, and the name, the type, the
+// The spec of a default debug report (state.48): in place of each frame, its refId, and the name, the type, the
 // labels and the number of values of each field. With frames that it cannot read, the spec has no data.
 const reportFrame = (f) => ({
   ...(f.schema.refId === undefined ? {} : { refId: f.schema.refId }),
