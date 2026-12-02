@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Debug report",
+  "description": "The file that the App gives to the user for a report of a problem (state.43). The App does not send it to the model.",
+  "type": "object",
+  "required": [
+    "renderer",
+    "hostInfo",
+    "hostCapabilities",
+    "args",
+    "state",
+    "spec",
+    "dataValues",
+    "entries"
+  ],
+  "properties": {
+    "renderer": {
+      "type": "object",
+      "description": "Values of the manifest of the Renderer (delivery.2).",
+      "required": [
+        "version",
+        "sha256",
+        "contractVersion"
+      ],
+      "properties": {
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "contractVersion": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "hostInfo": {
+      "type": "object",
+      "description": "The hostInfo that the Host gave to the App."
+    },
+    "hostCapabilities": {
+      "type": "object",
+      "description": "The hostCapabilities that the Host gave to the App."
+    },
+    "args": {
+      "type": "object",
+      "description": "The last tool arguments."
+    },
+    "state": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The last RenderState of onState. null if there is none.",
+      "required": [
+        "state",
+        "notices"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "ready",
+            "no-data",
+            "error"
+          ]
+        },
+        "error": {
+          "type": "object"
+        },
+        "notices": {
+          "type": "array"
+        }
+      }
+    },
+    "spec": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "The last viz spec. With dataValues false, each frame is an object with refId and fields, and it has no values (state.44). null if there is none."
+    },
+    "dataValues": {
+      "type": "boolean",
+      "description": "true if spec has the values of the fields (state.45)."
+    },
+    "entries": {
+      "type": "array",
+      "description": "The log entries of the App and of the Renderer, from the oldest to the newest (state.39).",
+      "items": {
+        "type": "string",
+        "pattern": "^ts=\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z level=(debug|info|warn|error) part=(app|renderer) msg=\"",
+        "maxLength": 500
+      },
+      "$comment": "Generated from registry/constants.json (maxLogEntries, maxLogEntryChars). Do not edit.",
+      "maxItems": 200
+    }
+  },
+  "additionalProperties": false
+}

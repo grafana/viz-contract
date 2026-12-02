@@ -272,3 +272,16 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     the `data` of the image that `toImage` gave.
   - The test makes a `panel.title` at run time: the letter `a` and a surrogate with no pair. The `uri` must be
     `file:///a.png` (`state.32`), and the `<chart>` of the text must be `"a"` (`state.35`).
+- `delivery.34` This is a check for an App that can show Download debug report (`state.42`). If the App shows the
+  control only with a setting, the check turns the setting on. An App that cannot show the control skips the
+  check. A CI check of the App runs the test of `fixtures.44` for each set that has `debug-report.json`. It also
+  checks these cases with a Host that the test makes:
+  - The user does not click Include data values. The `spec` of the report must have no values of the fields
+    (`state.44`). The tool arguments of the test have `debug` `true`. Thus no tool argument turns the control on
+    (`state.45`).
+  - The user clicks Include data values and downloads the report. The `spec` of the report must equal the viz
+    spec. After the download, the control must be off again. The test then completes a refresh, and the next
+    report must have no values of the fields (`state.45`). Thus no tool result turns the control on.
+  - The `hostCapabilities` have no `downloadFile`. The App must send no `ui/download-file`, and it must show
+    the report in the text box (`state.47`).
+  - In each of these cases, no model context and no `ui/message` of the App has the report (`state.48`).
