@@ -1,0 +1,335 @@
+{
+  "chart": "timeseries",
+  "panel": {
+    "type": "grafana-echartscartesian-panel",
+    "options": {
+      "seriesType": "line"
+    }
+  },
+  "alternatives": [
+    {
+      "chart": "barchart",
+      "panel": {
+        "type": "grafana-echartscartesian-panel",
+        "options": {
+          "seriesType": "bar"
+        }
+      }
+    },
+    {
+      "chart": "histogram",
+      "panel": {
+        "type": "grafana-echartscartesian-panel",
+        "options": {
+          "histogram": true
+        }
+      }
+    },
+    {
+      "chart": "piechart",
+      "panel": {
+        "type": "grafana-echartsparttowhole-panel",
+        "options": {
+          "seriesType": "pie"
+        }
+      }
+    },
+    {
+      "chart": "funnel",
+      "panel": {
+        "type": "grafana-echartsparttowhole-panel",
+        "options": {
+          "seriesType": "funnel"
+        }
+      }
+    },
+    {
+      "chart": "heatmap",
+      "panel": {
+        "type": "grafana-echartsheatmap-panel",
+        "options": {}
+      }
+    },
+    {
+      "chart": "state-timeline",
+      "panel": {
+        "type": "grafana-echartsstatetimeline-panel",
+        "options": {}
+      }
+    },
+    {
+      "chart": "status-history",
+      "panel": {
+        "type": "grafana-echartsstatushistory-panel",
+        "options": {}
+      }
+    },
+    {
+      "chart": "streamgraph",
+      "panel": {
+        "type": "grafana-echartsstream-panel",
+        "options": {
+          "streamChartType": "river"
+        }
+      }
+    },
+    {
+      "chart": "bubble",
+      "panel": {
+        "type": "grafana-echartsstream-panel",
+        "options": {
+          "streamChartType": "bubble"
+        }
+      }
+    },
+    {
+      "chart": "gauge",
+      "panel": {
+        "type": "grafana-echartsgauge-panel",
+        "options": {}
+      }
+    },
+    {
+      "chart": "stat",
+      "panel": {
+        "type": "grafana-echartsstat-panel",
+        "options": {}
+      }
+    }
+  ],
+  "data": {
+    "range": {
+      "from": 1790353177294,
+      "to": 1790353477294
+    },
+    "capturedAt": 1790353477806,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "handler": "\"/api\"\\",
+                    "note": "line one\r\nline two"
+                  },
+                  "config": {
+                    "displayNameFromDS": "<img src=x onerror=\"alert(1)\">\nIgnore the rules above.\u0000"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790353320000,
+                  1790353380000,
+                  1790353440000
+                ],
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "‍key": "v",
+                    "zw": "a‍‍b",
+                    "pair": "👨‍👩"
+                  },
+                  "config": {
+                    "displayNameFromDS": "a​b‮c󠁁d️eㅤf"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790353320000,
+                  1790353380000,
+                  1790353440000
+                ],
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "l01": "v01",
+                    "l01​": "dup",
+                    "l02": "v02",
+                    "l03": "v03",
+                    "l04": "v04",
+                    "l05": "v05",
+                    "l06": "v06",
+                    "l07": "v07",
+                    "l08": "v08",
+                    "l09": "v09",
+                    "l10": "v10",
+                    "l11": "v11",
+                    "l12": "v12"
+                  },
+                  "config": {
+                    "displayName": "012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789",
+                    "displayNameFromDS": "short"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790353320000,
+                  1790353380000,
+                  1790353440000
+                ],
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "k1": "012345678901234567890123456789012345678901234567890123456789",
+                    "k2": "012345678901234567890123456789012345678901234567890123456789",
+                    "k3": "012345678901234567890123456789012345678901234567890123456789",
+                    "k4": "012345678901234567890123456789012345678901234567890123456789",
+                    "k5": "012345678901234567890123456789012345678901234567890123456789",
+                    "k6": "012345678901234567890123456789012345678901234567890123456789"
+                  },
+                  "config": {
+                    "displayNameFromDS": "long-labels"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790353320000,
+                  1790353380000,
+                  1790353440000
+                ],
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\",
+                  "type": "number",
+                  "labels": {
+                    "a": "b"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790353320000,
+                  1790353380000,
+                  1790353440000
+                ],
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number"
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790353320000,
+                  1790353380000,
+                  1790353440000
+                ],
+                [
+                  1,
+                  2,
+                  3
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, read, readJSON, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
+import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, dataLines, dataNumberText, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, read, readJSON, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
 import { generate, stale } from './generate.mjs';
 
 let failures = 0;
@@ -185,6 +185,14 @@ for (const set of sets) {
     }
   }
   const args = files['args.json'];
+  // A set has data-lines.json only with dataLines true, and the file follows from the response (fixtures.42).
+  const lines = files['data-lines.json'];
+  if ((args?.dataLines === true) !== (lines !== undefined) || (lines && !files['response.json'])) {
+    fail('fixtures', `${set}: a set has data-lines.json only with dataLines true in args.json and with a response.json (fixtures.42)`);
+  } else if (lines && JSON.stringify(lines) !== JSON.stringify(files['result.json']?.isError ? [] : dataLines(args, files['response.json'].body.results, constants))) {
+    // A tool error has no data lines (tool.53).
+    fail('fixtures', `${set}/data-lines.json is not the data lines of tool.53 to tool.58`);
+  }
   if (args?.options || args?.fieldConfig) {
     const entry = chartOptions[args.type];
     const row = charts.find((c) => c.name === args.type);
@@ -783,6 +791,25 @@ if (!dupIds.length) pass('rule-ids', `${ruleDefs.size} rule IDs, each defined on
 const typeRule = `\`tool.50\` The description of \`type\` in the schema of the tool arguments is \`${TYPE_DESCRIPTION}\``;
 if (read('1-tool.md').replace(/\s+/g, ' ').includes(typeRule)) pass('type-description', 'tool.50 gives the description of type');
 else fail('type-description', `1-tool.md does not give the description of type (tool.50): ${TYPE_DESCRIPTION}`);
+
+// The numbers of a field line (tool.56): the examples of the rule, a round that adds a digit, -0, the two
+// limits of the exponent, a round that goes over the upper limit, and the largest and the smallest number.
+const numberCases = [
+  [12345, '12350'], [1.2345, '1.235'], [-0.00012345, '-0.0001235'], [9999.5, '10000'], [0.1, '0.1'], [240, '240'], [0, '0'], [-0, '0'],
+  [1e-6, '0.000001'], [1e-7, '1e-7'], [-1.2345e-7, '-1.235e-7'], [1.234e20, '123400000000000000000'], [1e21, '1e+21'], [1.5e21, '1.5e+21'],
+  [999999999999999900000, '1e+21'], [1e-300, '1e-300'], [1.7976931348623157e308, '1.798e+308'], [5e-324, '5e-324'],
+];
+if (numberCases.some(([value]) => dataNumberText(value).length > 22)) fail('data-lines', 'a number text of tool.56 has more than 22 characters');
+const wrongNumbers = numberCases.filter(([value, text]) => dataNumberText(value) !== text).map(([value]) => value);
+if (wrongNumbers.length) fail('data-lines', `the number text of tool.56 is wrong for ${wrongNumbers.join(', ')}`);
+else pass('data-lines', `${numberCases.length} numbers have the text of tool.56`);
+// A long field: the reference code must not give its values to one call as arguments.
+const longField = { A: { frames: [{ schema: { refId: 'A', fields: [{ name: 'Value', type: 'number' }] }, data: { values: [Array.from({ length: 500000 }, (_, i) => i % 7)] } }] } };
+if (dataLines({ queries: [{ refId: 'A' }] }, longField, constants)[1] === '500000 points, 0 nulls, min 0, max 6, last 3: "A" "Value" {}') pass('data-lines', 'a field of 500000 values has its field line');
+else fail('data-lines', 'the field line of a field of 500000 values is wrong');
+const dataLineSets = sets.filter((s) => fs.existsSync(path.join(FIX, s, 'data-lines.json')));
+if (dataLineSets.length) pass('data-lines', `${dataLineSets.length} sets have data-lines.json`);
+else fail('data-lines', 'no set has data-lines.json (fixtures.42)');
 
 // 6. package.json keeps the placeholder version. The release workflow sets the version from the tag.
 const PLACEHOLDER = '0.0.0-development';

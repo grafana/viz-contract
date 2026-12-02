@@ -513,16 +513,84 @@ export function imageValues(spec, constants, patterns) {
   };
 }
 
+// The labels of state.23 as [key, value] pairs of JSON strings, with no duplicate key. The caller does the cap.
+function quotedLabels(labels, constants) {
+  const out = [];
+  for (const [key, value] of Object.entries(labels ?? {})) {
+    const k = quotedValue(key, constants);
+    if (!out.some(([seen]) => seen === k)) out.push([k, quotedValue(value, constants)]);
+  }
+  return out;
+}
+// The first n labels as one JSON object. With more, … is the last entry: the object does not have each label (tool.58).
+const labelsText = (labels, n, more = false) => `{${[...labels.slice(0, n).map(([k, v]) => `${k}:${v}`), ...(more ? ['…'] : [])].join(',')}}`;
+
+// The text of a number of a field line (tool.56): 4 significant digits at most, and no zeros at the end of the
+// fraction. It rounds the shortest decimal text of the number, and a 5 moves away from zero. After the round, the
+// number has an exponent where JSON.stringify writes one: from 1e21, and below 1e-6. -0 has the text 0.
+export function dataNumberText(value) {
+  if (value === 0) return '0'; // Also -0.
+  const [mantissa, exponent] = Math.abs(value).toExponential().split('e');
+  let digits = mantissa.replace('.', '');
+  let point = Number(exponent) + 1; // The number of digits before the decimal point.
+  if (digits.length > 4) {
+    digits = String(Number(digits.slice(0, 4)) + (digits[4] >= '5' ? 1 : 0));
+    if (digits.length > 4) point++; // 9999 became 10000.
+  }
+  digits = digits.replace(/0+$/, '');
+  const sign = value < 0 ? '-' : '';
+  if (point > 21 || point < -5) return `${sign}${digits[0]}${digits.length > 1 ? `.${digits.slice(1)}` : ''}e${point > 0 ? '+' : '-'}${Math.abs(point - 1)}`;
+  const text =
+    point <= 0 ? `0.${'0'.repeat(-point)}${digits}` : point >= digits.length ? digits + '0'.repeat(point - digits.length) : `${digits.slice(0, point)}.${digits.slice(point)}`;
+  return sign + text;
+}
+
+// The data lines of a tool result (tool.53 to tool.58). results is the results object of the response.
+export function dataLines(args, results, constants) {
+  const s = summary(results);
+  const refIds = args.queries.map((q) => q.refId);
+  // Object.keys gives the keys that look like integers first, so the other results need the sort of tool.55.
+  const keys = [...refIds.filter((r) => Object.hasOwn(results, r)), ...Object.keys(results).filter((k) => !refIds.includes(k)).sort(byCodePoint)];
+  // The number fields that the summary counts, in the order of tool.55.
+  const fields = keys
+    .flatMap((k) => results[k].frames || [])
+    .filter((f) => f.schema?.meta?.dataTopic !== 'annotations')
+    .flatMap((f) => (f.schema?.fields || []).map((field, i) => ({ frame: f, field, i })))
+    .filter(({ frame, field, i }) => field.type === 'number' && !frame.data?.enums?.[i]);
+  const maxLines = constants.maxDataLines.value;
+  const maxChars = constants.maxDataLineChars.value;
+  const lines = [`Data: ${s.frameCount} frames, ${s['fieldCountByType.number']} number fields, ${s.rowCountTotal} rows.`];
+  for (const { frame, field, i } of fields.slice(0, maxLines)) {
+    const values = frame.data?.values?.[i] || [];
+    const points = values.filter((v) => v !== null);
+    // A loop, not Math.min(...points): a long field has more values than a call can have arguments.
+    let min = Infinity;
+    let max = -Infinity;
+    for (const v of points) {
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+    const numbers = points.length ? `, min ${dataNumberText(min)}, max ${dataNumberText(max)}, last ${dataNumberText(points.at(-1))}` : '';
+    const refId = frame.schema.refId === undefined ? 'null' : quotedValue(frame.schema.refId, constants);
+    const name = field.config?.displayName || field.config?.displayNameFromDS || field.name || '';
+    const head = `${points.length} points, ${values.length - points.length} nulls${numbers}: ${refId} ${quotedValue(name, constants)} `;
+    const all = quotedLabels(field.labels, constants);
+    const labels = all.slice(0, constants.maxMessageLabels.value);
+    let line;
+    for (let n = labels.length; n >= 0; n--) {
+      line = [...(head + labelsText(labels, n, n < all.length))];
+      if (line.length <= maxChars) break;
+    }
+    lines.push(line.length > maxChars ? line.slice(0, maxChars - 1).join('') + '…' : line.join(''));
+  }
+  if (fields.length > maxLines) lines.push(`… ${fields.length - maxLines} more not shown`);
+  return lines;
+}
+
 export function messageText(request, spec, constants, patterns) {
   const quoted = (value) => quotedValue(value, constants);
   const { series, point } = request;
-  const labels = [];
-  // First the duplicate keys go, then the cap (state.23).
-  for (const [key, value] of Object.entries(series.labels)) {
-    const k = quoted(key);
-    if (!labels.some(([seen]) => seen === k)) labels.push([k, quoted(value)]);
-  }
-  labels.splice(constants.maxMessageLabels.value);
+  const labels = quotedLabels(series.labels, constants).slice(0, constants.maxMessageLabels.value);
   const isTime = point.xType === 'time' && ISO_UTC.test(point.xIso ?? '');
   const code = `point-${point.xType === 'time' && !isTime ? 'string' : point.xType}`;
   const pattern = patterns.find((p) => p.code === code).message;
@@ -537,7 +605,7 @@ export function messageText(request, spec, constants, patterns) {
     to: new Date(spec.data.range.to).toISOString(),
   };
   for (let n = labels.length; n >= 0; n--) {
-    values.labels = `{${labels.slice(0, n).map(([k, v]) => `${k}:${v}`).join(',')}}`;
+    values.labels = labelsText(labels, n);
     const text = pattern.replace(/<(\w+)>/g, (_, name) => values[name]);
     if ([...text].length <= constants.maxMessageChars.value) return text;
   }
