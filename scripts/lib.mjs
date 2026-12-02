@@ -487,13 +487,34 @@ const NOT_SHOWN = /(?![‌‍])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}︀-️\u{e0100}-\u{e01e
 const LOOSE_JOINERS = /^[‌‍]+|[‌‍]+$|[‌‍]{2,}/gu;
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
-export function messageText(request, spec, constants, patterns) {
-  const maxValue = constants.maxMessageValueChars.value;
-  const clean = (value) => {
-    const points = [...String(value).replace(NOT_SHOWN, '').replace(LOOSE_JOINERS, '')];
-    return points.length > maxValue ? points.slice(0, maxValue - 1).join('') + '…' : points.join('');
+const shown = (value) => String(value).replace(NOT_SHOWN, '').replace(LOOSE_JOINERS, '');
+// Steps 1 to 4 of state.23.
+const quotedValue = (value, constants) => {
+  const max = constants.maxMessageValueChars.value;
+  const points = [...shown(value)];
+  return JSON.stringify(points.length > max ? points.slice(0, max - 1).join('') + '…' : points.join(''));
+};
+
+// The values of the image controls for a viz spec: the name of the downloaded file, the uri of ui/download-file
+// (state.32), and the text of the message (state.35). patterns is the messages list of registry/messages.json.
+// With the u flag, \p{Cs} matches only a surrogate that has no pair. After shown, \s matches only the category Zs.
+export function imageValues(spec, constants, patterns) {
+  const chart = String(spec.panel.title ?? spec.panel.type).replace(/\p{Cs}/gu, '');
+  const name = [...shown(chart).replace(/\s+|[/\\:*?"<>|]/g, '-')].slice(0, constants.maxImageNameChars.value).join('') || 'chart';
+  const values = {
+    chart: quotedValue(chart, constants),
+    from: new Date(spec.data.range.from).toISOString(),
+    to: new Date(spec.data.range.to).toISOString(),
   };
-  const quoted = (value) => JSON.stringify(clean(value));
+  return {
+    fileName: `${name}.png`,
+    uri: `file:///${encodeURIComponent(name)}.png`,
+    text: patterns.find((p) => p.code === 'chart-image').message.replace(/<(\w+)>/g, (_, key) => values[key]),
+  };
+}
+
+export function messageText(request, spec, constants, patterns) {
+  const quoted = (value) => quotedValue(value, constants);
   const { series, point } = request;
   const labels = [];
   // First the duplicate keys go, then the cap (state.23).

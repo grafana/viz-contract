@@ -19,6 +19,11 @@
       "code": "save-chart",
       "when": "The Host answers the call of save_chart from the App with a JSON-RPC error, and the user sends the save to the chat",
       "message": "Save this chart to Grafana. Call save_chart with the arguments below. If you do not have the save_chart tool, do not save the chart with another tool, and tell me that save is not available. Arguments: <arguments>"
+    },
+    {
+      "code": "chart-image",
+      "when": "The user clicks Send image to chat",
+      "message": "This is an image of the chart <chart>, from <from> to <to>. The image can show a part of this time range."
     }
   ]
 }

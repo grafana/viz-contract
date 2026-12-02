@@ -127,3 +127,59 @@ The user can send a point of the chart to the conversation with the Ask in chat 
     can still have the message. `onMessage` works again. The App ignores a late answer.
 
   In each of these cases, the App stops showing that it sends the message.
+
+## The image of the chart
+
+The user can download a PNG image of the chart, or send it to the conversation. The Renderer makes the image
+(`renderer.90`). `registry/messages.json` gives the text of the message.
+
+- `state.28` Download image and Send image to chat are controls of the App, in its shell, as Save is (`save.46`).
+  The App can leave each one out. The rules `state.29` to `state.37` apply only to an App that shows the control.
+  The App shows the controls only while the state is `ready`, because `toImage` works only in that state
+  (`renderer.94`). The App and the Renderer ship together (`version.9`, `version.11`), so the handle always has
+  `toImage`, and the App does not check for it.
+- `state.29` Each click of a control calls `toImage` one time. While the App waits for the image and for the
+  answer of the Host, the control is busy, and a second click does nothing. If the promise rejects, the App shows
+  a short error in its shell, and it sends nothing to the Host.
+- `state.30` The App shows Download image only if the `hostCapabilities` of the Host have `downloadFile`.
+- `state.31` For a click of Download image, the App sends one `ui/download-file` of MCP Apps with one embedded
+  resource. The resource has the `mimeType` `image/png`, the `data` of the image as `blob`, and the `uri`
+  `file:///<name>.png`. The Host takes the name of the file from the `uri`.
+- `state.32` `<name>` is `panel.title` of the viz spec. With no title, it is `panel.type`. The App does these
+  steps in order:
+  1. It removes each surrogate that has no pair, because `encodeURIComponent` throws for it. Then it removes the
+     characters of steps 1 and 2 of `state.23`.
+  2. It replaces each run of white space with one `-`, and each of `/ \ : * ? " < > |` with one `-`. White space
+     is each character of the Unicode general category Zs. Step 1 already removed the other white space, for
+     example a line break.
+  3. If the name is then longer than `maxImageNameChars`, it cuts the name to `maxImageNameChars`. The length is
+     in Unicode code points. Thus the name of the file fits the limit of most file systems, also when each
+     character has four bytes in UTF-8.
+  4. If the name is then empty, it is `chart`.
+
+  The App writes `<name>` to the `uri` with percent-encoding, as `encodeURIComponent` gives it. Thus a `#` or a
+  `%` of the title does not change the `uri`.
+- `state.33` The App handles the answer of the Host to `ui/download-file` in one of these ways:
+  - The Host answers with no error. The App shows nothing.
+  - The Host answers with `isError` `true`, or with a JSON-RPC error. The App shows a short error in its shell.
+  - The Host gives no answer in `imageTimeoutMs`. The App stops the wait and shows no error, because the Host can
+    still have the file. The App ignores a late answer.
+- `state.34` The App shows Send image to chat, unless the `hostCapabilities` of the Host have `message` with no
+  `image` or with no `text`. As in `state.20`, the App does not wait for the capability.
+- `state.35` For a click of Send image to chat, the App sends one message with `ui/message` of MCP Apps. The
+  message has the `role` `user`, one text item, and one image item with the `mimeType` `image/png` and the `data`
+  of the image. The text is the `chart-image` pattern of `messages.json`. `<chart>`, `<from>` and `<to>` are the
+  placeholders of `state.22`. For `<chart>`, the App first removes each surrogate that has no pair, as in step 1
+  of `state.32`, because a language can write it in more than one way. Then `state.23` applies. `<from>` and
+  `<to>` are the `data.range` of the viz spec that the App gave last to `render` or to `update`. A refresh that
+  gives a tool result gives a new viz spec to `update` (`refresh.12`), and the image shows that viz spec
+  (`renderer.94`). Thus the text and the image have the same `data.range`. After a zoom or a pan with no
+  `onRefresh`, the image shows a part of that range, and the App does not know which part (`renderer.73`). Thus
+  the text has the second sentence. The App sends no model context for the message (`state.21`).
+- `state.36` `state.26` and `state.27` apply to the message, with a click of the control in place of a call of
+  `onMessage`. Thus a click also closes the text box of an earlier message. `state.27` applies with one change:
+  for this message, the App shows no text box, because the user cannot copy an image as text. If the App shows
+  Download image, the error tells the user to download the image.
+- `state.37` The image shows text of the data source, for example series names, and the model reads it as text
+  from the user. The App sends the image only on a click of the user. This lowers the risk that the text reads as
+  an instruction. It does not remove it (`state.23`).
