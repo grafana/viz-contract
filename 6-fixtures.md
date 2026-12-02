@@ -12,6 +12,7 @@ are in `fixtures/`, one directory for each set.
 | `response.json` | The `/api/ds/query` response: `status` (the HTTP status) and `body` | Source |
 | `meta.json` | The clock of the set: `now` and `capturedAt`, in epoch milliseconds | Source, App |
 | `result.json` | The expected tool result, or the expected tool error | Source, App |
+| `data-lines.json` | The expected data lines: a list of text lines | Source |
 | `spec.json` | The expected viz spec | App, Renderer |
 | `state.json` | The expected state, error and notices of `onState` | Renderer |
 | `message.json` | `cases`: a list. Each case has a `description`, a `request` (a `MessageRequest`), the expected `text` of the message or `null`, and `renderer`. With `renderer` `true`, the Renderer must give the `request` for a point of `spec.json` | App, Renderer |
@@ -266,6 +267,28 @@ are in `fixtures/`, one directory for each set.
   validates against the `notebook` definition of `schemas/saved-panel.schema.json`. A saved panel that keeps a
   time range must not validate as the saved panel of a dashboard (`save.21`). The check also makes sure that
   the cases cover each of these parts.
+- `fixtures.41` Four sets for the data lines (`tool.52` to `tool.58`). Each set has `args.json` with `dataLines`
+  `true`, `meta.json`, `response.json`, `result.json` and `data-lines.json`. The Source test of `fixtures.8` runs
+  for the set. The data lines that the Source gives to `render_grafana_app` must also equal `data-lines.json`.
+  For each other set of `fixtures.8`, the Source must give no data lines. Thus the sets with no `dataLines`
+  test a call that does not ask for them. The sets are:
+  - `data-lines`: the query and the response of `prometheus-line`. The response has more number fields than
+    `maxDataLines`, so the last line is the `more not shown` line.
+  - `data-lines-no-data`: the query and the response of `no-data`. The field has 0 points.
+  - `data-lines-nulls`: two queries. The response has the result of the second query first, so the order of the
+    field lines is not the order of the response. One field has nulls, and a value that is NaN in
+    `data.entities`. One field has only nulls, with a +Inf and a -Inf in `data.entities`. One frame has two
+    number fields. One frame is an annotation frame, which the summary does not count. The values cover the
+    round rule of `tool.56`: a 5 that rounds up, a round that adds a digit, a negative number, and numbers that
+    `JSON.stringify` writes with an exponent.
+  - `data-lines-hostile`: field names, `refId` values and labels with quotes, HTML text, control characters and
+    characters that do not show. They cover each step of `state.23`. One field has more labels than
+    `maxMessageLabels`, and two label keys that are equal after the steps. One field line is longer than
+    `maxDataLineChars` with its labels, and one is longer with no labels. One frame has no `refId`, and one field
+    has a `config.displayName`.
+
+  A check makes sure that `data-lines.json` follows from `args.json` and `response.json`, and that a set has
+  the file only if its `args.json` has `dataLines` `true`.
 
 ## Conformance tests
 

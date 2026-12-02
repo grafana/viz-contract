@@ -1,0 +1,7 @@
+[
+  "Data: 3 frames, 4 number fields, 18 rows.",
+  "3 points, 3 nulls, min 1.235, max 12350, last 10000: \"A\" \"api\" {\"job\":\"api\"}",
+  "0 points, 6 nulls: \"A\" \"batch\" {\"job\":\"batch\"}",
+  "5 points, 1 nulls, min 0.0000001, max 0.75, last 0.3333: \"B\" \"CPU load\" {}",
+  "6 points, 0 nulls, min -2.5, max 1500000000000000000000, last -0.0001235: \"B\" \"mem\" {}"
+]
