@@ -59,10 +59,11 @@ placeholder.
   - The chart shows one or more notices.
   - A refresh with the cause `timeRange` completes (`refresh.9`).
   - The user switches to an alternative chart (`spec.2`).
+  - The first draw has a final state, and `debug` of the tool arguments is `true` (`state.45`).
 - `state.15` The model context is one text item. It names the chart, the time range of the tool arguments and the
   absolute range of `data.range`, the state, the error message if there is one, and the message of each notice.
 - `state.16` The App does not send model context for a first draw that is `ready` with no notices. The chart is
-  then what the model asked for.
+  then what the model asked for. This rule does not apply with `debug` `true` (`state.45`).
 - `state.17` The Host uses the model context in a later turn, not in the turn of the tool call. A new model context
   replaces the one before it.
 
@@ -183,3 +184,72 @@ The user can download a PNG image of the chart, or send it to the conversation. 
 - `state.37` The image shows text of the data source, for example series names, and the model reads it as text
   from the user. The App sends the image only on a click of the user. This lowers the risk that the text reads as
   an instruction. It does not remove it (`state.23`).
+
+## The log of the App
+
+The App keeps a log of the chart. The model gets the log only when it asks with `debug` (`tool.59`). The user
+gets it in the debug report (`state.46`).
+
+- `state.42` The App always gives `onLog` to `render`. `logLevel` is `debug` when `debug` of the last tool
+  arguments is `true`. Otherwise it is `warn`.
+- `state.43` The App keeps a list of log entries (`tool.61`) in memory, in the order in which the entries come.
+  It does not use `localStorage` (`renderer.8`). The list has the entries of the Renderer and the entries of the
+  App:
+  - For each `LogEntry` of `onLog`, the App writes one log entry with the `part` `renderer`. `<time>` is `time`,
+    `<level>` is `level`, and `<text>` is `message`. Each entry of `fields` follows as one key and its value.
+    The App does steps 1 and 2 of `state.23` on `message`, and steps 1 to 3 on each value of `fields` that is a
+    string. It writes each of them as a quoted value (`tool.62`).
+  - The entries of the App have the `part` `app`. `tool.62` applies to them.
+
+  If an entry is longer than `maxLogEntryChars`, the App cuts it to `maxLogEntryChars`, with `…` as its last
+  character. A character is a Unicode code point. If the list has `maxLogEntries` entries, the App removes the
+  oldest entry before it adds a new one. The list does not have the debug lines of the Source (`tool.63`): the
+  App does not read them from the text of the tool result.
+- `state.44` With no `debug`, or with `debug` `false`, the App adds its own entries only with the level `warn` or
+  `error`, and the Renderer gives only such entries (`state.42`). Thus a chart with no problem makes no entry,
+  and a report of a problem needs no second call. With `debug` `true`, the App also adds an entry for each of
+  these: the `hostCapabilities` of the Host, each call that it makes to the Host, with the answer if the answer
+  is an error, and each final state.
+- `state.45` With `debug` `true`, the App sends model context also for a first draw that is `ready` with no
+  notices (`state.14`). Each model context then has the entries of the list after the text of `state.15`, one
+  entry on each line, in the same text item. If the entries are longer than `maxDebugContextChars`, the App
+  leaves out the oldest entries first, until the entries that are left are not longer. The length is in Unicode
+  code points, and it counts the line breaks between the entries. The App does not remove these entries from
+  the list. With no `debug`, or with `debug` `false`, the model context has no entry.
+
+## The debug report
+
+The user can download one file to attach to a report of a problem. Shape: `schemas/debug-report.schema.json`.
+
+- `state.46` Download debug report is a control of the App, in its shell, as Download image is (`state.28`). The
+  App can leave it out. The rules `state.47` to `state.52` apply only to an App that shows the control. The App
+  shows the control in each final state, also with no `debug`.
+- `state.47` For a click of the control, the App makes the debug report. It is one JSON object with these
+  fields:
+  - `renderer`: the `version`, the `sha256` and the `contractVersion` of the manifest (`delivery.2`).
+  - `hostInfo` and `hostCapabilities`: the values that the Host gave to the App.
+  - `args`: the last tool arguments.
+  - `state`: the last value that `onState` got, or `null` if there is none.
+  - `spec`: the viz spec that the App gave last to `render` or to `update`, with the change of `state.48`. It is
+    `null` if there is none.
+  - `dataValues`: `true` if the report has the values of the fields (`state.49`). Otherwise it is `false`.
+  - `entries`: the list of `state.43`.
+- `state.48` By default, the `spec` of the report has no values of the fields. In place of each frame, it has an
+  object with the `refId` of the frame, if the frame has one, and with `fields`. For each field of the frame,
+  `fields` gives the `name`, the `type`, the `labels`, if the field has them, and `valueCount`: the number of the
+  values of the field. The label values stay, because the query in `args` already names such values. If the App
+  cannot read the frames of the viz spec, for example because the viz spec is not correct, the `spec` of the
+  report has no `data`.
+- `state.49` The App shows an Include data values control with Download debug report. It is off for each new
+  report. Only an action of the user in the App turns it on. No tool argument, no tool result and no message of
+  the Host turns it on. With the control on, the `spec` of the report is the viz spec with no change.
+- `state.50` Before the download, the App tells the user that the file has the query, and names and labels of
+  the data source. With Include data values on, it also tells the user that the file has the values of the data.
+- `state.51` If the `hostCapabilities` of the Host have `downloadFile`, the App sends one `ui/download-file` of
+  MCP Apps with one embedded resource. The resource has the `mimeType` `application/json`, the report as `text`,
+  and the `uri` `file:///grafana-chart-debug-report.json`. If the Host has no `downloadFile`, or if it answers
+  with `isError` `true` or with a JSON-RPC error, the App shows the report in a text box that the user cannot
+  edit, with the text selected, as in `state.27`. The App does not write to the clipboard.
+- `state.52` The App gives the debug report only to the user, as the file or in the text box. It does not send
+  the report to the model: not as model context, and not as a message. This is so with the values and with no
+  values.

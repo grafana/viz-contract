@@ -318,3 +318,31 @@ Shape: `toImage` and `ChartImage` in `renderer-api.d.ts`.
   does not throw.
 - `renderer.95` `toImage` does not change the chart on screen. It makes no network request (`renderer.7`), and it
   works in the sandbox of `renderer.6`.
+
+## The log
+
+The Renderer can give its log to the App. The App keeps the log for the model and for the debug report.
+`4-states-and-notices.md` gives the rules for the App, from `state.42`.
+
+Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
+
+- `renderer.96` `RenderOptions` has `onLog` and `logLevel`. `logLevel` is one of the four levels of `tool.61`.
+  With no `logLevel`, or with a value that is not one of the four levels, it is `warn`.
+- `renderer.97` The Renderer calls `onLog` with one `LogEntry` for each entry whose level is `logLevel` or
+  higher (`tool.61`). A `LogEntry` has `time` in epoch milliseconds, `level`, `message`, and optional `fields`.
+  The App writes the log entry from it (`state.43`). `render` and `update` can call `onLog` before they return.
+- `renderer.98` With no `onLog`, the Renderer makes no entry. The Renderer does not make the text of an entry
+  whose level is lower than `logLevel`. Thus a chart with no `debug` does not pay for the log. The Renderer does
+  not read `localStorage` for the level (`renderer.8`).
+- `renderer.99` Each error that the Renderer writes to `console.error` is also an entry with the level `error`.
+  The rules for `console.error` do not change, for example `renderer.3`, `state.13` and `refresh.7`:
+  `console.error` still gets the whole error. `tool.62` applies to the entry first. If other code made the
+  error, for example a panel or a library that throws, the `message` of the entry has the name of the error and
+  not its text, because that text can have a value of the data.
+- `renderer.100` If `onLog` throws, the Renderer writes the error to `console.error` with the prefix
+  `grafana-viz:`, as for `onState` (`state.13`). It makes no entry for this error. The chart, the state and the
+  notices do not change.
+- `renderer.101` `tool.62` applies to `message` and to each value of `fields`: they have no value of a field of
+  the data, and no token, header or password. The Renderer does not do the steps of `state.23`, and it does not
+  write logfmt. The App does both (`state.43`). The text of `message` and the keys of `fields` are not a part of
+  this contract (`tool.61`).

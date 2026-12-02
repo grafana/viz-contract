@@ -13,6 +13,7 @@ are in `fixtures/`, one directory for each set.
 | `meta.json` | The clock of the set: `now` and `capturedAt`, in epoch milliseconds | Source, App |
 | `result.json` | The expected tool result, or the expected tool error | Source, App |
 | `data-lines.json` | The expected data lines: a list of text lines | Source |
+| `debug-report.json` | The expected debug report, with no values of the fields. A test does not compare `renderer` and `entries` | App |
 | `spec.json` | The expected viz spec | App, Renderer |
 | `state.json` | The expected state, error and notices of `onState` | Renderer |
 | `message.json` | `cases`: a list. Each case has a `description`, a `request` (a `MessageRequest`), the expected `text` of the message or `null`, and `renderer`. With `renderer` `true`, the Renderer must give the `request` for a point of `spec.json` | App, Renderer |
@@ -307,6 +308,23 @@ are in `fixtures/`, one directory for each set.
 
   A check makes sure that `data-lines.json` follows from `args.json`, `response.json` and `result.json`, and
   that a set has the file only if its `args.json` has `dataLines` `true`.
+- `fixtures.43` Two sets for the debug lines (`tool.59` to `tool.64`). Each set has `args.json` with `debug`
+  `true`, `meta.json`, `response.json` and `result.json`. The Source test of `fixtures.8` runs for the set.
+  `result.json` does not have the debug lines, and no set has the expected debug lines, because a test does not
+  compare their text (`tool.61`). The Source must give one or more debug lines to `render_grafana_app`, and
+  `maxDebugLines` at most. Each debug line must start with the four keys of `tool.61`, with the `part` `source`.
+  No debug line is longer than `maxDebugLineChars`, and no debug line has a line break (`tool.63`). No debug
+  line of the set `debug` has the text of a value of the number field of `response.json`, as `JSON.stringify`
+  writes it (`tool.62`). Each of these values has four digits after the decimal point. Thus a time or a count
+  in a debug line does not equal one of them by chance. For each other set of `fixtures.8`, the Source must give
+  no debug lines. Thus the sets with no `debug` test a call that does not ask for them. The sets are:
+  - `debug`: the query of the set `epoch-range`, with `debug` `true` and with other values of the number field.
+    The set also has `debug-report.json` (`fixtures.44`).
+  - `debug-error`: the response of `pick-single-value-frames`, with a `type` that does not fit. The result is
+    the `type-mismatch` tool error, and the Source must still give debug lines (`tool.64`).
+
+  A check makes sure that one set with `debug` `true` has a tool result, and that one has a tool error. It also
+  makes sure that each value of the number field of the set `debug` has four digits after the decimal point.
 
 ## Conformance tests
 
@@ -420,3 +438,15 @@ are in `fixtures/`, one directory for each set.
   `uri` (`state.31`, `state.32`). The text of the `ui/message` must equal `text` (`state.35`). `fileName` is the
   name of the file that a Host takes from `uri`. No set has an expected PNG, so the test does not compare the
   image.
+- `fixtures.44` This test is for an App that can show Download debug report (`state.46`). For a set with
+  `debug-report.json`, the App test shows a chart whose last tool arguments are `args.json` and whose tool result
+  is `result.json`. The Host of the test has the `hostInfo` and the `hostCapabilities` of `debug-report.json`.
+  The user clicks Download debug report, and does not click Include data values. The report of the
+  `ui/download-file` must validate against `schemas/debug-report.schema.json`. Its `hostInfo`,
+  `hostCapabilities`, `args`, `state`, `spec` and `dataValues` must equal those of `debug-report.json`. The test
+  does not compare `renderer` and `entries`. But no entry of the report has the text of a value of the number
+  field of `spec.json`, as `JSON.stringify` writes it (`tool.62`, `fixtures.43`). The `args.json` of the set has
+  `debug` `true`, so the test also makes sure that this tool argument does not turn Include data values on
+  (`state.49`). A check makes sure that `debug-report.json` validates against its schema, that its `args`,
+  `state` and `spec` follow from `args.json`, `state.json` and `spec.json` (`state.48`), and that none of its
+  `entries` has such a value.

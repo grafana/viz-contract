@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, dataLines, dataNumberText, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, read, readJSON, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
+import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, dataLines, dataNumberText, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, read, readJSON, reportSpec, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
 import { generate, stale } from './generate.mjs';
 
 let failures = 0;
@@ -81,6 +81,7 @@ const fileSchema = {
   'retry-args.json': 'query-datasource-args',
   'save-args.json': 'save-chart-args',
   'save-retry-args.json': 'save-chart-args',
+  'debug-report.json': 'debug-report',
 };
 // The answers of the fake Grafana in grafana.json (fixtures.32), and the save sets that the loop finds. The file
 // can also have version: the version of the fake Grafana, or null when the Source cannot read it.
@@ -122,6 +123,10 @@ const isSpecPoint = (spec, { series, point }) =>
       x.type === 'number' && (x.config?.displayNameFromDS ?? x.name) === series.name &&
       JSON.stringify(x.labels ?? {}) === JSON.stringify(series.labels) && f.data.values[i][row] === point.yRaw);
   });
+// The text of each value of the number fields of the results of a viz spec, as JSON.stringify writes it (fixtures.43).
+const numberTexts = (results) =>
+  Object.values(results).flatMap((r) => r.frames ?? []).flatMap((f) => f.schema.fields.flatMap((x, i) => (x.type === 'number' ? f.data.values[i] : [])))
+    .filter((v) => v !== null).map((v) => JSON.stringify(v));
 for (const set of sets) {
   const files = Object.fromEntries(fs.readdirSync(path.join(FIX, set)).filter((f) => f.endsWith('.json')).map((f) => [f, readJSON(`fixtures/${set}/${f}`)]));
   for (const [f, data] of Object.entries(files)) {
@@ -192,6 +197,15 @@ for (const set of sets) {
   } else if (lines && JSON.stringify(lines) !== JSON.stringify(files['result.json']?.isError ? [] : dataLines(args, files['response.json'].body.results, constants))) {
     // A tool error has no data lines (tool.53).
     fail('fixtures', `${set}/data-lines.json is not the data lines of tool.53 to tool.58`);
+  }
+  // debug-report.json is the default report of the set: it has no values of the fields (state.48, fixtures.44).
+  const report = files['debug-report.json'];
+  if (report && !(args && files['state.json'] && files['spec.json'])) {
+    fail('fixtures', `${set}/debug-report.json: it needs args.json, state.json and spec.json (fixtures.44)`);
+  } else if (report && (report.dataValues !== false || [[report.args, args], [report.state, files['state.json']], [report.spec, reportSpec(files['spec.json'])]].some(([a, b]) => canonical(a) !== canonical(b)))) {
+    fail('fixtures', `${set}/debug-report.json is not the default report of args.json, state.json and spec.json (state.47, state.48)`);
+  } else if (report && report.entries.some((e) => numberTexts(files['spec.json'].data.results).some((t) => e.includes(t)))) {
+    fail('fixtures', `${set}/debug-report.json: an entry has a value of the number field of spec.json (tool.62, fixtures.44)`);
   }
   if (args?.options || args?.fieldConfig) {
     const entry = chartOptions[args.type];
@@ -810,6 +824,21 @@ else fail('data-lines', 'the field line of a field of 500000 values is wrong');
 const dataLineSets = sets.filter((s) => fs.existsSync(path.join(FIX, s, 'data-lines.json')));
 if (dataLineSets.length) pass('data-lines', `${dataLineSets.length} sets have data-lines.json`);
 else fail('data-lines', 'no set has data-lines.json (fixtures.42)');
+
+// The debug sets (fixtures.43): one set with debug true has a tool result, and one has a tool error. One set has
+// debug-report.json (fixtures.44). A spec whose frames the code cannot read gives a report with no data (state.48).
+// Each value of the number field of the set debug has four digits after the decimal point, so that a test can
+// find it in a log entry (fixtures.43).
+const debugErrors = sets.filter((s) => fs.existsSync(path.join(FIX, s, 'args.json')) && readJSON(`fixtures/${s}/args.json`).debug === true).map((s) => readJSON(`fixtures/${s}/result.json`).isError === true);
+if (debugErrors.includes(true) && debugErrors.includes(false)) pass('debug', `${debugErrors.length} sets have debug true: a tool result and a tool error`);
+else fail('debug', 'the sets with debug true do not have one tool result and one tool error (fixtures.43)');
+if (sets.some((s) => fs.existsSync(path.join(FIX, s, 'debug-report.json')))) pass('debug', 'a set has debug-report.json');
+else fail('debug', 'no set has debug-report.json (fixtures.44)');
+if ('data' in reportSpec({ specVersion: 1, data: { results: { A: { frames: [{ data: { values: [[1]] } }] } } } })) fail('debug', 'the report of a spec that is not correct has data (state.48)');
+else pass('debug', 'the report of a spec that is not correct has no data');
+const debugValues = numberTexts(readJSON('fixtures/debug/response.json').body.results);
+if (debugValues.length && debugValues.every((t) => /\.\d{4}$/.test(t))) pass('debug', `${debugValues.length} values of the set debug have four digits after the decimal point`);
+else fail('debug', 'a value of the number field of the set debug does not have four digits after the decimal point (fixtures.43)');
 
 // 6. package.json keeps the placeholder version. The release workflow sets the version from the tag.
 const PLACEHOLDER = '0.0.0-development';
