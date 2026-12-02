@@ -266,9 +266,11 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
   summary (`tool.18`). The words are the same for the number 1.
 - `tool.55` One field line follows for each number field that the summary counts. The field lines are in the
   order of the queries of the arguments, then of the frames of each query, then of the fields of each frame. A
-  result of the response whose key is not the `refId` of a query comes after these, in the order of the
-  response. A field line has the form `<points> points, <nulls> nulls, min <min>, max <max>, last <last>: <refId>
-  <name> <labels>`. The numbers come first, so that a cut of the line does not remove them. For example: `15
+  result of the response whose key is not the `refId` of a query comes after these. If the response has more
+  than one such result, they are in the code point order of their keys, because a JSON object has no order
+  that each Source can read. A field line has the form `<points> points, <nulls> nulls, min <min>, max <max>, last <last>: <refId>
+  <name> <labels>`. The numbers come first, so that a cut of the line does not remove them (`tool.56`). For
+  example: `15
   points, 0 nulls, min 0, max 0.003842, last 0: "A" "/api/annotations" {"handler":"/api/annotations"}`.
   - `<nulls>` is the number of the values of the field that are `null`. `<points>` is the number of the other
     values. A value that is NaN, +Inf or -Inf counts as `null`: the response of `/api/ds/query` has such a value
@@ -280,10 +282,14 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
     `config.displayNameFromDS`, `name`. It is not always the name that the legend shows (`renderer.36`), because
     the Source cannot run `getFieldDisplayName`. The labels give the rest.
   - `<labels>` is the labels of the field as one JSON object with no spaces. With no labels, it is `{}`.
-- `tool.56` `<min>`, `<max>` and `<last>` have 4 significant digits at most, no exponent, and no zeros at the end
-  of the fraction. To get the 4 digits, the Source rounds the shortest decimal text that gives the same number, as
+- `tool.56` `<min>`, `<max>` and `<last>` have 4 significant digits at most, and no zeros at the end of the
+  fraction. To get the 4 digits, the Source rounds the shortest decimal text that gives the same number, as
   `JSON.stringify` writes it. If the first digit that it removes is 5 or more, the number moves away from zero.
-  For example, `12345` becomes `12350`, `1.2345` becomes `1.235`, and `-0.00012345` becomes `-0.0001235`.
+  For example, `12345` becomes `12350`, `1.2345` becomes `1.235`, and `-0.00012345` becomes `-0.0001235`. After
+  the round, the number has an exponent only where `JSON.stringify` writes one: if the number with no sign is
+  `1e21` or more, or less than `1e-6`. The exponent has the form of `JSON.stringify`, for example `1.5e+21` and
+  `-1.235e-7`. Each other number has no exponent, for example `0.000001`. The number `-0` has the text `0`.
+  Thus a number has 22 characters at most, and the cut of `tool.58` does not remove a number.
 - `tool.57` `<refId>`, `<name>`, each label key and each label value come from the data source, and the model
   reads them as text. So the Source does the four steps of `state.23` on each of them, with
   `maxMessageValueChars`. It also does the label steps of `state.23` on the labels of the field, with

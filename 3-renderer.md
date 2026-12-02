@@ -289,3 +289,32 @@ time controls of the Renderer are on one row.
 - `renderer.87` This is a rule for the App. The App gives an element to one handle at a time. To give it to another
   handle, the App first destroys the handle that has it. If two handles have the element, the handle that put it
   into its toolbar last shows it (`renderer.84`), and the other handle shows its toolbar without it.
+
+## The image
+
+The App can get a PNG image of the chart from the Renderer, for example to download it or to send it to the
+conversation. `4-states-and-notices.md` gives the rules for the App, from `state.28`.
+
+Shape: `toImage` and `ChartImage` in `renderer-api.d.ts`.
+
+- `renderer.90` `toImage()` of the handle returns a promise of the image. `data` is a PNG as base64, with no data
+  URL prefix. `width` and `height` are the size of the PNG in pixels. Only the Renderer can make the image, because
+  only the Renderer has the legend overrides and the zoom of the user (`renderer.37`, `renderer.73`). How the
+  Renderer makes the PNG is not in this contract.
+- `renderer.91` The image shows what the user sees: the title (`renderer.88`), the chart with its zoom, its legend
+  overrides and its saved annotations (`renderer.63`), the legend, and the notices (`state.7`). After a refresh
+  that fails, it also shows the `refresh-failed`, `refresh-failed-no-detail` or `refresh-timeout` message that
+  the chart shows (`refresh.5`). An image with no notice or no such message would say more than the chart does.
+  The image does not show the toolbar (`renderer.79`), a tooltip, the Add annotation form (`renderer.50`) or the
+  busy state of a refresh (`refresh.4`).
+- `renderer.92` The image has the theme of the viz spec (`renderer.11`). Its background is not transparent.
+- `renderer.93` The size of the image is the size on screen of the title and the chart in CSS pixels, times
+  `imageScale`. The title and the chart are the part of `el` below the toolbar (`renderer.88`). If a side is then
+  longer than `maxImageSidePx`, the Renderer uses the largest scale that fits. The size does not use the pixel
+  ratio of the device. Thus a test gets the same size on each machine.
+- `renderer.94` `toImage` works only in the state `ready`. In the states `rendering`, `no-data` and `error`, and
+  after `destroy`, the promise rejects. If `update` or `destroy` comes before the promise settles, the promise
+  rejects. Thus the image shows the viz spec that the App gave last, and the promise always settles. `toImage`
+  does not throw.
+- `renderer.95` `toImage` does not change the chart on screen. It makes no network request (`renderer.7`), and it
+  works in the sandbox of `renderer.6`.

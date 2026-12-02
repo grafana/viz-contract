@@ -3,10 +3,11 @@
 These items are not specified yet. The list is in priority order. An item gets its own rules when it is
 specified.
 
-1. An image on demand. The App or the model gets a PNG image of the chart, for a Host that cannot show the App.
+1. An image for the model. The model gets a PNG image of the chart on demand, also with a Host that cannot show
+   the App. See https://github.com/grafana/viz-contract/issues/141.
 2. Send the chart to the chat. The App sends a message about the chart, or about a series or a range, to the
-   conversation with `ui/message` of MCP Apps. A message about a point is specified (`renderer.30`, `state.20`).
-   See https://github.com/grafana/viz-contract/issues/17.
+   conversation with `ui/message` of MCP Apps. A message about a point (`renderer.30`, `state.20`) and a message
+   with an image of the chart (`state.35`) are specified. See https://github.com/grafana/viz-contract/issues/17.
 3. The saved panel. `save_chart` saves the chart to a Grafana dashboard as its core panel (`save.59`). These
    parts of a save are not specified:
    - A save of the panel of the chart. A saved core panel does not have each option of the chart (`save.5`),

@@ -68,8 +68,24 @@ export interface RenderHandle {
    * the text that the Renderer shows. With ok true, the Renderer keeps the annotation on the chart until destroy.
    */
   setAnnotated(id: string, ok: boolean, error?: string): void;
+  /**
+   * Gives a PNG image of the title, the chart, the legend and the notices, as the user sees them (renderer.90 to
+   * renderer.95). The promise rejects when the state is not ready, after destroy, and when update or destroy
+   * comes before it settles. toImage does not throw.
+   */
+  toImage(): Promise<ChartImage>;
   /** Removes the chart and its listeners. */
   destroy(): void;
+}
+
+/** An image of the chart (renderer.90). */
+export interface ChartImage {
+  /** The PNG as base64, with no data URL prefix. */
+  data: string;
+  /** The width of the PNG in pixels. */
+  width: number;
+  /** The height of the PNG in pixels. */
+  height: number;
 }
 
 /** A final state. The value is the same as the data-viz-state attribute of el. */

@@ -1,0 +1,12 @@
+{
+  "datasourceUid": "testdata",
+  "queries": [
+    {
+      "refId": "A"
+    }
+  ],
+  "from": "now-1h",
+  "to": "now",
+  "type": "sankey",
+  "dataLines": true
+}

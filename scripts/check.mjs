@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, dataLines, dataNumberText, fits, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, read, readJSON, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
+import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, dataLines, dataNumberText, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, read, readJSON, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
 import { generate, stale } from './generate.mjs';
 
 let failures = 0;
@@ -59,6 +59,7 @@ const X_TYPES = ['time', 'number', 'string'];
 const rel = [
   [X_TYPES.every((t) => messagePatterns.some((m) => m.code === `point-${t}`)), 'each xType of the Renderer API has a message pattern'],
   [messagePatterns.some((m) => m.code === 'save-chart' && m.message.endsWith('<arguments>')), 'the save-chart message pattern ends with the arguments (save.54)'],
+  [messagePatterns.some((m) => m.code === 'chart-image'), 'the image message has a pattern (state.35)'],
   [new Set(names).size === names.length, 'chart names are unique'],
   [charts.every((c) => panels.includes(c.panel)), 'each chart names a panel of panel-types.json'],
   [panels.every((p) => charts.some((c) => c.panel === p)), 'each panel has a chart'],
@@ -166,6 +167,12 @@ for (const set of sets) {
       });
     }
   }
+  if (files['image.json']) {
+    if (!files['spec.json']) fail('fixtures', `${set}/image.json: it needs a spec.json`);
+    else if (canonical(files['image.json']) !== canonical(imageValues(files['spec.json'], constants, messagePatterns))) {
+      fail('fixtures', `${set}/image.json is not the file name and the uri of state.32 and the text of state.35 (fixtures.41)`);
+    }
+  }
   const result = files['result.json'];
   if (files['response.json'] && result && !result.isError) {
     const s = summary(files['response.json'].body.results);
@@ -178,11 +185,12 @@ for (const set of sets) {
     }
   }
   const args = files['args.json'];
-  // A set has data-lines.json only with dataLines true, and the file follows from the response (fixtures.41).
+  // A set has data-lines.json only with dataLines true, and the file follows from the response (fixtures.42).
   const lines = files['data-lines.json'];
   if ((args?.dataLines === true) !== (lines !== undefined) || (lines && !files['response.json'])) {
-    fail('fixtures', `${set}: a set has data-lines.json only with dataLines true in args.json and with a response.json (fixtures.41)`);
-  } else if (lines && JSON.stringify(lines) !== JSON.stringify(dataLines(args, files['response.json'].body.results, constants))) {
+    fail('fixtures', `${set}: a set has data-lines.json only with dataLines true in args.json and with a response.json (fixtures.42)`);
+  } else if (lines && JSON.stringify(lines) !== JSON.stringify(files['result.json']?.isError ? [] : dataLines(args, files['response.json'].body.results, constants))) {
+    // A tool error has no data lines (tool.53).
     fail('fixtures', `${set}/data-lines.json is not the data lines of tool.53 to tool.58`);
   }
   if (args?.options || args?.fieldConfig) {
@@ -581,6 +589,8 @@ for (const [part, test] of [
 ]) {
   if (!test()) fail('fixtures', `no save-time-range case with ${part} (fixtures.30)`);
 }
+// The sets with a title of the data source, with no title and with a title that gives no name have an image.json (fixtures.4).
+for (const set of ['hostile-message', 'message-no-title', 'image-hidden-title']) if (!fs.existsSync(path.join(FIX, set, 'image.json'))) fail('fixtures', `no ${set}/image.json (fixtures.4)`);
 // The cases of the set save-place (fixtures.39): the dashboard of the write of a save (save.61 to save.69).
 const placeFile = sets.includes('save-place') ? readJSON('fixtures/save-place/place.json') : undefined;
 if (!Array.isArray(placeFile?.cases) || !isText(placeFile.datasourceType)) fail('fixtures', 'no set save-place with a datasourceType and the cases of place.json (fixtures.39)');
@@ -697,6 +707,9 @@ else {
     if (!saved.some(test)) fail('fixtures', `no save-notebook case with ${part} (fixtures.40)`);
   }
 }
+// No set has a surrogate with no pair, because a JSON file with one is not valid for each parser (delivery.33).
+const lone = imageValues({ panel: { title: 'a\ud83d' }, data: { range: { from: 0, to: 0 } } }, constants, messagePatterns);
+if (lone.fileName !== 'a.png' || !lone.text.includes(' "a",')) fail('fixtures', 'imageValues keeps a surrogate with no pair (state.32, state.35)');
 if (failures === fixtureFailures) pass('fixtures', `${sets.length} sets are valid`);
 
 // 5. Prose files: no literal constant value, and no internal text.
@@ -779,15 +792,20 @@ const typeRule = `\`tool.50\` The description of \`type\` in the schema of the t
 if (read('1-tool.md').replace(/\s+/g, ' ').includes(typeRule)) pass('type-description', 'tool.50 gives the description of type');
 else fail('type-description', `1-tool.md does not give the description of type (tool.50): ${TYPE_DESCRIPTION}`);
 
-// The numbers of a field line (tool.56): the examples of the rule, a round that adds a digit, and numbers that
-// JSON.stringify writes with an exponent.
-const numberCases = [[12345, '12350'], [1.2345, '1.235'], [-0.00012345, '-0.0001235'], [9999.5, '10000'], [1e-7, '0.0000001'], [1.5e21, '1500000000000000000000'], [0.1, '0.1'], [240, '240'], [0, '0']];
+// The numbers of a field line (tool.56): the examples of the rule, a round that adds a digit, -0, the two
+// limits of the exponent, a round that goes over the upper limit, and the largest and the smallest number.
+const numberCases = [
+  [12345, '12350'], [1.2345, '1.235'], [-0.00012345, '-0.0001235'], [9999.5, '10000'], [0.1, '0.1'], [240, '240'], [0, '0'], [-0, '0'],
+  [1e-6, '0.000001'], [1e-7, '1e-7'], [-1.2345e-7, '-1.235e-7'], [1.234e20, '123400000000000000000'], [1e21, '1e+21'], [1.5e21, '1.5e+21'],
+  [999999999999999900000, '1e+21'], [1e-300, '1e-300'], [1.7976931348623157e308, '1.798e+308'], [5e-324, '5e-324'],
+];
+if (numberCases.some(([value]) => dataNumberText(value).length > 22)) fail('data-lines', 'a number text of tool.56 has more than 22 characters');
 const wrongNumbers = numberCases.filter(([value, text]) => dataNumberText(value) !== text).map(([value]) => value);
 if (wrongNumbers.length) fail('data-lines', `the number text of tool.56 is wrong for ${wrongNumbers.join(', ')}`);
 else pass('data-lines', `${numberCases.length} numbers have the text of tool.56`);
 const dataLineSets = sets.filter((s) => fs.existsSync(path.join(FIX, s, 'data-lines.json')));
 if (dataLineSets.length) pass('data-lines', `${dataLineSets.length} sets have data-lines.json`);
-else fail('data-lines', 'no set has data-lines.json (fixtures.41)');
+else fail('data-lines', 'no set has data-lines.json (fixtures.42)');
 
 // 6. package.json keeps the placeholder version. The release workflow sets the version from the tag.
 const PLACEHOLDER = '0.0.0-development';

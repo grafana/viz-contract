@@ -487,12 +487,32 @@ const NOT_SHOWN = /(?![‌‍])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}︀-️\u{e0100}-\u{e01e
 const LOOSE_JOINERS = /^[‌‍]+|[‌‍]+$|[‌‍]{2,}/gu;
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
 
-// The four steps of state.23 on one value. The result is a JSON string.
+const shown = (value) => String(value).replace(NOT_SHOWN, '').replace(LOOSE_JOINERS, '');
+// Steps 1 to 4 of state.23.
 const quotedValue = (value, constants) => {
   const max = constants.maxMessageValueChars.value;
-  const points = [...String(value).replace(NOT_SHOWN, '').replace(LOOSE_JOINERS, '')];
+  const points = [...shown(value)];
   return JSON.stringify(points.length > max ? points.slice(0, max - 1).join('') + '…' : points.join(''));
 };
+
+// The values of the image controls for a viz spec: the name of the downloaded file, the uri of ui/download-file
+// (state.32), and the text of the message (state.35). patterns is the messages list of registry/messages.json.
+// With the u flag, \p{Cs} matches only a surrogate that has no pair. After shown, \s matches only the category Zs.
+export function imageValues(spec, constants, patterns) {
+  const chart = String(spec.panel.title ?? spec.panel.type).replace(/\p{Cs}/gu, '');
+  const name = [...shown(chart).replace(/\s+|[/\\:*?"<>|]/g, '-')].slice(0, constants.maxImageNameChars.value).join('') || 'chart';
+  const values = {
+    chart: quotedValue(chart, constants),
+    from: new Date(spec.data.range.from).toISOString(),
+    to: new Date(spec.data.range.to).toISOString(),
+  };
+  return {
+    fileName: `${name}.png`,
+    uri: `file:///${encodeURIComponent(name)}.png`,
+    text: patterns.find((p) => p.code === 'chart-image').message.replace(/<(\w+)>/g, (_, key) => values[key]),
+  };
+}
+
 // The labels of state.23 as [key, value] pairs of JSON strings. First the duplicate keys go, then the cap.
 function quotedLabels(labels, constants) {
   const out = [];
@@ -504,10 +524,11 @@ function quotedLabels(labels, constants) {
 }
 const labelsText = (labels, n) => `{${labels.slice(0, n).map(([k, v]) => `${k}:${v}`).join(',')}}`;
 
-// The text of a number of a field line (tool.56): 4 significant digits at most, no exponent, and no zeros at the
-// end of the fraction. It rounds the shortest decimal text of the number, and a 5 moves away from zero.
+// The text of a number of a field line (tool.56): 4 significant digits at most, and no zeros at the end of the
+// fraction. It rounds the shortest decimal text of the number, and a 5 moves away from zero. After the round, the
+// number has an exponent where JSON.stringify writes one: from 1e21, and below 1e-6. -0 has the text 0.
 export function dataNumberText(value) {
-  if (value === 0) return '0';
+  if (value === 0) return '0'; // Also -0.
   const [mantissa, exponent] = Math.abs(value).toExponential().split('e');
   let digits = mantissa.replace('.', '');
   let point = Number(exponent) + 1; // The number of digits before the decimal point.
@@ -516,16 +537,19 @@ export function dataNumberText(value) {
     if (digits.length > 4) point++; // 9999 became 10000.
   }
   digits = digits.replace(/0+$/, '');
+  const sign = value < 0 ? '-' : '';
+  if (point > 21 || point < -5) return `${sign}${digits[0]}${digits.length > 1 ? `.${digits.slice(1)}` : ''}e${point > 0 ? '+' : '-'}${Math.abs(point - 1)}`;
   const text =
     point <= 0 ? `0.${'0'.repeat(-point)}${digits}` : point >= digits.length ? digits + '0'.repeat(point - digits.length) : `${digits.slice(0, point)}.${digits.slice(point)}`;
-  return (value < 0 ? '-' : '') + text;
+  return sign + text;
 }
 
 // The data lines of a tool result (tool.53 to tool.58). results is the results object of the response.
 export function dataLines(args, results, constants) {
   const s = summary(results);
   const refIds = args.queries.map((q) => q.refId);
-  const keys = [...refIds.filter((r) => Object.hasOwn(results, r)), ...Object.keys(results).filter((k) => !refIds.includes(k))];
+  // Object.keys gives the keys that look like integers first, so the other results need the sort of tool.55.
+  const keys = [...refIds.filter((r) => Object.hasOwn(results, r)), ...Object.keys(results).filter((k) => !refIds.includes(k)).sort(byCodePoint)];
   // The number fields that the summary counts, in the order of tool.55.
   const fields = keys
     .flatMap((k) => results[k].frames || [])
