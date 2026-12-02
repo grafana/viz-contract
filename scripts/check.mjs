@@ -179,6 +179,7 @@ for (const set of sets) {
     else {
       const text = queryMessageText(files['spec.json'], constants, messagePatterns);
       if (files['query-message.json'].text !== text) fail('fixtures', `${set}/query-message.json: text is not the text of state.39 (fixtures.42)`);
+      else if (/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(JSON.stringify([files['spec.json'].panel.targets, files['spec.json'].panel.datasource.uid]).replace(/[\u200C\u200D]/g, ''))) fail('fixtures', `${set}/query-message.json: the queries have a character that step 1 of state.23 removes, so the App shows no control (state.39)`);
       else if ([...text].length > constants.maxQueryMessageChars.value) fail('fixtures', `${set}/query-message.json: text is longer than maxQueryMessageChars (fixtures.42)`);
     }
   }

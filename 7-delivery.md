@@ -281,5 +281,7 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
   - The App draws each error set of `fixtures.12`. The App must show no Explain query (`state.38`).
   - The test makes a target at run time whose `expr` has `maxQueryMessageChars` characters. The App must show no
     Explain query (`state.40`).
+  - The test makes a target at run time whose `expr` has U+202E, and another whose `expr` has U+200B. In each
+    case, the App must show no Explain query (`state.39`).
   - The user clicks the control, and the Host answers as in each case of `state.27`. The App must do as
     `delivery.13` gives for that case (`state.41`).

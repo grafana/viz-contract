@@ -204,7 +204,11 @@ The user can ask the model about the queries of the chart and their result.
   value that has the text `<chart>` stays as it is.
 
   The viz spec is the one that the App gave last to `render` or to `update`. The model wrote the targets and the
-  `uid` in the tool arguments (`spec.3`), so the App does not change them as in `state.23`. The text has no data
+  `uid` in the tool arguments (`spec.3`), so the App does not change them as in `state.23`. The model can copy a
+  query from text of a third party, so `<queries>` and `<datasource>` can have characters that do not show. If one
+  of them has a character that step 1 of `state.23` removes, the App does not show the control. Thus the text box
+  of `state.27` shows the user the same text that the model gets. `JSON.stringify` writes a line break as `\n`, so
+  a query with more than one line keeps the control. The text has no data
   of the result. The model can query again with the tool arguments.
 - `state.40` If the text of `state.39` is longer than `maxQueryMessageChars`, the App does not show the control.
   The length is in Unicode code points. `maxMessageChars` does not apply to this message, because the targets of
