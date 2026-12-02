@@ -27,7 +27,7 @@
     },
     {
       "code": "query",
-      "when": "The user clicks Ask in chat next to the queries of the chart",
+      "when": "The user clicks Explain query next to the queries of the chart",
       "message": "Explain the queries <queries> of the data source <datasource> in the chart <chart>, from <from> to <to>, and what their result shows."
     }
   ]

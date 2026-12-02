@@ -513,7 +513,7 @@ export function imageValues(spec, constants, patterns) {
   };
 }
 
-// state.39: the text of Ask in chat for the queries.
+// state.39: the text of Explain query.
 export function queryMessageText(spec, constants, patterns) {
   const chart = String(spec.panel.title ?? spec.panel.type).replace(/\p{Cs}/gu, '');
   const values = {

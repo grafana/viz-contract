@@ -16,7 +16,7 @@ are in `fixtures/`, one directory for each set.
 | `state.json` | The expected state, error and notices of `onState` | Renderer |
 | `message.json` | `cases`: a list. Each case has a `description`, a `request` (a `MessageRequest`), the expected `text` of the message or `null`, and `renderer`. With `renderer` `true`, the Renderer must give the `request` for a point of `spec.json` | App, Renderer |
 | `image.json` | The expected values of the image controls for the chart of `spec.json`: `fileName` (the name of the downloaded file), `uri` (the `uri` of `ui/download-file`) and `text` (the text of the message) | App |
-| `query-message.json` | The expected `text` of the message of Ask in chat for the queries of `spec.json` (`state.39`) | App |
+| `query-message.json` | The expected `text` of the message of Explain query of `spec.json` (`state.39`) | App |
 | `chart-options.json` | A `chart-options.json`, as the Renderer build writes it | Source |
 | `options-args.json` | The arguments of `get_chart_options` | Source |
 | `options-result.json` | The expected tool result of `get_chart_options` | Source |
@@ -393,6 +393,6 @@ are in `fixtures/`, one directory for each set.
   `uri` (`state.31`, `state.32`). The text of the `ui/message` must equal `text` (`state.35`). `fileName` is the
   name of the file that a Host takes from `uri`. No set has an expected PNG, so the test does not compare the
   image.
-- `fixtures.42` This test is for an App that can show Ask in chat for the queries (`state.38`). For a set with
+- `fixtures.42` This test is for an App that can show Explain query (`state.38`). For a set with
   `query-message.json`, the App test draws `spec.json`, and the user clicks the control. The text of the
   `ui/message` must equal `text` (`state.39`). Thus the text of each set is not longer than `maxQueryMessageChars`.
