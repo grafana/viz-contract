@@ -298,7 +298,8 @@ are in `fixtures/`, one directory for each set.
   - `data-lines-hostile`: field names, `refId` values and labels with quotes, HTML text, control characters and
     characters that do not show. They cover each step of `state.23`. One field has more labels than
     `maxMessageLabels`, and two label keys that are equal after the steps. One field line is longer than
-    `maxDataLineChars` with its labels, and one is longer with no labels. One frame has no `refId`, and one field
+    `maxDataLineChars` with its labels, and one is longer with no labels. The `<labels>` of each of these lines
+    that the cut does not remove has the `…` of `tool.58`. One frame has no `refId`, and one field
     has a `config.displayName`. Each character of the set is in Unicode 6.0, so a Source and a check with
     different Unicode tables give the same lines.
   - `data-lines-error`: the response of `pick-single-value-frames`, with a `type` that does not fit. The result

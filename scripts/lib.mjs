@@ -513,16 +513,17 @@ export function imageValues(spec, constants, patterns) {
   };
 }
 
-// The labels of state.23 as [key, value] pairs of JSON strings. First the duplicate keys go, then the cap.
+// The labels of state.23 as [key, value] pairs of JSON strings, with no duplicate key. The caller does the cap.
 function quotedLabels(labels, constants) {
   const out = [];
   for (const [key, value] of Object.entries(labels ?? {})) {
     const k = quotedValue(key, constants);
     if (!out.some(([seen]) => seen === k)) out.push([k, quotedValue(value, constants)]);
   }
-  return out.slice(0, constants.maxMessageLabels.value);
+  return out;
 }
-const labelsText = (labels, n) => `{${labels.slice(0, n).map(([k, v]) => `${k}:${v}`).join(',')}}`;
+// The first n labels as one JSON object. With more, … is the last entry: the object does not have each label (tool.58).
+const labelsText = (labels, n, more = false) => `{${[...labels.slice(0, n).map(([k, v]) => `${k}:${v}`), ...(more ? ['…'] : [])].join(',')}}`;
 
 // The text of a number of a field line (tool.56): 4 significant digits at most, and no zeros at the end of the
 // fraction. It rounds the shortest decimal text of the number, and a 5 moves away from zero. After the round, the
@@ -562,16 +563,22 @@ export function dataLines(args, results, constants) {
   for (const { frame, field, i } of fields.slice(0, maxLines)) {
     const values = frame.data?.values?.[i] || [];
     const points = values.filter((v) => v !== null);
-    const numbers = points.length
-      ? `, min ${dataNumberText(Math.min(...points))}, max ${dataNumberText(Math.max(...points))}, last ${dataNumberText(points.at(-1))}`
-      : '';
+    // A loop, not Math.min(...points): a long field has more values than a call can have arguments.
+    let min = Infinity;
+    let max = -Infinity;
+    for (const v of points) {
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+    const numbers = points.length ? `, min ${dataNumberText(min)}, max ${dataNumberText(max)}, last ${dataNumberText(points.at(-1))}` : '';
     const refId = frame.schema.refId === undefined ? 'null' : quotedValue(frame.schema.refId, constants);
     const name = field.config?.displayName || field.config?.displayNameFromDS || field.name || '';
     const head = `${points.length} points, ${values.length - points.length} nulls${numbers}: ${refId} ${quotedValue(name, constants)} `;
-    const labels = quotedLabels(field.labels, constants);
+    const all = quotedLabels(field.labels, constants);
+    const labels = all.slice(0, constants.maxMessageLabels.value);
     let line;
     for (let n = labels.length; n >= 0; n--) {
-      line = [...(head + labelsText(labels, n))];
+      line = [...(head + labelsText(labels, n, n < all.length))];
       if (line.length <= maxChars) break;
     }
     lines.push(line.length > maxChars ? line.slice(0, maxChars - 1).join('') + '…' : line.join(''));
@@ -583,7 +590,7 @@ export function dataLines(args, results, constants) {
 export function messageText(request, spec, constants, patterns) {
   const quoted = (value) => quotedValue(value, constants);
   const { series, point } = request;
-  const labels = quotedLabels(series.labels, constants);
+  const labels = quotedLabels(series.labels, constants).slice(0, constants.maxMessageLabels.value);
   const isTime = point.xType === 'time' && ISO_UTC.test(point.xIso ?? '');
   const code = `point-${point.xType === 'time' && !isTime ? 'string' : point.xType}`;
   const pattern = patterns.find((p) => p.code === code).message;

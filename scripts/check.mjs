@@ -803,6 +803,10 @@ if (numberCases.some(([value]) => dataNumberText(value).length > 22)) fail('data
 const wrongNumbers = numberCases.filter(([value, text]) => dataNumberText(value) !== text).map(([value]) => value);
 if (wrongNumbers.length) fail('data-lines', `the number text of tool.56 is wrong for ${wrongNumbers.join(', ')}`);
 else pass('data-lines', `${numberCases.length} numbers have the text of tool.56`);
+// A long field: the reference code must not give its values to one call as arguments.
+const longField = { A: { frames: [{ schema: { refId: 'A', fields: [{ name: 'Value', type: 'number' }] }, data: { values: [Array.from({ length: 500000 }, (_, i) => i % 7)] } }] } };
+if (dataLines({ queries: [{ refId: 'A' }] }, longField, constants)[1] === '500000 points, 0 nulls, min 0, max 6, last 3: "A" "Value" {}') pass('data-lines', 'a field of 500000 values has its field line');
+else fail('data-lines', 'the field line of a field of 500000 values is wrong');
 const dataLineSets = sets.filter((s) => fs.existsSync(path.join(FIX, s, 'data-lines.json')));
 if (dataLineSets.length) pass('data-lines', `${dataLineSets.length} sets have data-lines.json`);
 else fail('data-lines', 'no set has data-lines.json (fixtures.42)');

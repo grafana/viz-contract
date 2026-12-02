@@ -303,8 +303,13 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
     one more line follows: `…`, a space, the number of the field lines that the Source left out and ` more not
     shown`, as in `tool.30`.
   - If a field line is longer than `maxDataLineChars`, the Source removes labels from the end of `<labels>`, one
-    at a time, until the line is not longer, as in `state.25`. If the line with `{}` is still longer, the Source
-    cuts it to `maxDataLineChars`, with `…` as its last character. A character is a Unicode code point.
+    at a time, until the line is not longer, as in `state.25`. If the line with no label is still longer, the
+    Source cuts it to `maxDataLineChars`, with `…` as its last character. A character is a Unicode code point.
+  - If `<labels>` does not have each label of the field, `…` is its last entry, with no quotes: for example
+    `{"job":"api",…}`, or `{…}` with no label left. This is so when `maxMessageLabels` leaves labels out, and
+    when the Source removes labels for the length. The `…` counts for the length of the line. A label whose key
+    equals the key of a label before it (`state.23`) does not give a `…`. Thus the model can tell a field with
+    no labels from a field whose labels the line does not show.
 
   Thus the data lines are the count line, at most `maxDataLines` field lines, and the `more not shown` line when
   the Source left some out.
