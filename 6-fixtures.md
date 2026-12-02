@@ -53,7 +53,8 @@ are in `fixtures/`, one directory for each set.
     panel of `spec.json` have the title (`tool.31`, `spec.15`). The Renderer shows it as text (`renderer.88`).
   - `hostile-message`: the set has `spec.json`, `state.json`, `message.json`, `image.json` and
     `query-message.json` only. The title, the series names and the labels have quotes, HTML text, control
-    characters and characters that do not show.
+    characters and characters that do not show. The `expr` of the target has the text of the placeholders `<chart>`
+    and `<from>`, so the text of `query-message.json` tests that the App fills the pattern in one pass (`state.39`).
     One series has more labels than `maxMessageLabels`. `spec.json` has a `timeZone`, so the text of x does not
     depend on the browser.
     The cases of `message.json` cover each step of `state.23`, each pattern of `messages.json`, and the length rule

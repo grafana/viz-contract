@@ -189,15 +189,19 @@ The user can download a PNG image of the chart, or send it to the conversation. 
 The user can ask the model about the queries of the chart and their result.
 
 - `state.38` Explain query is a control of the App, next to the queries of the chart. The App can leave it out.
-  The rules `state.39` to `state.41` apply only to an App that shows the control. The App shows the control
-  unless the `hostCapabilities` of the Host have `message` with no `text`. As in `state.20`, the App does not wait
-  for the capability.
+  The rules `state.39` to `state.41` apply only to an App that shows the control. The App shows the control only
+  while the state is `ready`, as in `state.28`, because in the other states the viz spec can have no `data` or no
+  `panel.datasource`. In the state `ready`, the App also shows the control unless the `hostCapabilities` of the
+  Host have `message` with no `text`. As in `state.20`, the App does not wait for the capability.
 - `state.39` For a click of the control, the App sends one message with `ui/message` of MCP Apps, as in
   `state.21`. The text is the `query` pattern of `messages.json`. The placeholders are:
   - `<queries>`: `panel.targets` of the viz spec, as one JSON array with no white space, as `JSON.stringify`
     gives it.
   - `<datasource>`: `panel.datasource.uid` of the viz spec, as a JSON string.
   - `<chart>`, `<from>` and `<to>`: as in `state.35`.
+
+  The App fills the placeholders in one pass over the pattern. It does not look for placeholders in a value, so a
+  value that has the text `<chart>` stays as it is.
 
   The viz spec is the one that the App gave last to `render` or to `update`. The model wrote the targets and the
   `uid` in the tool arguments (`spec.3`), so the App does not change them as in `state.23`. The text has no data
