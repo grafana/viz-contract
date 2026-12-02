@@ -268,15 +268,19 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
   order of the queries of the arguments, then of the frames of each query, then of the fields of each frame. A
   result of the response whose key is not the `refId` of a query comes after these. If the response has more
   than one such result, they are in the code point order of their keys, because a JSON object has no order
-  that each Source can read. A field line has the form `<points> points, <nulls> nulls, min <min>, max <max>, last <last>: <refId>
-  <name> <labels>`. The numbers come first, so that a cut of the line does not remove them (`tool.56`). For
-  example: `15
-  points, 0 nulls, min 0, max 0.003842, last 0: "A" "/api/annotations" {"handler":"/api/annotations"}`.
+  that each Source can read. A field line has the form `<points> points, <nulls> nulls, min <min>, max <max>,
+  last <last>: <refId> <name> <labels>`. The numbers come first, so that a cut of the line does not remove them
+  (`tool.56`). For example: `15 points, 0 nulls, min 0, max 0.003842, last 0: "A" "/api/annotations"
+  {"handler":"/api/annotations"}`. A field line is for one field, not for one series. A frame can have the rows
+  of more than one series in one number field, with a string field that names the series of each row. The line
+  of that number field then gives the numbers over all of these series.
   - `<nulls>` is the number of the values of the field that are `null`. `<points>` is the number of the other
     values. A value that is NaN, +Inf or -Inf counts as `null`: the response of `/api/ds/query` has such a value
     as `null` in `data.values`, and it names the place of the value in `data.entities`.
-  - `<min>`, `<max>` and `<last>` are the lowest, the highest and the last value that is not `null`. A field with
-    0 points has the line `0 points, <nulls> nulls: <refId> <name> <labels>`.
+  - `<min>`, `<max>` and `<last>` are the lowest, the highest and the last value that is not `null`. `<last>` is
+    the last one in the order of `data.values`. The Source does not sort the rows. Thus `<last>` is the latest
+    value in time only if the data source gives the rows from the oldest to the newest. A field with 0 points
+    has the line `0 points, <nulls> nulls: <refId> <name> <labels>`.
   - `<refId>` is the `refId` of the frame. With no `refId`, it is `null`, with no quotes.
   - `<name>` is the first of these values of the field that is not empty: `config.displayName`,
     `config.displayNameFromDS`, `name`. It is not always the name that the legend shows (`renderer.36`), because

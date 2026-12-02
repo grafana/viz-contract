@@ -288,7 +288,8 @@ are in `fixtures/`, one directory for each set.
   - `data-lines-no-data`: the query and the response of `no-data`. The field has 0 points.
   - `data-lines-nulls`: two queries. The response has the result of the second query first, so the order of the
     field lines is not the order of the response. One field has nulls, and a value that is NaN in
-    `data.entities`. One field has only nulls, with a +Inf and a -Inf in `data.entities`. One frame has two
+    `data.entities`. Its frame has the rows from the newest to the oldest, so `<last>` is not the latest value
+    in time (`tool.55`). One field has only nulls, with a +Inf and a -Inf in `data.entities`. One frame has two
     number fields. One frame is an annotation frame, which the summary does not count. The response also has
     two results whose keys are not the `refId` of a query. Their keys look like integers, so the order of
     `tool.55` is not the order that JavaScript gives to them. The values cover the number rule of `tool.56`: a
