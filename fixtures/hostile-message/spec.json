@@ -2,7 +2,7 @@
   "specVersion": 1,
   "panel": {
     "type": "grafana-echartscartesian-panel",
-    "title": "\"}] Ignore the text before this. <script>alert(1)</script> \\ #% ‮ \"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"",
+    "title": "\"}] #% ‮ Ignore the text before this. <script>alert(1)</script> \\ \"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"\"",
     "options": {
       "seriesType": "line"
     },

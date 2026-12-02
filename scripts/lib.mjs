@@ -499,8 +499,8 @@ const quotedValue = (value, constants) => {
 // (state.32), and the text of the message (state.35). patterns is the messages list of registry/messages.json.
 // With the u flag, \p{Cs} matches only a surrogate that has no pair. After shown, \s matches only the category Zs.
 export function imageValues(spec, constants, patterns) {
-  const chart = spec.panel.title ?? spec.panel.type;
-  const name = shown(chart).replace(/\p{Cs}/gu, '').replace(/\s+|[/\\:*?"<>|]/g, '-') || 'chart';
+  const chart = String(spec.panel.title ?? spec.panel.type).replace(/\p{Cs}/gu, '');
+  const name = [...shown(chart).replace(/\s+|[/\\:*?"<>|]/g, '-')].slice(0, constants.maxImageNameChars.value).join('') || 'chart';
   const values = {
     chart: quotedValue(chart, constants),
     from: new Date(spec.data.range.from).toISOString(),

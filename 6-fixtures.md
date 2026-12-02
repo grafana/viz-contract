@@ -59,12 +59,14 @@ are in `fixtures/`, one directory for each set.
     the App only. Its series or its point can be absent from `spec.json`, for example a category x, because the
     App uses the `request` as it is. `image.json` has the values for this title (`state.32`, `state.35`). The
     title has a `#` and a `%`, so the `uri` has their percent-encoding. It also has two spaces with U+202E
-    between them, so the file name has one `-` for them.
+    between them, so the file name has one `-` for them. The name is longer than `maxImageNameChars`, so the
+    file name is cut.
   - `message-no-title`: the same files, with no `panel.title`. The text has the panel type (`state.22`), and so
     has the file name (`state.32`).
   - `image-hidden-title`: the `spec.json` and the `state.json` of `message-no-title` with a `panel.title`, and an
-    `image.json`. The title has only U+200B and a surrogate with no pair, so the file name is `chart`
-    (`state.32`).
+    `image.json`. The title has only U+200B, so the file name is `chart` (`state.32`). No set has a surrogate
+    with no pair, because a JSON file with one is not valid for each parser. The check of `delivery.33` makes
+    that title at run time.
   - `too-large`: the set has `args.json` and `meta.json` only. The test makes the response at run time: it repeats
     the frames of `prometheus-line` with new label values until the tool result is larger than `maxResultBytes`.
     The expected result is the `too-large` tool error.
@@ -383,7 +385,7 @@ are in `fixtures/`, one directory for each set.
   `series.name`. `onMessage` must get one `MessageRequest` that equals `request` (`renderer.31`, `renderer.32`).
 - `fixtures.41` This test is for an App that can show Download image or Send image to chat (`state.28`). For a
   set with `image.json`, the App test draws `spec.json` with a Host whose `hostCapabilities` have `downloadFile`.
-  The user clicks each of the two controls that the App can show. The `uri` of the `ui/download-file` must equal
+  The user clicks each control that the App shows. The `uri` of the `ui/download-file` must equal
   `uri` (`state.31`, `state.32`). The text of the `ui/message` must equal `text` (`state.35`). `fileName` is the
   name of the file that a Host takes from `uri`. No set has an expected PNG, so the test does not compare the
   image.

@@ -1,7 +1,7 @@
 {
   "specVersion": 1,
   "panel": {
-    "title": "​\ud83d",
+    "title": "​",
     "type": "grafana-echartscartesian-panel",
     "options": {
       "seriesType": "line"

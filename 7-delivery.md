@@ -270,3 +270,5 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
   - The user clicks each control. The `ui/download-file` must have the shape of `state.31`, and the `ui/message`
     must have the shape of `state.35`. The `blob` of the resource and the `data` of the image item must equal
     the `data` of the image that `toImage` gave.
+  - The test makes a `panel.title` at run time: the letter `a` and a surrogate with no pair. The `uri` must be
+    `file:///a.png` (`state.32`), and the `<chart>` of the text must be `"a"` (`state.35`).

@@ -699,6 +699,9 @@ else {
     if (!saved.some(test)) fail('fixtures', `no save-notebook case with ${part} (fixtures.40)`);
   }
 }
+// No set has a surrogate with no pair, because a JSON file with one is not valid for each parser (delivery.33).
+const lone = imageValues({ panel: { title: 'a\ud83d' }, data: { range: { from: 0, to: 0 } } }, constants, messagePatterns);
+if (lone.fileName !== 'a.png' || !lone.text.includes(' "a",')) fail('fixtures', 'imageValues keeps a surrogate with no pair (state.32, state.35)');
 if (failures === fixtureFailures) pass('fixtures', `${sets.length} sets are valid`);
 
 // 5. Prose files: no literal constant value, and no internal text.
