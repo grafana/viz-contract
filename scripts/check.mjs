@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, read, readJSON, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
+import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, queryMessageText, read, readJSON, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
 import { generate, stale } from './generate.mjs';
 
 let failures = 0;
@@ -60,6 +60,7 @@ const rel = [
   [X_TYPES.every((t) => messagePatterns.some((m) => m.code === `point-${t}`)), 'each xType of the Renderer API has a message pattern'],
   [messagePatterns.some((m) => m.code === 'save-chart' && m.message.endsWith('<arguments>')), 'the save-chart message pattern ends with the arguments (save.54)'],
   [messagePatterns.some((m) => m.code === 'chart-image'), 'the image message has a pattern (state.35)'],
+  [messagePatterns.some((m) => m.code === 'query'), 'the query message has a pattern (state.39)'],
   [new Set(names).size === names.length, 'chart names are unique'],
   [charts.every((c) => panels.includes(c.panel)), 'each chart names a panel of panel-types.json'],
   [panels.every((p) => charts.some((c) => c.panel === p)), 'each panel has a chart'],
@@ -171,6 +172,14 @@ for (const set of sets) {
     if (!files['spec.json']) fail('fixtures', `${set}/image.json: it needs a spec.json`);
     else if (canonical(files['image.json']) !== canonical(imageValues(files['spec.json'], constants, messagePatterns))) {
       fail('fixtures', `${set}/image.json is not the file name and the uri of state.32 and the text of state.35 (fixtures.41)`);
+    }
+  }
+  if (files['query-message.json']) {
+    if (!files['spec.json']) fail('fixtures', `${set}/query-message.json: it needs a spec.json`);
+    else {
+      const text = queryMessageText(files['spec.json'], constants, messagePatterns);
+      if (files['query-message.json'].text !== text) fail('fixtures', `${set}/query-message.json: text is not the text of state.39 (fixtures.42)`);
+      else if ([...text].length > constants.maxQueryMessageChars.value) fail('fixtures', `${set}/query-message.json: text is longer than maxQueryMessageChars (fixtures.42)`);
     }
   }
   const result = files['result.json'];
@@ -583,6 +592,7 @@ for (const [part, test] of [
 }
 // The sets with a title of the data source, with no title and with a title that gives no name have an image.json (fixtures.4).
 for (const set of ['hostile-message', 'message-no-title', 'image-hidden-title']) if (!fs.existsSync(path.join(FIX, set, 'image.json'))) fail('fixtures', `no ${set}/image.json (fixtures.4)`);
+for (const set of ['hostile-message', 'message-no-title']) if (!fs.existsSync(path.join(FIX, set, 'query-message.json'))) fail('fixtures', `no ${set}/query-message.json (fixtures.4)`);
 // The cases of the set save-place (fixtures.39): the dashboard of the write of a save (save.61 to save.69).
 const placeFile = sets.includes('save-place') ? readJSON('fixtures/save-place/place.json') : undefined;
 if (!Array.isArray(placeFile?.cases) || !isText(placeFile.datasourceType)) fail('fixtures', 'no set save-place with a datasourceType and the cases of place.json (fixtures.39)');

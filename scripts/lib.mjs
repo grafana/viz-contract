@@ -513,6 +513,19 @@ export function imageValues(spec, constants, patterns) {
   };
 }
 
+// state.39: the text of Ask in chat for the queries.
+export function queryMessageText(spec, constants, patterns) {
+  const chart = String(spec.panel.title ?? spec.panel.type).replace(/\p{Cs}/gu, '');
+  const values = {
+    queries: JSON.stringify(spec.panel.targets),
+    datasource: JSON.stringify(spec.panel.datasource.uid),
+    chart: quotedValue(chart, constants),
+    from: new Date(spec.data.range.from).toISOString(),
+    to: new Date(spec.data.range.to).toISOString(),
+  };
+  return patterns.find((p) => p.code === 'query').message.replace(/<(\w+)>/g, (_, key) => values[key]);
+}
+
 export function messageText(request, spec, constants, patterns) {
   const quoted = (value) => quotedValue(value, constants);
   const { series, point } = request;

@@ -24,6 +24,11 @@
       "code": "chart-image",
       "when": "The user clicks Send image to chat",
       "message": "This is an image of the chart <chart>, from <from> to <to>. The image can show a part of this time range."
+    },
+    {
+      "code": "query",
+      "when": "The user clicks Ask in chat next to the queries of the chart",
+      "message": "Explain the queries <queries> of the data source <datasource> in the chart <chart>, from <from> to <to>, and what their result shows."
     }
   ]
 }

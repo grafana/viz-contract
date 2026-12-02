@@ -178,6 +178,7 @@ Renderer, pin a tagged version.
 | `maxMessageValueChars` | 100 | characters | yes | Longest value or label key in a message, for example a series name or a label value |
 | `messageTimeoutMs` | 60000 | ms | yes | Time that the App waits for the answer of the Host to a message |
 | `maxSaveMessageChars` | 4000 | characters | yes | Longest text of the message that sends a save to the conversation |
+| `maxQueryMessageChars` | 4000 | characters | yes | Longest text of the message that asks about the queries of the chart |
 | `saveTimeoutMs` | 60000 | ms | yes | Time that the App waits for the answer of the Host to a call of save_chart |
 | `imageScale` | 2 | ratio | yes | Pixels of the image of the chart for each CSS pixel of the chart on screen |
 | `maxImageSidePx` | 2000 | px | yes | Longest side of the image of the chart |

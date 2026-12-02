@@ -183,3 +183,27 @@ The user can download a PNG image of the chart, or send it to the conversation. 
 - `state.37` The image shows text of the data source, for example series names, and the model reads it as text
   from the user. The App sends the image only on a click of the user. This lowers the risk that the text reads as
   an instruction. It does not remove it (`state.23`).
+
+## Ask about the queries
+
+The user can ask the model about the queries of the chart and their result.
+
+- `state.38` Ask in chat for the queries is a control of the App, in its shell, as Save is (`save.46`). The App
+  can leave it out. The rules `state.39` to `state.41` apply only to an App that shows the control. The App shows
+  the control unless the `hostCapabilities` of the Host have `message` with no `text`. As in `state.20`, the App
+  does not wait for the capability.
+- `state.39` For a click of the control, the App sends one message with `ui/message` of MCP Apps, as in
+  `state.21`. The text is the `query` pattern of `messages.json`. The placeholders are:
+  - `<queries>`: `panel.targets` of the viz spec, as one JSON array with no white space, as `JSON.stringify`
+    gives it.
+  - `<datasource>`: `panel.datasource.uid` of the viz spec, as a JSON string.
+  - `<chart>`, `<from>` and `<to>`: as in `state.35`.
+
+  The viz spec is the one that the App gave last to `render` or to `update`. The model wrote the targets and the
+  `uid` in the tool arguments (`spec.3`), so the App does not change them as in `state.23`. The text has no data
+  of the result. The model can query again with the tool arguments.
+- `state.40` If the text of `state.39` is longer than `maxQueryMessageChars`, the App does not show the control.
+  The length is in Unicode code points. `maxMessageChars` does not apply to this message, because the targets of
+  a long query are longer than a message about a point.
+- `state.41` `state.26` and `state.27` apply to the message, with a click of the control in place of a call of
+  `onMessage`. Thus a click also closes the text box of an earlier message.
