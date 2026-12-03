@@ -495,22 +495,45 @@ const quotedValue = (value, constants) => {
   return JSON.stringify(points.length > max ? points.slice(0, max - 1).join('') + '…' : points.join(''));
 };
 
+// <chart>, <from> and <to> of state.35, which state.39 also uses.
+const chartValues = (spec, constants) => ({
+  chart: quotedValue(chartName(spec), constants),
+  from: new Date(spec.data.range.from).toISOString(),
+  to: new Date(spec.data.range.to).toISOString(),
+});
+const chartName = (spec) => String(spec.panel.title ?? spec.panel.type).replace(/\p{Cs}/gu, '');
+
 // The values of the image controls for a viz spec: the name of the downloaded file, the uri of ui/download-file
 // (state.32), and the text of the message (state.35). patterns is the messages list of registry/messages.json.
 // With the u flag, \p{Cs} matches only a surrogate that has no pair. After shown, \s matches only the category Zs.
 export function imageValues(spec, constants, patterns) {
-  const chart = String(spec.panel.title ?? spec.panel.type).replace(/\p{Cs}/gu, '');
-  const name = [...shown(chart).replace(/\s+|[/\\:*?"<>|]/g, '-')].slice(0, constants.maxImageNameChars.value).join('') || 'chart';
-  const values = {
-    chart: quotedValue(chart, constants),
-    from: new Date(spec.data.range.from).toISOString(),
-    to: new Date(spec.data.range.to).toISOString(),
-  };
+  const name = [...shown(chartName(spec)).replace(/\s+|[/\\:*?"<>|]/g, '-')].slice(0, constants.maxImageNameChars.value).join('') || 'chart';
+  const values = chartValues(spec, constants);
   return {
     fileName: `${name}.png`,
     uri: `file:///${encodeURIComponent(name)}.png`,
     text: patterns.find((p) => p.code === 'chart-image').message.replace(/<(\w+)>/g, (_, key) => values[key]),
   };
+}
+
+// The strings of a JSON value: each key and each string value.
+const strings = (v) => (typeof v === 'string' ? [v] : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [...(Array.isArray(v) ? [] : [k]), ...strings(x)]) : []);
+
+// state.38 and state.39: false if the viz spec has no panel.targets or no panel.datasource.uid, or if a string of
+// the queries or the uid has a character that step 1 or step 2 of state.23 removes. Step 1 tests the JSON text, as
+// the message has it, so a line break written as \n keeps the control. Then the App shows no Explain query.
+export const queryControlShown = (spec) =>
+  Array.isArray(spec.panel.targets) && typeof spec.panel.datasource?.uid === 'string' &&
+  strings([spec.panel.targets, spec.panel.datasource.uid]).every((v) => !JSON.stringify(v).match(NOT_SHOWN) && !v.match(LOOSE_JOINERS));
+
+// state.39: the text of Explain query.
+export function queryMessageText(spec, constants, patterns) {
+  const values = {
+    queries: JSON.stringify(spec.panel.targets),
+    datasource: JSON.stringify(spec.panel.datasource.uid),
+    ...chartValues(spec, constants),
+  };
+  return patterns.find((p) => p.code === 'query').message.replace(/<(\w+)>/g, (_, key) => values[key]);
 }
 
 // The labels of state.23 as [key, value] pairs of JSON strings, with no duplicate key. The caller does the cap.

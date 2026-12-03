@@ -17,6 +17,7 @@ are in `fixtures/`, one directory for each set.
 | `state.json` | The expected state, error and notices of `onState` | Renderer |
 | `message.json` | `cases`: a list. Each case has a `description`, a `request` (a `MessageRequest`), the expected `text` of the message or `null`, and `renderer`. With `renderer` `true`, the Renderer must give the `request` for a point of `spec.json` | App, Renderer |
 | `image.json` | The expected values of the image controls for the chart of `spec.json`: `fileName` (the name of the downloaded file), `uri` (the `uri` of `ui/download-file`) and `text` (the text of the message) | App |
+| `query-message.json` | The expected `text` of the message of Explain query of `spec.json` (`state.39`) | App |
 | `chart-options.json` | A `chart-options.json`, as the Renderer build writes it | Source |
 | `options-args.json` | The arguments of `get_chart_options` | Source |
 | `options-result.json` | The expected tool result of `get_chart_options` | Source |
@@ -51,8 +52,10 @@ are in `fixtures/`, one directory for each set.
   - `hostile-label`: series names and label values with HTML and script text. The Renderer shows them as text.
   - `title`: the query of `prometheus-line` with a `title` that has HTML text. Each panel of `result.json` and the
     panel of `spec.json` have the title (`tool.31`, `spec.15`). The Renderer shows it as text (`renderer.88`).
-  - `hostile-message`: the set has `spec.json`, `state.json`, `message.json` and `image.json` only. The title,
-    the series names and the labels have quotes, HTML text, control characters and characters that do not show.
+  - `hostile-message`: the set has `spec.json`, `state.json`, `message.json`, `image.json` and
+    `query-message.json` only. The title, the series names and the labels have quotes, HTML text, control
+    characters and characters that do not show. The `expr` of the target has the text of the placeholders `<chart>`
+    and `<from>`, so the text of `query-message.json` tests that the App fills the pattern in one pass (`state.39`).
     One series has more labels than `maxMessageLabels`. `spec.json` has a `timeZone`, so the text of x does not
     depend on the browser.
     The cases of `message.json` cover each step of `state.23`, each pattern of `messages.json`, and the length rule
@@ -62,8 +65,10 @@ are in `fixtures/`, one directory for each set.
     title has a `#` and a `%`, so the `uri` has their percent-encoding. It also has two spaces with U+202E
     between them, so the file name has one `-` for them. The name is longer than `maxImageNameChars`, so the
     file name is cut.
+    `query-message.json` has the text for this title (`state.39`). The `expr` of the target has quotes and a line
+    break, so `<queries>` has their JSON escapes.
   - `message-no-title`: the same files, with no `panel.title`. The text has the panel type (`state.22`), and so
-    has the file name (`state.32`).
+    has the file name (`state.32`) and the text of `query-message.json` (`state.39`).
   - `image-hidden-title`: the `spec.json` and the `state.json` of `message-no-title` with a `panel.title`, and an
     `image.json`. The title has only U+200B, so the file name is `chart` (`state.32`). No set has a surrogate
     with no pair, because a JSON file with one is not valid for each parser. The check of `delivery.33` makes
@@ -420,3 +425,6 @@ are in `fixtures/`, one directory for each set.
   `uri` (`state.31`, `state.32`). The text of the `ui/message` must equal `text` (`state.35`). `fileName` is the
   name of the file that a Host takes from `uri`. No set has an expected PNG, so the test does not compare the
   image.
+- `fixtures.45` This test is for an App that can show Explain query (`state.38`). For a set with
+  `query-message.json`, the App test draws `spec.json`, and the user clicks the control. The text of the
+  `ui/message` must equal `text` (`state.39`). Thus the text of each set is not longer than `maxQueryMessageChars`.

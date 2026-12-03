@@ -272,3 +272,25 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     the `data` of the image that `toImage` gave.
   - The test makes a `panel.title` at run time: the letter `a` and a surrogate with no pair. The `uri` must be
     `file:///a.png` (`state.32`), and the `<chart>` of the text must be `"a"` (`state.35`).
+- `delivery.37` This is a check for an App that can show Explain query (`state.38`). If the App shows the control
+  only with a setting, the check turns the setting on. An App that cannot show it skips the check. A CI check of
+  the App runs the test of `fixtures.45` for each set that has `query-message.json`. It also checks these cases
+  with a Host that the test makes:
+  - The `hostCapabilities` have `message` with no `text`. The App must show no Explain query. With no `message`
+    capability, the App must show the control (`state.38`).
+  - The App draws each error set of `fixtures.12`. The App must show no Explain query (`state.38`).
+  - The App draws the sets `no-data`, `gauge-no-data` and `stat-no-data`. The App must show Explain query, and
+    the text of a click must equal the text of `state.39` (`state.38`).
+  - The test draws the `spec.json` of `message-no-title` with an `expr` that it makes at run time, so that the
+    text of `state.39` has a given length. With the letter `a`, a text of `maxQueryMessageChars` code points must
+    show Explain query, and a text of one more must show no control. With U+1F600, a text of fewer than
+    `maxQueryMessageChars` code points but more UTF-16 units must show the control (`state.40`).
+  - The test removes `panel.datasource`, then only `panel.targets`, from the `spec.json` of `message-no-title`.
+    The App must show no Explain query (`state.38`).
+  - The test makes targets at run time. Each `expr` has one of these characters: U+202E and U+200B (category
+    Cf), U+007F (category Cc), U+FE0F and U+E0100 (variation selectors), and U+115F and U+3164 (blank letters).
+    In each case, the App must show no Explain query (`state.39`). With U+200D between two letters, and with a line
+    break, a tab, U+000D or U+0001, the App must show the control (step 1 applies to the JSON text). With U+200D first, U+200D last, or U+200C and U+200D next to each other, in an `expr`, a key
+    of a target or the `uid`, the App must show no control (step 2 of `state.23`).
+  - The user clicks the control, and the Host answers as in each case of `state.27`. The App must do as
+    `delivery.13` gives for that case (`state.41`).
