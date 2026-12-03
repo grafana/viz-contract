@@ -289,8 +289,8 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     The App must show no Explain query (`state.38`).
   - The test makes targets at run time. Each `expr` has one of these characters: U+202E and U+200B (category
     Cf), U+007F (category Cc), U+FE0F and U+E0100 (variation selectors), and U+115F and U+3164 (blank letters).
-    In each case, the App must show no Explain query (`state.39`). With U+200D between two letters, the App must
-    show the control. With U+200D first, U+200D last, or U+200C and U+200D next to each other, in an `expr`, a key
+    In each case, the App must show no Explain query (`state.39`). With U+200D between two letters, and with a line
+    break, a tab, U+000D or U+0001, the App must show the control (step 1 applies to the JSON text). With U+200D first, U+200D last, or U+200C and U+200D next to each other, in an `expr`, a key
     of a target or the `uid`, the App must show no control (step 2 of `state.23`).
   - The user clicks the control, and the Host answers as in each case of `state.27`. The App must do as
     `delivery.13` gives for that case (`state.41`).

@@ -177,9 +177,9 @@ for (const set of sets) {
   if (files['query-message.json']) {
     if (!files['spec.json']) fail('fixtures', `${set}/query-message.json: it needs a spec.json`);
     else {
-      const text = queryMessageText(files['spec.json'], constants, messagePatterns);
-      if (files['query-message.json'].text !== text) fail('fixtures', `${set}/query-message.json: text is not the text of state.39 (fixtures.45)`);
-      else if (!queryControlShown(files['spec.json'])) fail('fixtures', `${set}/query-message.json: the queries have a character that step 1 or step 2 of state.23 removes, or no uid, so the App shows no control (state.39)`);
+      const text = queryControlShown(files['spec.json']) ? queryMessageText(files['spec.json'], constants, messagePatterns) : null;
+      if (text === null) fail('fixtures', `${set}/query-message.json: the viz spec has no targets or no uid, or the queries have a character that step 1 or step 2 of state.23 removes, so the App shows no control (state.38, state.39)`);
+      else if (files['query-message.json'].text !== text) fail('fixtures', `${set}/query-message.json: text is not the text of state.39 (fixtures.45)`);
       else if ([...text].length > constants.maxQueryMessageChars.value) fail('fixtures', `${set}/query-message.json: text is longer than maxQueryMessageChars (fixtures.45)`);
     }
   }

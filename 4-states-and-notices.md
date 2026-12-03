@@ -208,11 +208,12 @@ The user can ask the model about the queries of the chart and their result.
   The viz spec is the one that the App gave last to `render` or to `update`. The model wrote the targets and the
   `uid` in the tool arguments (`spec.3`), so the App does not change them as in `state.23`. The model can copy a
   query from text of a third party, so `<queries>` and `<datasource>` can have characters that do not show. The App
-  tests each key and each string of the targets, and the `uid`. If one of them has a character that step 1 or
-  step 2 of `state.23` removes, the App does not show the control. Step 2 matters because a run of joiners can
-  carry hidden bytes. Thus the text box
-  of `state.27` shows the user the same text that the model gets. `JSON.stringify` writes a line break as `\n`, so
-  a query with more than one line keeps the control. The text has no data
+  tests each key and each string of the targets, and the `uid`. Step 1 of `state.23` applies to the JSON text of
+  the string, as `JSON.stringify` gives it and as the message has it. Step 2 applies to the string. If one of them
+  removes a character, the App does not show the control. Step 2 matters because a run of joiners can carry hidden
+  bytes. Thus the text box of `state.27` shows the user the same text that the model gets. `JSON.stringify` writes
+  each character from U+0000 to U+001F as an escape, for example a line break as `\n` and a tab as `\t`, so a
+  query with such characters keeps the control. U+007F has no escape, so it hides the control. The text has no data
   of the result. The model can query again with the tool arguments.
 - `state.40` If the text of `state.39` is longer than `maxQueryMessageChars`, the App does not show the control.
   The length is in Unicode code points. `maxMessageChars` does not apply to this message, because the targets of
