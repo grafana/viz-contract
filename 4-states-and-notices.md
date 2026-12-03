@@ -190,11 +190,11 @@ The user can ask the model about the queries of the chart and their result.
 
 - `state.38` Explain query is a control of the App, next to the queries of the chart. The App can leave it out.
   The rules `state.39` to `state.41` apply only to an App that shows the control. The App shows the control only
-  while the state is `ready` or `no-data`. A query with no result is a good case to ask about, and in both states
-  the viz spec has `data` and `panel.datasource`. In the state `error`, the viz spec can have no `data` or no
-  `panel.datasource`, so the App shows no control. In the states `ready` and `no-data`, the App also shows the
-  control unless the `hostCapabilities` of the
-  Host have `message` with no `text`. As in `state.20`, the App does not wait for the capability.
+  while the state is `ready` or `no-data`, because a query with no result is a good case to ask about. In the
+  state `error`, the viz spec can have no `data`, so the App shows no control. The schema does not require
+  `panel.targets` or `panel.datasource`, so the App also shows no control if the viz spec has no array
+  `panel.targets` or no string `panel.datasource.uid`. A viz spec that the App writes as `spec.3` gives has both.
+  The App also shows no control if the `hostCapabilities` of the Host have `message` with no `text`. As in `state.20`, the App does not wait for the capability.
 - `state.39` For a click of the control, the App sends one message with `ui/message` of MCP Apps, as in
   `state.21`. The text is the `query` pattern of `messages.json`. The placeholders are:
   - `<queries>`: `panel.targets` of the viz spec, as one JSON array with no white space, as `JSON.stringify`
@@ -207,8 +207,10 @@ The user can ask the model about the queries of the chart and their result.
 
   The viz spec is the one that the App gave last to `render` or to `update`. The model wrote the targets and the
   `uid` in the tool arguments (`spec.3`), so the App does not change them as in `state.23`. The model can copy a
-  query from text of a third party, so `<queries>` and `<datasource>` can have characters that do not show. If one
-  of them has a character that step 1 of `state.23` removes, the App does not show the control. Thus the text box
+  query from text of a third party, so `<queries>` and `<datasource>` can have characters that do not show. The App
+  tests each key and each string of the targets, and the `uid`. If one of them has a character that step 1 or
+  step 2 of `state.23` removes, the App does not show the control. Step 2 matters because a run of joiners can
+  carry hidden bytes. Thus the text box
   of `state.27` shows the user the same text that the model gets. `JSON.stringify` writes a line break as `\n`, so
   a query with more than one line keeps the control. The text has no data
   of the result. The model can query again with the tool arguments.
