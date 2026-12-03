@@ -83,6 +83,12 @@ const fileSchema = {
   'save-args.json': 'save-chart-args',
   'save-retry-args.json': 'save-chart-args',
 };
+// The files in the table "Files of a set" in 6-fixtures.md. Some have checks below instead of a schema.
+const fixtureFiles = new Set([
+  ...Object.keys(fileSchema), 'request.json', 'response.json', 'meta.json', 'state.json', 'message.json',
+  'options-result.json', 'grafana.json', 'save-result.json', 'core-panel.json', 'core-fits.json',
+  'core-version.json', 'time-range.json', 'available.json', 'place.json', 'notebook.json',
+]);
 // The answers of the fake Grafana in grafana.json (fixtures.32), and the save sets that the loop finds. The file
 // can also have version: the version of the fake Grafana, or null when the Source cannot read it.
 const SAVE_ANSWERS = { read: ['ok', 'forbidden', 'not-found'], write: ['ok', 'conflict', 'forbidden', 'not-found'] };
@@ -124,7 +130,16 @@ const isSpecPoint = (spec, { series, point }) =>
       JSON.stringify(x.labels ?? {}) === JSON.stringify(series.labels) && f.data.values[i][row] === point.yRaw);
   });
 for (const set of sets) {
-  const files = Object.fromEntries(fs.readdirSync(path.join(FIX, set)).filter((f) => f.endsWith('.json')).map((f) => [f, readJSON(`fixtures/${set}/${f}`)]));
+  const filenames = fs.readdirSync(path.join(FIX, set)).filter((f) => f.endsWith('.json'));
+  const unknown = filenames.filter((f) => !fixtureFiles.has(f));
+  for (const f of unknown) fail('fixtures', `${set}/${f}: unknown fixture file (6-fixtures.md, Files of a set)`);
+  // fixtures.36 and fixtures.37 are App-only: they have a spec but no Renderer state.
+  const appOnly = ['save-available', 'save-not-available'].includes(set);
+  const incompleteRenderer = filenames.includes('spec.json') !== filenames.includes('state.json')
+    && !(appOnly && filenames.includes('spec.json'));
+  if (incompleteRenderer) fail('fixtures', `${set}: spec.json and state.json must be present together`);
+  if (unknown.length || incompleteRenderer) continue;
+  const files = Object.fromEntries(filenames.map((f) => [f, readJSON(`fixtures/${set}/${f}`)]));
   for (const [f, data] of Object.entries(files)) {
     if (f === 'result.json' && data.isError) {
       const code = /^([a-z-]+): /.exec(data.content?.[0]?.text ?? '')?.[1];
