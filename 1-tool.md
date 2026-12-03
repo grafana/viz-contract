@@ -33,6 +33,11 @@ gives the tool result. [Chart options](#chart-options) gives the shapes of the c
   data that each chart needs. The text of `get_chart_options` gives the data that one chart needs (`tool.44`), and
   the `type-mismatch` tool error gives it too (`tool.20`). Thus the tool list of a Host does not grow with the
   charts.
+- `tool.52` `dataLines` asks for the data lines (`tool.53`). With `dataLines` `true`, the Source gives them. With
+  `dataLines` `false`, or with no `dataLines`, the Source gives no data lines, and the text of the tool result is
+  the text line, the chart line and the notes only. The description of `dataLines` in the schema of the tool
+  arguments is one sentence, because the tool list of a Host has it in each conversation (`tool.47`). Thus a call
+  that does not ask for the data lines pays only for that sentence.
 
 ## Query rules
 
@@ -186,7 +191,8 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
   - Otherwise: the `schema` as JSON with no white space.
 - `tool.46` When the Source gives a tool result, it also gives a chart line to `render_grafana_app`: `Chart:
   <chart>. get_chart_options lists its options.` `<chart>` is `chart`. `render_grafana_app` adds the chart line
-  after its text line, and the notes follow (`tool.28`). The chart line is not a note. `tool.30` does not change
+  after its text line. The data lines follow, if the Source gives them (`tool.53`), and then the notes
+  (`tool.28`). The chart line is not a note. `tool.30` does not change
   it, and `maxAppNotes` does not count it. Thus the model always knows the chart that the Source picked, and each
   of the `maxAppNotes` places is for a note of `tool.29`. When the server lists `save_chart`, the chart line has
   one more sentence (`save.29`).
@@ -234,8 +240,9 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
 - `tool.28` `render_grafana_app` replaces the text of the Source with its own text line, and adds the notes of
   the Source after that line, one note on each line. The Source gives its notes to `render_grafana_app` as an
   ordered list of text lines, next to its structured content. A Source that gives no list leaves the text line
-  as it is. Thus, in the same turn, the model reads that line, the notes and the tool errors. The MCP Apps
-  specification says that `structuredContent` is not added to the model context.
+  as it is. Thus, in the same turn, the model reads that line, the notes and the tool errors. With `dataLines`
+  `true`, it reads the data lines too (`tool.53`). The MCP Apps specification says that `structuredContent` is
+  not added to the model context.
 - `tool.29` The Source gives one note for each entry of `data.results` that has an `error`, also when every entry
   has one. The note is the `message` of `query-failed` in `notices.json`, filled with the `refId` and the `error`
   of the entry (`state.8`). The message is the same when one entry fails and when each entry fails.
@@ -246,3 +253,63 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
   space, the number of the notes that step 3 left out and ` more not shown`, for example `… 2 more not shown`.
   Thus `render_grafana_app` adds at most `maxAppNotes` lines of notes, and the `more not shown` line when it left
   some out.
+- `tool.53` With `dataLines` `true` (`tool.52`), when the Source gives a tool result, it also gives data lines to
+  `render_grafana_app`, as an ordered list of text lines. `render_grafana_app` adds them after the chart line
+  (`tool.46`), one data line on each line, with no change. The notes follow. A data line is not a note: `tool.30`
+  does not change it, and `maxAppNotes` does not count it. A tool error has no data lines. The structured content
+  does not change. The App and the Renderer do not read the data lines, and they do not read `dataLines`. Thus a
+  refresh (`refresh.9`) and the `chart` of a save (`save.31`) have the argument as it is. `save_chart` does not
+  use it. The result of a call of the App does not go to the model, so the data lines of a refresh cost no
+  tokens.
+- `tool.54` The first data line is the count line: `Data: <frames> frames, <fields> number fields, <rows> rows.`
+  `<frames>`, `<fields>` and `<rows>` are `frameCount`, `fieldCountByType.number` and `rowCountTotal` of the
+  summary (`tool.18`). The words are the same for the number 1.
+- `tool.55` One field line follows for each number field that the summary counts. The field lines are in the
+  order of the queries of the arguments, then of the frames of each query, then of the fields of each frame. A
+  result of the response whose key is not the `refId` of a query comes after these. If the response has more
+  than one such result, they are in the code point order of their keys, because a JSON object has no order
+  that each Source can read. A field line has the form `<points> points, <nulls> nulls, min <min>, max <max>,
+  last <last>: <refId> <name> <labels>`. The numbers come first, so that a cut of the line does not remove them
+  (`tool.56`). For example: `15 points, 0 nulls, min 0, max 0.003842, last 0: "A" "/api/annotations"
+  {"handler":"/api/annotations"}`. A field line is for one field, not for one series. A frame can have the rows
+  of more than one series in one number field, with a string field that names the series of each row. The line
+  of that number field then gives the numbers over all of these series.
+  - `<nulls>` is the number of the values of the field that are `null`. `<points>` is the number of the other
+    values. A value that is NaN, +Inf or -Inf counts as `null`: the response of `/api/ds/query` has such a value
+    as `null` in `data.values`, and it names the place of the value in `data.entities`.
+  - `<min>`, `<max>` and `<last>` are the lowest, the highest and the last value that is not `null`. `<last>` is
+    the last one in the order of `data.values`. The Source does not sort the rows. Thus `<last>` is the latest
+    value in time only if the data source gives the rows from the oldest to the newest. A field with 0 points
+    has the line `0 points, <nulls> nulls: <refId> <name> <labels>`.
+  - `<refId>` is the `refId` of the frame. With no `refId`, it is `null`, with no quotes.
+  - `<name>` is the first of these values of the field that is not empty: `config.displayName`,
+    `config.displayNameFromDS`, `name`. It is not always the name that the legend shows (`renderer.36`), because
+    the Source cannot run `getFieldDisplayName`. The labels give the rest.
+  - `<labels>` is the labels of the field as one JSON object with no spaces. With no labels, it is `{}`.
+- `tool.56` `<min>`, `<max>` and `<last>` have 4 significant digits at most, and no zeros at the end of the
+  fraction. To get the 4 digits, the Source rounds the shortest decimal text that gives the same number, as
+  `JSON.stringify` writes it. If the first digit that it removes is 5 or more, the number moves away from zero.
+  For example, `12345` becomes `12350`, `1.2345` becomes `1.235`, and `-0.00012345` becomes `-0.0001235`. After
+  the round, the number has an exponent only where `JSON.stringify` writes one: if the number with no sign is
+  `1e21` or more, or less than `1e-6`. The exponent has the form of `JSON.stringify`, for example `1.5e+21` and
+  `-1.235e-7`. Each other number has no exponent, for example `0.000001`. The number `-0` has the text `0`.
+  Thus a number has 22 characters at most, and the cut of `tool.58` does not remove a number.
+- `tool.57` `<refId>`, `<name>`, each label key and each label value come from the data source, and the model
+  reads them as text. So the Source does the four steps of `state.23` on each of them, with
+  `maxMessageValueChars`. It also does the label steps of `state.23` on the labels of the field, with
+  `maxMessageLabels`.
+- `tool.58` `maxDataLines` and `maxDataLineChars` limit the data lines:
+  - The Source gives the field lines of the first `maxDataLines` number fields only. If the summary counts more,
+    one more line follows: `…`, a space, the number of the field lines that the Source left out and ` more not
+    shown`, as in `tool.30`.
+  - If a field line is longer than `maxDataLineChars`, the Source removes labels from the end of `<labels>`, one
+    at a time, until the line is not longer, as in `state.25`. If the line with no label is still longer, the
+    Source cuts it to `maxDataLineChars`, with `…` as its last character. A character is a Unicode code point.
+  - If `<labels>` does not have each label of the field, `…` is its last entry, with no quotes: for example
+    `{"job":"api",…}`, or `{…}` with no label left. This is so when `maxMessageLabels` leaves labels out, and
+    when the Source removes labels for the length. The `…` counts for the length of the line. A label whose key
+    equals the key of a label before it (`state.23`) does not give a `…`. Thus the model can tell a field with
+    no labels from a field whose labels the line does not show.
+
+  Thus the data lines are the count line, at most `maxDataLines` field lines, and the `more not shown` line when
+  the Source left some out.

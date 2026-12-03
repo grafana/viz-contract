@@ -1,0 +1,14 @@
+[
+  "Data: 17 frames, 17 number fields, 255 rows.",
+  "15 points, 0 nulls, min 0, max 0.003842, last 0: \"A\" \"/api/annotations\" {\"handler\":\"/api/annotations\"}",
+  "15 points, 0 nulls, min 0, max 0.003842, last 0: \"A\" \"/api/dashboards/db\" {\"handler\":\"/api/dashboards/db\"}",
+  "15 points, 0 nulls, min 0.0222, max 0.1965, last 0.07018: \"A\" \"/api/dashboards/uid/:uid\" {\"handler\":\"/api/dashboards/uid/:uid\"}",
+  "15 points, 0 nulls, min 0.0222, max 0.1965, last 0.07018: \"A\" \"/api/datasources/\" {\"handler\":\"/api/datasources/\"}",
+  "15 points, 0 nulls, min 0.0261, max 0.2, last 0.07018: \"A\" \"/api/ds/query\" {\"handler\":\"/api/ds/query\"}",
+  "15 points, 0 nulls, min 0.0222, max 0.1965, last 0.07018: \"A\" \"/api/frontend/settings/\" {\"handler\":\"/api/frontend/settings/\"}",
+  "15 points, 0 nulls, min 0.0222, max 0.1965, last 0.07018: \"A\" \"/api/health\" {\"handler\":\"/api/health\"}",
+  "15 points, 0 nulls, min 0, max 0.003842, last 0: \"A\" \"/api/live/ws\" {\"handler\":\"/api/live/ws\"}",
+  "15 points, 0 nulls, min 0, max 0.003842, last 0: \"A\" \"/api/plugins/:pluginId/resources/*\" {\"handler\":\"/api/plugins/:pluginId/resources/*\"}",
+  "15 points, 0 nulls, min 0, max 0.01921, last 0: \"A\" \"/api/plugins/:pluginId/settings\" {\"handler\":\"/api/plugins/:pluginId/settings\"}",
+  "… 7 more not shown"
+]

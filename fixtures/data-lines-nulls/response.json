@@ -1,0 +1,129 @@
+{
+  "status": 200,
+  "body": {
+    "results": {
+      "B": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "B",
+              "meta": {
+                "type": "timeseries-wide",
+                "typeVersion": [0, 1]
+              },
+              "fields": [
+                { "name": "Time", "type": "time" },
+                { "name": "cpu", "type": "number", "config": { "displayName": "CPU load", "displayNameFromDS": "cpu" } },
+                { "name": "mem", "type": "number" },
+                { "name": "edge", "type": "number" }
+              ]
+            },
+            "data": {
+              "values": [
+                [1790353140000, 1790353200000, 1790353260000, 1790353320000, 1790353380000, 1790353440000],
+                [1e-7, 0.5, 0.25, null, 0.75, 0.33333333],
+                [0, 1.5e+21, 0.1, -2.5, 123456789, -0.00012345],
+                [1e-300, 5e-324, 1.7976931348623157e+308, -1e-300, 2, -0]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "B",
+              "meta": {
+                "dataTopic": "annotations"
+              },
+              "fields": [
+                { "name": "time", "type": "time" },
+                { "name": "value", "type": "number" }
+              ]
+            },
+            "data": {
+              "values": [[1790353200000], [42]]
+            }
+          }
+        ]
+      },
+      "2": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "2",
+              "fields": [
+                { "name": "Time", "type": "time" },
+                { "name": "Value", "type": "number" }
+              ]
+            },
+            "data": {
+              "values": [[1790353440000], [2]]
+            }
+          }
+        ]
+      },
+      "10": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "10",
+              "fields": [
+                { "name": "Time", "type": "time" },
+                { "name": "Value", "type": "number" }
+              ]
+            },
+            "data": {
+              "values": [[1790353440000], [10]]
+            }
+          }
+        ]
+      },
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi",
+                "typeVersion": [0, 1]
+              },
+              "fields": [
+                { "name": "Time", "type": "time" },
+                { "name": "Value", "type": "number", "labels": { "job": "api" }, "config": { "displayNameFromDS": "api" } }
+              ]
+            },
+            "data": {
+              "values": [
+                [1790353440000, 1790353380000, 1790353320000, 1790353260000, 1790353200000, 1790353140000],
+                [null, 12345, 1.2345, null, 9999.5, null]
+              ],
+              "entities": [null, { "NaN": [3] }]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi",
+                "typeVersion": [0, 1]
+              },
+              "fields": [
+                { "name": "Time", "type": "time" },
+                { "name": "Value", "type": "number", "labels": { "job": "batch" }, "config": { "displayNameFromDS": "batch" } }
+              ]
+            },
+            "data": {
+              "values": [
+                [1790353140000, 1790353200000, 1790353260000, 1790353320000, 1790353380000, 1790353440000],
+                [null, null, null, null, null, null]
+              ],
+              "entities": [null, { "Inf": [0], "NegInf": [1] }]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

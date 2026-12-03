@@ -63,6 +63,7 @@ flowchart TB
 | Standard field option | A field option that Grafana gives to each panel, for example `unit` or `color`. The core panel gets it at the same path (`save.10`) |
 | Note | A text line that the Source gives to `render_grafana_app`, and that the model reads in the same turn (`tool.28`). Not a notice: the Renderer shows a notice in the chart (`state.7`) |
 | Chart line | The text line that names the chart of a tool result, and that the model reads in the same turn (`tool.46`). Not a note: `maxAppNotes` does not count it |
+| Data line | A text line with numbers of the data of a tool result: the count line, or the line of one number field. The Source gives the data lines only when the tool arguments have `dataLines` `true`, and the model reads them in the same turn (`tool.53`). Not a note: `maxAppNotes` does not count it |
 | Legend overrides | The `fieldConfig` overrides that the user makes with the legend: hide, show and color an item. Only the Renderer keeps them (`renderer.37`) |
 | Time axis | An x axis that the panel draws from a field of type `time`. For example, a `timeseries` chart has a time axis. A `barchart` has one only if its categories are a `time` field. A `histogram` has none |
 | Saved annotations | The annotations that the user adds from the chart and that the App saves. Only the Renderer keeps them (`renderer.63`) |
@@ -172,10 +173,12 @@ Renderer, pin a tagged version.
 | `maxBundleGzipBytes` | not set | bytes | yes | Largest gzip size of the Renderer bundle. Not set until the host size research is done |
 | `maxAppNotes` | 5 | notes | yes | Most notes of the Source that render_grafana_app adds to its text line |
 | `maxAppNoteChars` | 200 | characters | yes | Longest note in the text line of render_grafana_app |
+| `maxDataLines` | 10 | lines | yes | Most field lines in the data lines of a tool result |
+| `maxDataLineChars` | 300 | characters | yes | Longest field line in the data lines of a tool result |
 | `maxTitleChars` | 100 | characters | yes | Longest title of the tool arguments |
 | `maxMessageChars` | 1000 | characters | yes | Longest text of a message about a point that the App sends to the conversation |
-| `maxMessageLabels` | 10 | labels | yes | Most labels of the series in a message |
-| `maxMessageValueChars` | 100 | characters | yes | Longest value or label key in a message, for example a series name or a label value |
+| `maxMessageLabels` | 10 | labels | yes | Most labels of the series in a message, and of the field in a data line |
+| `maxMessageValueChars` | 100 | characters | yes | Longest value or label key in a message or in a data line, for example a series name or a label value |
 | `messageTimeoutMs` | 60000 | ms | yes | Time that the App waits for the answer of the Host to a message |
 | `maxSaveMessageChars` | 4000 | characters | yes | Longest text of the message that sends a save to the conversation |
 | `maxQueryMessageChars` | 4000 | characters | yes | Longest text of the message that asks about the queries of the chart |

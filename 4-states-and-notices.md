@@ -190,8 +190,10 @@ The user can ask the model about the queries of the chart and their result.
 
 - `state.38` Explain query is a control of the App, next to the queries of the chart. The App can leave it out.
   The rules `state.39` to `state.41` apply only to an App that shows the control. The App shows the control only
-  while the state is `ready`, as in `state.28`, because in the other states the viz spec can have no `data` or no
-  `panel.datasource`. In the state `ready`, the App also shows the control unless the `hostCapabilities` of the
+  while the state is `ready` or `no-data`. A query with no result is a good case to ask about, and in both states
+  the viz spec has `data` and `panel.datasource`. In the state `error`, the viz spec can have no `data` or no
+  `panel.datasource`, so the App shows no control. In the states `ready` and `no-data`, the App also shows the
+  control unless the `hostCapabilities` of the
   Host have `message` with no `text`. As in `state.20`, the App does not wait for the capability.
 - `state.39` For a click of the control, the App sends one message with `ui/message` of MCP Apps, as in
   `state.21`. The text is the `query` pattern of `messages.json`. The placeholders are:

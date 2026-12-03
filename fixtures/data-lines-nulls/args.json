@@ -1,0 +1,20 @@
+{
+  "datasourceUid": "lgtm-prometheus",
+  "queries": [
+    {
+      "refId": "A",
+      "expr": "sum by (job) (rate(http_requests_total[5m]))",
+      "legendFormat": "{{job}}",
+      "format": "time_series"
+    },
+    {
+      "refId": "B",
+      "expr": "node_load1",
+      "legendFormat": "{{__name__}}",
+      "format": "time_series"
+    }
+  ],
+  "from": "now-5m",
+  "to": "now",
+  "dataLines": true
+}

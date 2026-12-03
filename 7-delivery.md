@@ -272,16 +272,20 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     the `data` of the image that `toImage` gave.
   - The test makes a `panel.title` at run time: the letter `a` and a surrogate with no pair. The `uri` must be
     `file:///a.png` (`state.32`), and the `<chart>` of the text must be `"a"` (`state.35`).
-- `delivery.34` This is a check for an App that can show Explain query (`state.38`). If the App shows the control
+- `delivery.37` This is a check for an App that can show Explain query (`state.38`). If the App shows the control
   only with a setting, the check turns the setting on. An App that cannot show it skips the check. A CI check of
-  the App runs the test of `fixtures.42` for each set that has `query-message.json`. It also checks these cases
+  the App runs the test of `fixtures.45` for each set that has `query-message.json`. It also checks these cases
   with a Host that the test makes:
   - The `hostCapabilities` have `message` with no `text`. The App must show no Explain query. With no `message`
     capability, the App must show the control (`state.38`).
   - The App draws each error set of `fixtures.12`. The App must show no Explain query (`state.38`).
+  - The App draws the sets `no-data`, `gauge-no-data` and `stat-no-data`. The App must show Explain query, and
+    the text of a click must equal the text of `state.39` (`state.38`).
   - The test makes a target at run time whose `expr` has `maxQueryMessageChars` characters. The App must show no
     Explain query (`state.40`).
-  - The test makes a target at run time whose `expr` has U+202E, and another whose `expr` has U+200B. In each
-    case, the App must show no Explain query (`state.39`).
+  - The test makes targets at run time. Each `expr` has one of these characters: U+202E and U+200B (category
+    Cf), U+007F (category Cc), U+FE0F and U+E0100 (variation selectors), and U+115F and U+3164 (blank letters).
+    In each case, the App must show no Explain query (`state.39`). With U+200D between two letters, the App must
+    show the control.
   - The user clicks the control, and the Host answers as in each case of `state.27`. The App must do as
     `delivery.13` gives for that case (`state.41`).
