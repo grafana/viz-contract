@@ -132,8 +132,17 @@ for (const set of sets) {
       continue;
     }
     if (f === 'state.json') {
-      for (const n of data.notices) if (!noticeCodes.includes(n.code)) fail('fixtures', `${set}/${f}: unknown notice ${n.code}`);
-      if (data.state === 'error' && !states.errors.some((e) => e.code === data.error?.code)) fail('fixtures', `${set}/${f}: unknown error code`);
+      const where = `${set}/${f}`;
+      if (!states.states.some((s) => s.state === data.state)) fail('fixtures', `${where}: unknown state ${data.state}`);
+      if (data.state === 'error') {
+        if (!states.errors.some((e) => e.code === data.error?.code)) fail('fixtures', `${where}: unknown error code`);
+        if (typeof data.error?.message !== 'string') fail('fixtures', `${where}: error message is not a string`);
+      } else if (Object.hasOwn(data, 'error')) fail('fixtures', `${where}: error is present only in the error state`);
+      if (!Array.isArray(data.notices)) fail('fixtures', `${where}: notices is not an array`);
+      else for (const n of data.notices) {
+        if (!noticeCodes.includes(n?.code)) fail('fixtures', `${where}: unknown notice ${n?.code}`);
+        if (typeof n?.message !== 'string') fail('fixtures', `${where}: notice ${n?.code} message is not a string`);
+      }
       continue;
     }
     if (!fileSchema[f]) continue;
