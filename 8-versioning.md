@@ -84,5 +84,6 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
 - `version.17` The saved panel of a notebook is the element of `save.72`. It has the provisional promise, also
   after a Source that has `save_chart` ships. Grafana serves a notebook with a beta API version only
   (`save.70`), so Grafana can change the form of a notebook. Thus the contract does not make that form frozen.
-  The arguments `notebookUid` and `notebookTitle` have the promise of the arguments of `save_chart`
+  The save note of a notebook is the element of `save.82`, and it has the same provisional promise.
+  The arguments `notebookUid`, `notebookTitle` and `note` have the promise of the arguments of `save_chart`
   (`version.15`).

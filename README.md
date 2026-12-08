@@ -72,6 +72,7 @@ flowchart TB
 | Time controls | The controls that the Renderer shows in the toolbar only with `onRefresh`: the time picker, Refresh, and Reset with `onRefresh` (`renderer.79`) |
 | Target | The dashboard or the notebook that gets the panel of a save: one that exists, or a new one (`save.30`, `save.70`) |
 | Notebook | A Grafana resource with text, code and panels. A save can add the chart to it as a new panel (`save.70`) |
+| Save note | Markdown text of the model about the chart of a save. A save to a notebook writes it as a text cell above the saved panel (`save.81`). Not a note: a note is a text line of a tool result |
 | Saved panel | The panel that a save adds to the dashboard or the notebook: the core panel of the chart with its data source, its queries, an ID and a place (`save.62`) |
 
 The Renderer draws the panels of the package `@plugins/grafana-echarts`.
