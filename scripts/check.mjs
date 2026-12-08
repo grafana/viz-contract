@@ -520,6 +520,16 @@ const drawn = readJSON('fixtures/epoch-range/result.json');
 if (coreOf(drawn.chart)?.panel === 'none' || !drawn.alternatives?.some((a) => coreOf(a.chart)?.panel === 'none')) {
   fail('fixtures', 'epoch-range/result.json needs a chart with a core panel and an alternative with no core panel (fixtures.37)');
 }
+// The App test saves the set options with barchart on screen, and with its own chart (fixtures.46, refresh.20).
+const switchArgs = readJSON('fixtures/options/args.json');
+const switchResult = readJSON('fixtures/options/result.json');
+if (
+  switchArgs.type !== switchResult.chart || !switchArgs.options || !switchArgs.fieldConfig ||
+  !switchResult.alternatives?.some((a) => a.chart === 'barchart') ||
+  [switchResult.chart, 'barchart'].some((c) => coreOf(c)?.panel === 'none')
+) {
+  fail('fixtures', 'the set options needs a type with options and a fieldConfig, the alternative barchart, and a core panel for both charts (fixtures.46)');
+}
 // The cases of the set save-actions (fixtures.38): the available of the save of the tool result (tool.51).
 const availableFile = path.join(FIX, 'save-actions', 'available.json');
 const availableCases = fs.existsSync(availableFile) ? readJSON('fixtures/save-actions/available.json').cases : undefined;

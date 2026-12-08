@@ -555,8 +555,10 @@ Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the 
   or a dashboard that exists. How the App finds the dashboards and the folders of the form is not in this
   contract.
 - `save.48` The App calls `save_chart` through the Host with the target and `chart`. `chart` is the last tool
-  arguments (`refresh.8`), with the chart that the user sees as `type`. Thus the save has the chart that the user
-  sees, and the time range of the last tool arguments (`save.20`). The chart on screen can show another time
+  arguments (`refresh.8`), with the chart that the user sees as `type`. `chart` has the `options` and the
+  `fieldConfig` of the last tool arguments only if the chart that the user sees is the chart of their `type`
+  (`refresh.20`). Thus the save has the chart and the options that the user sees, and the time range of the last
+  tool arguments (`save.20`). The chart on screen can show another time
   range: after a refresh that failed (`refresh.5`), and after a zoom or a pan without `onRefresh`
   (`renderer.73`). The save then still has the time range of the last tool arguments. After a refresh that
   failed, that is the time range that the user asked for. After a zoom or a pan without `onRefresh`, the App does

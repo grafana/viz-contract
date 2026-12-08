@@ -370,6 +370,13 @@ are in `fixtures/`, one directory for each set.
   message before the user uses the control of `save.53`. Then it must send one message. The text must be the
   `save-chart` pattern of `messages.json`, and its `<arguments>` must be JSON with no white space that equals
   `save-args.json` (`save.54`). Thus the text of each set is not longer than `maxSaveMessageChars`.
+- `fixtures.46` This test is for an App that can show the Save control, as the test of `fixtures.33`. The App
+  test gives the `args.json` and the `result.json` of the set `options` to the App, with a `save` whose
+  `available` is `true` in that tool result. The user picks the alternative `barchart` and saves the chart. The
+  `chart` of the call of `save_chart` must equal `args.json` with the `type` `barchart`, with no `options` and
+  with no `fieldConfig`. The test answers the call with a tool error of `save.52`, so the form stays open. Then
+  the user picks the chart of `result.json` again and saves the chart. The `chart` of that call must equal
+  `args.json` (`refresh.20`, `save.48`).
 - `fixtures.9` The App test gives `args.json` and `result.json` to the App. The viz spec must equal `spec.json`.
 - `fixtures.37` In the test of `fixtures.9`, an App that can show the Save control (`save.46`) must show the
   control if `result.json` has a `save` whose `available` is `true` (`save.58`), and the chart that the user
