@@ -23,6 +23,7 @@
   "maxMessageValueChars": { "value": 100, "unit": "characters", "meaning": "Longest value or label key in a message or in a data line, for example a series name or a label value", "changeable": true },
   "messageTimeoutMs":     { "value": 60000, "unit": "ms", "meaning": "Time that the App waits for the answer of the Host to a message", "changeable": true },
   "maxSaveMessageChars":  { "value": 4000, "unit": "characters", "meaning": "Longest text of the message that sends a save to the conversation", "changeable": true },
+  "maxQueryMessageChars": { "value": 4000, "unit": "characters", "meaning": "Longest text of the message that asks about the queries of the chart", "changeable": true },
   "saveTimeoutMs":        { "value": 60000, "unit": "ms", "meaning": "Time that the App waits for the answer of the Host to a call of save_chart", "changeable": true },
   "imageScale":           { "value": 2, "unit": "ratio", "meaning": "Pixels of the image of the chart for each CSS pixel of the chart on screen", "changeable": true },
   "maxImageSidePx":       { "value": 2000, "unit": "px", "meaning": "Longest side of the image of the chart", "changeable": true },

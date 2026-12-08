@@ -253,3 +253,40 @@ The user can download one file to attach to a report of a problem. Shape: `schem
 - `state.52` The App gives the debug report only to the user, as the file or in the text box. It does not send
   the report to the model: not as model context, and not as a message. This is so with the values and with no
   values.
+
+## Ask about the queries
+
+The user can ask the model about the queries of the chart and their result.
+
+- `state.38` Explain query is a control of the App, next to the queries of the chart. The App can leave it out.
+  The rules `state.39` to `state.41` apply only to an App that shows the control. The App shows the control only
+  while the state is `ready` or `no-data`, because a query with no result is a good case to ask about. In the
+  state `error`, the viz spec can have no `data`, so the App shows no control. The schema does not require
+  `panel.targets` or `panel.datasource`, so the App also shows no control if the viz spec has no array
+  `panel.targets` or no string `panel.datasource.uid`. A viz spec that the App writes as `spec.3` gives has both.
+  The App also shows no control if the `hostCapabilities` of the Host have `message` with no `text`. As in `state.20`, the App does not wait for the capability.
+- `state.39` For a click of the control, the App sends one message with `ui/message` of MCP Apps, as in
+  `state.21`. The text is the `query` pattern of `messages.json`. The placeholders are:
+  - `<queries>`: `panel.targets` of the viz spec, as one JSON array with no white space, as `JSON.stringify`
+    gives it.
+  - `<datasource>`: `panel.datasource.uid` of the viz spec, as a JSON string.
+  - `<chart>`, `<from>` and `<to>`: as in `state.35`.
+
+  The App fills the placeholders in one pass over the pattern. It does not look for placeholders in a value, so a
+  value that has the text `<chart>` stays as it is.
+
+  The viz spec is the one that the App gave last to `render` or to `update`. The model wrote the targets and the
+  `uid` in the tool arguments (`spec.3`), so the App does not change them as in `state.23`. The model can copy a
+  query from text of a third party, so `<queries>` and `<datasource>` can have characters that do not show. The App
+  tests each key and each string of the targets, and the `uid`. Step 1 of `state.23` applies to the JSON text of
+  the string, as `JSON.stringify` gives it and as the message has it. Step 2 applies to the string. If one of them
+  removes a character, the App does not show the control. Step 2 matters because a run of joiners can carry hidden
+  bytes. Thus the text box of `state.27` shows the user the same text that the model gets. `JSON.stringify` writes
+  each character from U+0000 to U+001F as an escape, for example a line break as `\n` and a tab as `\t`, so a
+  query with such characters keeps the control. U+007F has no escape, so it hides the control. The text has no data
+  of the result. The model can query again with the tool arguments.
+- `state.40` If the text of `state.39` is longer than `maxQueryMessageChars`, the App does not show the control.
+  The length is in Unicode code points. `maxMessageChars` does not apply to this message, because the targets of
+  a long query are longer than a message about a point.
+- `state.41` `state.26` and `state.27` apply to the message, with a click of the control in place of a call of
+  `onMessage`. Thus a click also closes the text box of an earlier message.
