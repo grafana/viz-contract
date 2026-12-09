@@ -21,6 +21,8 @@ are in `fixtures/`, one directory for each set.
 | `chart-options.json` | A `chart-options.json`, as the Renderer build writes it | Source |
 | `options-args.json` | The arguments of `get_chart_options` | Source |
 | `options-result.json` | The expected tool result of `get_chart_options` | Source |
+| `image-args.json` | The arguments of `get_chart_image` | Source |
+| `image-result.json` | The expected tool error of `get_chart_image` | Source |
 | `retry-args.json` | The expected tool arguments of the second call of a refresh | App |
 | `save-args.json` | The arguments of `save_chart` | Source, App |
 | `grafana.json` | The answers of the fake Grafana to a save: `read` for the read of the dashboard, and `write` for the write of the dashboard. An answer is `ok`, `conflict`, `forbidden` or `not-found`. The file can also have `version`: the version of the fake Grafana, or `null` when the Source cannot read it | Source |
@@ -312,6 +314,12 @@ are in `fixtures/`, one directory for each set.
 
   A check makes sure that `data-lines.json` follows from `args.json`, `response.json` and `result.json`, and
   that a set has the file only if its `args.json` has `dataLines` `true`.
+- `fixtures.46` Three sets for the tool errors of `get_chart_image` (`tool.65`): `image-unavailable`,
+  `image-no-chart` and `image-timeout`. The name of a set is the code of its tool error. Each set has
+  `image-args.json` and `image-result.json` only. The `chart` of `image-args.json` is the `args.json` of the set
+  `prometheus-line`. In `image-no-chart`, it is the `args.json` of the set `no-data`. `image-timeout` has the
+  `detail` `high`, and the other sets have no `detail`. No set has an expected PNG, because the contract does not
+  say how the Source draws the image (`tool.63`).
 
 ## Conformance tests
 
@@ -428,3 +436,8 @@ are in `fixtures/`, one directory for each set.
 - `fixtures.45` This test is for an App that can show Explain query (`state.38`). For a set with
   `query-message.json`, the App test draws `spec.json`, and the user clicks the control. The text of the
   `ui/message` must equal `text` (`state.39`). Thus the text of each set is not longer than `maxQueryMessageChars`.
+- `fixtures.47` For a set of `fixtures.46`, the Source test gives `image-args.json` to `get_chart_image`. The fake
+  `/api/ds/query` answers with the `response.json` of the set that gives the `chart`, and the clock is the
+  `meta.json` of that set. The tool result must equal `image-result.json`. In `image-unavailable`, the Source of
+  the test has no way to draw an image, and the fake must get no request. In `image-timeout`, the draw of the
+  test does not end. The test can move its clock by `chartImageTimeoutMs`.

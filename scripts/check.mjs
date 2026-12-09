@@ -79,6 +79,7 @@ const fileSchema = {
   'spec.json': 'viz-spec',
   'chart-options.json': 'chart-options',
   'options-args.json': 'chart-options-args',
+  'image-args.json': 'chart-image-args',
   'retry-args.json': 'query-datasource-args',
   'save-args.json': 'save-chart-args',
   'save-retry-args.json': 'save-chart-args',
@@ -484,6 +485,15 @@ for (const code of [...states.toolErrors.map((e) => e.code).filter((c) => c.star
 }
 for (const [code, kinds] of [['save-not-found', ['dashboard', 'folder', 'notebook']], ['save-conflict', ['dashboard', 'notebook']]]) {
   for (const kind of kinds) if (!saveErrorTexts.some((t) => t.startsWith(`${code}: The ${kind} `))) fail('fixtures', `no save set for ${code} with the kind ${kind}`);
+}
+// Each tool error of get_chart_image has a set with its name. Its image-result.json is that tool error, and the
+// chart of its image-args.json is the args.json of the set that gives the response (fixtures.46).
+for (const e of states.toolErrors.filter((t) => t.code.startsWith('image-'))) {
+  const base = e.code === 'image-no-chart' ? 'no-data' : 'prometheus-line';
+  const want = { isError: true, content: [{ type: 'text', text: `${e.code}: ${e.message}` }] };
+  if (!sets.includes(e.code) || canonical(readJSON(`fixtures/${e.code}/image-result.json`)) !== canonical(want) || canonical(readJSON(`fixtures/${e.code}/image-args.json`).chart) !== canonical(readJSON(`fixtures/${base}/args.json`))) {
+    fail('fixtures', `the set ${e.code} is not the tool error of states.json for the args.json of the set ${base} (fixtures.46)`);
+  }
 }
 // The set save-result is a save that works, with a URL and a dropped option of options and of fieldConfig.defaults (fixtures.35).
 const saveResult = saveResultSets.find((s) => s.set === 'save-result');
