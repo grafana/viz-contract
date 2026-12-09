@@ -12,6 +12,5 @@
     "from": "now-15m",
     "to": "now",
     "unit": "reqps"
-  },
-  "detail": "high"
+  }
 }
