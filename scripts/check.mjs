@@ -189,22 +189,20 @@ for (const set of sets) {
     const type = files['args.json']?.type;
     const chart = type ?? rules.find((r) => matches(s, r.when)).chart;
     const row = charts.find((c) => c.name === chart);
-    // Frames with rows that do not fit the chart give a tool error (tool.20, tool.68).
-    if (row && s.rowCountTotal > 0 && !fits(s, row)) {
-      const code = type ? 'type-mismatch' : 'pick-mismatch';
-      const values = { chart, dataShape: row.dataShape, charts: charts.filter((c) => fits(s, c)).map((c) => c.name).join(', ') || 'none' };
-      const want = `${code}: ${states.toolErrors.find((e) => e.code === code).message.replace(/<(\w+)>/g, (_, name) => values[name])}`;
-      if (!result.isError || result.content?.[0]?.text !== want) fail('fixtures', `${set}/result.json is not the tool error: ${want}`);
-    }
-  }
-  if (files['response.json'] && result && !result.isError) {
-    const s = summary(files['response.json'].body.results);
-    const type = files['args.json']?.type;
-    const chart = type ?? rules.find((r) => matches(s, r.when)).chart;
-    if (result.chart !== chart) fail('fixtures', `${set}: chart is ${result.chart}, the rules give ${chart}`);
-    const alternatives = charts.filter((c) => c.name !== result.chart && fits(s, c)).map((c) => c.name);
-    if (JSON.stringify(result.alternatives.map((a) => a.chart)) !== JSON.stringify(alternatives)) {
-      fail('fixtures', `${set}: alternatives are not the charts that fit (${alternatives.join(', ')})`);
+    const fitting = charts.filter((c) => fits(s, c)).map((c) => c.name);
+    // Frames with rows that do not fit the chart give a mismatch tool error, and no other frames do (tool.19, tool.20, tool.68).
+    const code = type ? 'type-mismatch' : 'pick-mismatch';
+    const values = { chart, dataShape: row?.dataShape, charts: fitting.join(', ') || 'none' };
+    const want = row && s.rowCountTotal > 0 && !fits(s, row) ? `${code}: ${states.toolErrors.find((e) => e.code === code).message.replace(/<(\w+)>/g, (_, name) => values[name])}` : undefined;
+    const text = result.isError ? result.content?.[0]?.text ?? '' : undefined;
+    if (want && text !== want) fail('fixtures', `${set}/result.json is not the tool error: ${want}`);
+    if (!want && /^(type|pick)-mismatch: /.test(text)) fail('fixtures', `${set}/result.json is a mismatch tool error, but the frames fit ${chart} or have no rows`);
+    if (!result.isError) {
+      if (result.chart !== chart) fail('fixtures', `${set}: chart is ${result.chart}, the rules give ${chart}`);
+      const alternatives = fitting.filter((name) => name !== result.chart);
+      if (JSON.stringify(result.alternatives.map((a) => a.chart)) !== JSON.stringify(alternatives)) {
+        fail('fixtures', `${set}: alternatives are not the charts that fit (${alternatives.join(', ')})`);
+      }
     }
   }
   const args = files['args.json'];
@@ -581,6 +579,7 @@ const pickRuleOf = (set) => {
 };
 const pickSets = sets.filter((s) => s.startsWith('pick-'));
 for (const r of rules) if (!pickSets.some((s) => pickRuleOf(s) === r.id)) fail('fixtures', `no pick set for the rule ${r.id}`);
+for (const s of ['pick-log-lines', 'pick-strings-only', 'type-mismatch-none']) if (!sets.includes(s)) fail('fixtures', `no set ${s} (fixtures.49)`);
 // The cases of the set save-time-range (fixtures.30): the time range of a new dashboard and of the URL of a save.
 if (!sets.includes('save-time-range')) fail('fixtures', 'no set save-time-range (fixtures.30)');
 const rangeCases = sets.includes('save-time-range') ? readJSON('fixtures/save-time-range/time-range.json').cases : [];
