@@ -610,38 +610,32 @@ export function dataLines(args, results, constants) {
   return lines;
 }
 
-const REPORT_NUMBER = String.raw`-?\d+(?:\.\d+)?(?:e[+-]\d+)?`;
-const REPORT_AXIS = new RegExp(
-  String.raw`^Axis [xy]: (?:time, (\S+) to (\S+)|category, \d+ categories|(?:linear|log), ${REPORT_NUMBER} to ${REPORT_NUMBER}, unit (?:null|"(?:[^"\\]|\\.)*"))$`,
-);
-
-// A problem of the lines of a report.json for its viz spec, or undefined (fixtures.48). The lines are the axis
-// lines, the series lines and the legend line of a chart report (renderer.99 to renderer.101).
-// shortcut: the check knows the items only when they are the number fields of the viz spec, each one shown, with
-// a name of the data source and with no zoom. Upgrade it when a set has a hidden item or another chart.
-export function reportProblem(lines, spec, constants) {
-  const first = lines.findIndex((l) => !l.startsWith('Axis '));
-  if (first < 0) return 'it has no series lines (renderer.97)';
-  for (const line of lines.slice(0, first)) {
-    const axis = REPORT_AXIS.exec(line);
-    if (!axis) return `"${line}" is not an axis line (renderer.99)`;
-    const range = [spec.data.range.from, spec.data.range.to].map((t) => new Date(t).toISOString());
-    if (axis[1] && (axis[1] !== range[0] || axis[2] !== range[1])) return 'the line of the time axis does not have data.range (renderer.99)';
-  }
-  const fields = spec.panel.targets
+// The lines of report.json for a viz spec (fixtures.48): the axis lines, the series lines and the legend line of
+// its chart report (renderer.99 to renderer.101). undefined when the check cannot make them.
+// shortcut: the check knows the lines only of a chart with a legend, a time axis that shows data.range, and one
+// linear y axis with the min and the max of fieldConfig.defaults. Each item is a number field that the chart
+// shows, with a displayNameFromDS and the fixed color of a byFrameRefID override. Upgrade it when a set has
+// another chart, a hidden item or a zoom.
+export function reportLines(spec, constants) {
+  const { min, max, unit } = spec.panel.fieldConfig?.defaults ?? {};
+  const color = (refId) =>
+    spec.panel.fieldConfig?.overrides?.find((o) => o.matcher.id === 'byFrameRefID' && o.matcher.options === refId)?.properties.find((p) => p.id === 'color')?.value?.fixedColor;
+  const items = spec.panel.targets
     .flatMap((t) => spec.data.results[t.refId]?.frames ?? [])
-    .flatMap((f) => f.schema.fields.map((field, i) => ({ field, values: f.data.values[i] })))
+    .flatMap((f) => f.schema.fields.map((field, i) => ({ field, color: color(f.schema.refId), points: f.data.values[i].filter((v) => v !== null).length })))
     .filter(({ field }) => field.type === 'number');
-  if (fields.some(({ field }) => !field.config?.displayNameFromDS)) return 'the check needs a displayNameFromDS for each number field of spec.json';
-  const max = constants.maxReportSeries.value;
-  const want = [
-    `Series: ${fields.length} shown, 0 hidden`,
-    ...fields.slice(0, max).map(({ field, values }) => `shown <color> ${values.filter((v) => v !== null).length} points: ${quotedValue(field.config.displayNameFromDS, constants)}`),
-    ...(fields.length > max ? [`… ${fields.length - max} more not shown`] : []),
+  if (typeof min !== 'number' || typeof max !== 'number') return undefined;
+  if (items.some(({ field, color }) => !field.config?.displayNameFromDS || !/^#[0-9A-F]{6}$/.test(color ?? ''))) return undefined;
+  const most = constants.maxReportSeries.value;
+  const [from, to] = [spec.data.range.from, spec.data.range.to].map((t) => new Date(t).toISOString());
+  return [
+    `Axis x: time, ${from} to ${to}`,
+    `Axis y: linear, ${dataNumberText(min)} to ${dataNumberText(max)}, unit ${unit === undefined ? 'null' : quotedValue(unit, constants)}`,
+    `Series: ${items.length} shown, 0 hidden`,
+    ...items.slice(0, most).map(({ field, color, points }) => `shown ${color} ${points} points: ${quotedValue(field.config.displayNameFromDS, constants)}`),
+    ...(items.length > most ? [`… ${items.length - most} more not shown`] : []),
+    'Legend: shown',
   ];
-  const got = lines.slice(first, -1).map((l) => l.replace(/^shown (?:#[0-9A-F]{6}|mixed) /, 'shown <color> '));
-  if (JSON.stringify(got) !== JSON.stringify(want)) return 'the series lines do not follow from spec.json (renderer.100, renderer.103)';
-  if (!/^Legend: (?:shown|not shown)$/.test(lines.at(-1))) return 'the last line is not the legend line (renderer.101)';
 }
 
 export function messageText(request, spec, constants, patterns) {

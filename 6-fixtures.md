@@ -322,8 +322,8 @@ are in `fixtures/`, one directory for each set.
   `fieldConfig.defaults`, and an override gives each series a fixed color. Thus the axis lines and the colors
   do not depend on the range and on the palette that a Renderer picks. One series name has quotes, HTML text, a
   line break and a character that does not show, and one is longer than `maxMessageValueChars`
-  (`renderer.103`). One field has a `null` value. A check makes sure that the series lines of `report.json`
-  follow from `spec.json`.
+  (`renderer.103`). One field has a `null` value. A check makes sure that each line of `report.json`
+  follows from `spec.json`: the range of each axis, the unit, the colors, the points and the names.
 
 ## Conformance tests
 

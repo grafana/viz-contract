@@ -387,8 +387,11 @@ Shape: `toReport` in `renderer-api.d.ts`.
   the axis labels or the legend.
 - `renderer.102` The Renderer can add the pixels line as the last line. It answers two questions of the model:
   is the chart blank, and did the last `update` change the picture. The line is `Pixels: <percent>% not
-  background`. `<percent>` is a whole number from 0 to 100: the part of the pixels of the plot area whose color
-  is not the background color of the chart. After one or more calls of `update`, the line ends with `, changed`
+  background`. The background is the picture that the plot area has when the chart draws no item: the
+  background color of the chart and, for example, the grid lines. `<percent>` is a whole number from 0 to 100:
+  the part of the pixels of the plot area whose color is not the color of the background at the same place. The
+  Renderer rounds it up to the next whole number. Thus `<percent>` is 0 only if no pixel is different, and one
+  thin line does not give 0. A chart whose items are all hidden gives 0. After one or more calls of `update`, the line ends with `, changed`
   if the picture of the plot area is not the picture before the last `update`, and with `, not changed` if it
   is. How the Renderer reads the pixels is not in this contract, as in `renderer.90`. A Renderer that cannot
   read the pixels gives no pixels line, and the promise does not reject for this reason. For example, a Renderer
@@ -402,6 +405,9 @@ Shape: `toReport` in `renderer-api.d.ts`.
   risk that a value reads as an instruction. They do not remove it (`state.23`).
 - `renderer.104` `toReport` works only in the state `ready`. The promise rejects in each case in which the
   promise of `toImage` rejects (`renderer.94`): in the states `rendering`, `no-data` and `error`, after
-  `destroy`, and if `update` or `destroy` comes before the promise settles. `toReport` does not throw. It does
+  `destroy`, and if `update` or `destroy` comes before the promise settles. `toReport` does not throw. The
+  promise always settles. It does not wait for a frame of the browser, because a view that is hidden gets no
+  frame, and the App sends the model context only after the promise settles (`state.42`). A Renderer that
+  cannot read the pixels with no such wait gives no pixels line (`renderer.102`). `toReport` does
   not change the chart on screen. It makes no network request (`renderer.7`), and it works in the sandbox of
   `renderer.6`.

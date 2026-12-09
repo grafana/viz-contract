@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, dataLines, dataNumberText, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, queryControlShown, queryMessageText, read, readJSON, reportProblem, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
+import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, dataLines, dataNumberText, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, queryControlShown, queryMessageText, read, readJSON, reportLines, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
 import { generate, stale } from './generate.mjs';
 
 let failures = 0;
@@ -195,8 +195,9 @@ for (const set of sets) {
     }
   }
   if (files['report.json']) {
-    const problem = files['spec.json'] ? reportProblem(files['report.json'], files['spec.json'], constants) : 'it needs a spec.json';
-    if (problem) fail('fixtures', `${set}/report.json: ${problem} (fixtures.48)`);
+    const want = files['spec.json'] && reportLines(files['spec.json'], constants);
+    if (!want) fail('fixtures', `${set}/report.json: it needs a spec.json with a min, a max, and a name and a fixed color for each number field (fixtures.48)`);
+    else if (JSON.stringify(files['report.json']) !== JSON.stringify(want)) fail('fixtures', `${set}/report.json is not the axis lines, the series lines and the legend line of spec.json (fixtures.48)`);
   }
   const args = files['args.json'];
   // A set has data-lines.json only with dataLines true, and the file follows from the response (fixtures.42).
