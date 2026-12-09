@@ -65,6 +65,11 @@ placeholder.
   then what the model asked for.
 - `state.17` The Host uses the model context in a later turn, not in the turn of the tool call. A new model context
   replaces the one before it.
+- `state.42` When the App sends model context in the state `ready` (`state.14`), it first calls `toReport` of the
+  handle (`renderer.96`), after the final state of the draw. The text item of `state.15` then has the chart
+  report after its other text, from a new line. If the promise rejects, the App sends the model context with no
+  chart report. The model gets the chart report in this way only. Thus it gets no chart report in the turn of
+  the tool call (`state.17`), and none for a first draw that is `ready` with no notices (`state.16`).
 
 ## Messages to the chat
 

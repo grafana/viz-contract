@@ -64,6 +64,7 @@ flowchart TB
 | Note | A text line that the Source gives to `render_grafana_app`, and that the model reads in the same turn (`tool.28`). Not a notice: the Renderer shows a notice in the chart (`state.7`) |
 | Chart line | The text line that names the chart of a tool result, and that the model reads in the same turn (`tool.46`). Not a note: `maxAppNotes` does not count it |
 | Data line | A text line with numbers of the data of a tool result: the count line, or the line of one number field. The Source gives the data lines only when the tool arguments have `dataLines` `true`, and the model reads them in the same turn (`tool.53`). Not a note: `maxAppNotes` does not count it |
+| Chart report | The text that the Renderer gives of the chart on screen: the options, the axes, the series, the legend and the plot area (`renderer.96`). The App adds it to the model context (`state.42`). Not the data lines: the Source gives them with no draw |
 | Legend overrides | The `fieldConfig` overrides that the user makes with the legend: hide, show and color an item. Only the Renderer keeps them (`renderer.37`) |
 | Time axis | An x axis that the panel draws from a field of type `time`. For example, a `timeseries` chart has a time axis. A `barchart` has one only if its categories are a `time` field. A `histogram` has none |
 | Saved annotations | The annotations that the user adds from the chart and that the App saves. Only the Renderer keeps them (`renderer.63`) |
@@ -187,6 +188,7 @@ Renderer, pin a tagged version.
 | `maxImageSidePx` | 2000 | px | yes | Longest side of the image of the chart |
 | `imageTimeoutMs` | 60000 | ms | yes | Time that the App waits for the answer of the Host to a download of the image of the chart |
 | `maxImageNameChars` | 60 | characters | yes | Longest name of the file of the image of the chart, without .png |
+| `maxReportSeries` | 10 | series | yes | Most items that have a line in the chart report |
 | `deprecationDays` | 30 | days | yes | Shortest deprecation period of a change to a frozen interface |
 | `specVersion` | 1 | version | no | The viz spec version that this contract gives |
 | `coreVersion` | 12.3.0 | version | yes | The version of Grafana whose core panels the core panel map is written for. It is the pluginVersion of a core panel |

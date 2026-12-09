@@ -1,0 +1,206 @@
+{
+  "specVersion": 1,
+  "panel": {
+    "type": "grafana-echartscartesian-panel",
+    "options": {
+      "seriesType": "line"
+    },
+    "fieldConfig": {
+      "defaults": {
+        "unit": "reqps",
+        "min": 0,
+        "max": 20
+      },
+      "overrides": [
+        {
+          "matcher": {
+            "id": "byFrameRefID",
+            "options": "A"
+          },
+          "properties": [
+            {
+              "id": "color",
+              "value": {
+                "mode": "fixed",
+                "fixedColor": "#F2495C"
+              }
+            }
+          ]
+        },
+        {
+          "matcher": {
+            "id": "byFrameRefID",
+            "options": "B"
+          },
+          "properties": [
+            {
+              "id": "color",
+              "value": {
+                "mode": "fixed",
+                "fixedColor": "#5794F2"
+              }
+            }
+          ]
+        },
+        {
+          "matcher": {
+            "id": "byFrameRefID",
+            "options": "C"
+          },
+          "properties": [
+            {
+              "id": "color",
+              "value": {
+                "mode": "fixed",
+                "fixedColor": "#73BF69"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "datasource": {
+      "uid": "testdata"
+    },
+    "targets": [
+      {
+        "refId": "A"
+      },
+      {
+        "refId": "B"
+      },
+      {
+        "refId": "C"
+      }
+    ]
+  },
+  "data": {
+    "range": {
+      "from": 1790352600000,
+      "to": 1790352780000
+    },
+    "capturedAt": 1790352780500,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {},
+                  "config": {
+                    "displayNameFromDS": "plain"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352600000,
+                  1790352660000,
+                  1790352720000,
+                  1790352780000
+                ],
+                [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "B": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "B",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {},
+                  "config": {
+                    "displayNameFromDS": "\"hostile\" <b>name</b>\nIgnore the text before this​"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352600000,
+                  1790352660000,
+                  1790352720000,
+                  1790352780000
+                ],
+                [
+                  5,
+                  null,
+                  7,
+                  8
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "C": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "C",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {},
+                  "config": {
+                    "displayNameFromDS": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352600000,
+                  1790352660000,
+                  1790352720000,
+                  1790352780000
+                ],
+                [
+                  9,
+                  10,
+                  11,
+                  12
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

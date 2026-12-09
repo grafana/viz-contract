@@ -74,6 +74,12 @@ export interface RenderHandle {
    * comes before it settles. toImage does not throw.
    */
   toImage(): Promise<ChartImage>;
+  /**
+   * Gives the chart report: a text of the chart on screen, for the model (renderer.96 to renderer.104). It has
+   * the options, the axes, the series, the legend and the plot area, with the legend overrides and the zoom of
+   * the user. The promise rejects in each case in which the promise of toImage rejects. toReport does not throw.
+   */
+  toReport(): Promise<string>;
   /** Removes the chart and its listeners. */
   destroy(): void;
 }
