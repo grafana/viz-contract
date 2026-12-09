@@ -66,10 +66,12 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
   (`save.48`), the App leaves them out of the call if the chart that the user sees is not the chart of the `type`
   of the last tool arguments. The second call of `refresh.10` has no `type`, so it also has no `options` and no
   `fieldConfig`. Thus a chart never gets the options of another chart. If the user switches back to the chart of
-  the model, that chart shows its options again (`spec.2`), and a refresh or a save has them. If a refresh call
-  with no `options` and no `fieldConfig` gives a tool result, no panel of that result has options of the
-  arguments (`tool.41`). The App then removes them from the last tool arguments. Thus a refresh and a save have
-  the options that the user sees.
+  the model, that chart shows its options again (`spec.2`), and a refresh or a save has them. If the App calls
+  `update` for the tool result of a refresh call that had no `options` and no `fieldConfig` (`refresh.12`), no
+  panel of that result has options of the arguments (`tool.41`). The App then removes them from the last tool
+  arguments. The App does not remove them for a tool result that it does not draw, for example the result of an
+  older `RefreshRequest` (`refresh.14`), because the chart on screen can still show them. Thus a refresh and a
+  save have the options that the user sees.
 - `refresh.14` The App answers the last `RefreshRequest` only. If the call of an older `RefreshRequest` ends, the
   App does not call `update` for it. `update` has no `id`, so the Renderer cannot ignore an old result. A result of
   the last `RefreshRequest` after `refreshTimeoutMs` is not old. The App calls `update` for it (`refresh.15`).

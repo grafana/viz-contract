@@ -334,6 +334,18 @@ are in `fixtures/`, one directory for each set.
   the chart of that set. Thus the test answers the second call with the `result.json` of the set
   `prometheus-line`. The viz spec of the `update` must equal the `spec.json` of that set with one more field: a
   `notices` list that has only the `options-dropped` notice (`refresh.19`).
+- `fixtures.47` The App test gives the `args.json` and the `result.json` of the set `options` to the App. The user
+  picks the alternative `barchart`, and the Renderer asks for a refresh with the cause `refresh`. The tool
+  arguments of the call must equal `args.json` with the `type` `barchart`, with no `options` and with no
+  `fieldConfig` (`refresh.9`, `refresh.20`). The test runs this refresh two times, with these answers:
+  - A tool error of `refresh.11`. Then the user picks the chart of `result.json` again, and the Renderer asks for
+    a refresh. The tool arguments of that call must equal `args.json`, because the App keeps the options.
+  - A tool result. The test makes it from the `result.json` of the set `prometheus-line`, which has the same
+    query: the `chart` and the `panel` of that result change places with the `chart` and the `panel` of its
+    alternative `barchart`. Thus the tool result is the answer of the Source to the call. Then the user picks
+    the alternative that has the chart of the `type` of `args.json`, and the Renderer asks for a refresh. The
+    tool arguments of that call must equal `args.json` with no `options` and with no `fieldConfig`, because the
+    App removed them.
 - `fixtures.32` For a set of `fixtures.31`, the Source test gives `save-args.json` to `save_chart`. The
   Source uses the `chart-options.json` of the set `options`, as in `fixtures.18`. A fake Grafana gives the answer
   `read` of `grafana.json` to the read of the dashboard, and the answer `write` to the write of the dashboard.
