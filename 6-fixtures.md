@@ -81,6 +81,11 @@ are in `fixtures/`, one directory for each set.
 - `fixtures.6` One pick set for each rule of `registry/pick.json`. It has the frames and the expected chart name. A
   test makes sure that each rule has a set.
 - `fixtures.7` One `type-mismatch` set. Its `result.json` is the expected tool error.
+- `fixtures.48` Two pick sets for the `pick-mismatch` tool error (`tool.68`). Their arguments have no `type`. The
+  frames of each one match only the last rule of `pick.json`, and they do not fit its chart. Thus their
+  `result.json` is the expected tool error, and not a chart name (`fixtures.6`):
+  - `pick-log-lines`: a time field and a string field. Two charts fit.
+  - `pick-strings-only`: two string fields. No chart fits, so `<charts>` is `none`.
 - `fixtures.17` Sets for the chart options. Each one uses the `chart-options.json` of the set `options`. That file
   is an example with a few options of the time series chart and one option of the pie chart. It is not the file
   of a Renderer.

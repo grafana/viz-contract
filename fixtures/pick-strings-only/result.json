@@ -1,0 +1,9 @@
+{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "pick-mismatch: With no type, the chart is barchart. It needs number fields, with a string or time field for the categories. Charts that fit: none."
+    }
+  ]
+}

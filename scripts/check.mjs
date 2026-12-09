@@ -184,6 +184,19 @@ for (const set of sets) {
     }
   }
   const result = files['result.json'];
+  if (files['response.json'] && result) {
+    const s = summary(files['response.json'].body.results);
+    const type = files['args.json']?.type;
+    const chart = type ?? rules.find((r) => matches(s, r.when)).chart;
+    const row = charts.find((c) => c.name === chart);
+    // Frames with rows that do not fit the chart give a tool error (tool.20, tool.68).
+    if (row && s.rowCountTotal > 0 && !fits(s, row)) {
+      const code = type ? 'type-mismatch' : 'pick-mismatch';
+      const values = { chart, dataShape: row.dataShape, charts: charts.filter((c) => fits(s, c)).map((c) => c.name).join(', ') || 'none' };
+      const want = `${code}: ${states.toolErrors.find((e) => e.code === code).message.replace(/<(\w+)>/g, (_, name) => values[name])}`;
+      if (!result.isError || result.content?.[0]?.text !== want) fail('fixtures', `${set}/result.json is not the tool error: ${want}`);
+    }
+  }
   if (files['response.json'] && result && !result.isError) {
     const s = summary(files['response.json'].body.results);
     const type = files['args.json']?.type;

@@ -60,6 +60,11 @@
       "message": "<chart> needs <dataShape>. Charts that fit: <charts>."
     },
     {
+      "code": "pick-mismatch",
+      "when": "The frames have data, the arguments have no type, and the frames do not meet the fits condition of the chart of the pick",
+      "message": "With no type, the chart is <chart>. It needs <dataShape>. Charts that fit: <charts>."
+    },
+    {
       "code": "too-large",
       "when": "The structured content of the tool result is larger than maxResultBytes",
       "message": "The result is larger than <maxResultBytes> bytes. Use a shorter range, a larger intervalMs or fewer series."
