@@ -186,7 +186,8 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
   is not idempotent: a second call with the same arguments adds a second panel.
 - `save.29` When the server lists `save_chart`, the chart line of `tool.46` has one more sentence: `Chart:
   <chart>. get_chart_options lists its options. save_chart saves it to a dashboard.` Thus the model reads the
-  name of the tool in the turn of the chart, and the tool list of a Host does not grow.
+  name of the tool in the turn of the chart, and the tool list of a Host does not grow. If the chart line
+  has the sentence of `tool.77`, it follows this sentence.
 
 ## The arguments
 

@@ -21,6 +21,8 @@ are in `fixtures/`, one directory for each set.
 | `chart-options.json` | A `chart-options.json`, as the Renderer build writes it | Source |
 | `options-args.json` | The arguments of `get_chart_options` | Source |
 | `options-result.json` | The expected tool result of `get_chart_options` | Source |
+| `image-args.json` | The arguments of `get_chart_image` | Source |
+| `image-result.json` | The expected result of `get_chart_image` with no `data` in its image item, or the expected tool error | Source |
 | `retry-args.json` | The expected tool arguments of the second call of a refresh | App |
 | `save-args.json` | The arguments of `save_chart` | Source, App |
 | `grafana.json` | The answers of the fake Grafana to a save: `read` for the read of the dashboard, and `write` for the write of the dashboard. An answer is `ok`, `conflict`, `forbidden` or `not-found`. The file can also have `version`: the version of the fake Grafana, or `null` when the Source cannot read it | Source |
@@ -312,6 +314,19 @@ are in `fixtures/`, one directory for each set.
 
   A check makes sure that `data-lines.json` follows from `args.json`, `response.json` and `result.json`, and
   that a set has the file only if its `args.json` has `dataLines` `true`.
+- `fixtures.49` Five sets for `get_chart_image`. Each set has `image-args.json` and `image-result.json` only.
+  - `image` and `image-high`: a call that gives an image. The `chart` of `image-args.json` is the `args.json` of
+    the set `prometheus-line`. `image` has no `detail`, and `image-high` has the `detail` `high`.
+    `image-result.json` is the result of `tool.72`, and its text has the size of that `detail` (`tool.74`). Its
+    image item has no `data`. No set has an expected PNG, because the contract does not say how the Source draws
+    the image (`tool.73`).
+  - `image-unavailable`, `image-no-chart` and `image-timeout`: the tool errors of `tool.75`. The name of a set is
+    the code of its tool error, and `image-result.json` is that tool error. The set has no `detail`. The `chart`
+    is the `args.json` of the set `prometheus-line`. In `image-no-chart`, it is the `args.json` of the set
+    `no-data`.
+
+  A check makes sure that the two files of each set follow from the `args.json` of its `chart`, from
+  `states.json` and from the constants. Thus a set with a wrong `detail` fails the check.
 
 ## Conformance tests
 
@@ -428,3 +443,15 @@ are in `fixtures/`, one directory for each set.
 - `fixtures.45` This test is for an App that can show Explain query (`state.38`). For a set with
   `query-message.json`, the App test draws `spec.json`, and the user clicks the control. The text of the
   `ui/message` must equal `text` (`state.39`). Thus the text of each set is not longer than `maxQueryMessageChars`.
+- `fixtures.50` For a set of `fixtures.49`, the Source test gives `image-args.json` to `get_chart_image`. The fake
+  `/api/ds/query` answers with the `response.json` of the set that gives the `chart`, and the clock is the
+  `meta.json` of that set.
+  - `image` and `image-high`: this test is for a Source that can draw an image. The tool result must have two
+    items and no structured content. The first item must equal the text item of `image-result.json`
+    (`tool.72`, `tool.76`). The second item must have the `type` `image` and the `mimeType` `image/png`, and its
+    `data` must be a PNG as base64. The test reads the width and the height of the PNG from the PNG. They must
+    be the width and the height of the text (`tool.74`). Thus a draw with a device pixel ratio that is not 1
+    fails the test. The test does not compare the image.
+  - The other sets: the tool result must equal `image-result.json`. In `image-unavailable`, the Source of the
+    test has no way to draw an image, and the fake must get no request. In `image-timeout`, the draw of the test
+    does not end. The test can move its clock by `chartImageTimeoutMs`.

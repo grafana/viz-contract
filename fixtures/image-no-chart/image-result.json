@@ -1,0 +1,9 @@
+{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "image-no-chart: The chart shows no data or an error, so it has no image."
+    }
+  ]
+}
