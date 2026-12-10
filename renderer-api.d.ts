@@ -53,6 +53,29 @@ export interface RenderOptions {
    * nodes shows no toolbar. null is the same as no element (renderer.79 to renderer.89).
    */
   toolbarStart?: HTMLElement | null;
+  /**
+   * Called for each entry of the log whose level is logLevel or higher (renderer.96 to renderer.101). With no
+   * onLog, the Renderer makes no entry.
+   */
+  onLog?: (entry: LogEntry) => void;
+  /** The lowest level that onLog gets. With no logLevel, it is warn. */
+  logLevel?: LogLevel;
+}
+
+/** The level of a log entry, from the lowest to the highest (tool.61). */
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+
+/**
+ * An entry of the log of the Renderer (renderer.97). The App writes the logfmt line. message and fields have no
+ * value of a field of the data (tool.62).
+ */
+export interface LogEntry {
+  /** The time of the entry in epoch milliseconds. */
+  time: number;
+  level: LogLevel;
+  message: string;
+  /** More keys of the entry. Can be absent. */
+  fields?: Record<string, string | number | boolean>;
 }
 
 export interface RenderHandle {
@@ -75,7 +98,7 @@ export interface RenderHandle {
    */
   toImage(): Promise<ChartImage>;
   /**
-   * Gives the chart report: a text of the chart on screen, for the model (renderer.96 to renderer.104). It has
+   * Gives the chart report: a text of the chart on screen, for the model (renderer.102 to renderer.110). It has
    * the options, the axes, the series, the legend and the plot area, with the legend overrides and the zoom of
    * the user. The promise rejects in each case in which the promise of toImage rejects. toReport does not throw.
    */

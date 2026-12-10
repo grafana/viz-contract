@@ -58,7 +58,9 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
   `refresh.10` to `refresh.12` apply to the second call. If the refresh gives a tool result, the App adds the
   `options-dropped` notice to the viz spec of this refresh only.
 - `refresh.11` If the call gives another tool error, the App calls `setRefreshed(<id>, false, <message>)`. `<id>`
-  is the `id` of the `RefreshRequest` of the call.
+  is the `id` of the `RefreshRequest` of the call. `<message>` comes from the first text item of the tool error
+  only. With `debug` `true`, the tool error has a second text item with the debug lines (`tool.64`), and the App
+  does not give that text to `setRefreshed`.
 - `refresh.12` If the call gives a tool result, the App makes a new viz spec (`spec.1` to `spec.8`, `spec.15`,
   `spec.17`) and calls `update`.
 - `refresh.20` `options` and `fieldConfig` belong to the chart of `type` (`tool.36`). When the user switches to an

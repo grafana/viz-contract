@@ -2,6 +2,7 @@
 //   - the type enum and its description, the from and to defaults and the title maxLength (query-datasource-args.schema.json)
 //   - the panelId enum and the panel title maxLength (tool-result.schema.json)
 //   - the specVersion const (viz-spec.schema.json)
+//   - the limits of entries (debug-report.schema.json)
 //   - one bundled file for each schema in schemas/bundled/, with no reference to another file
 //   - the constants table in README.md
 // Usage: node generate.mjs          writes the files
@@ -41,6 +42,12 @@ export function generate() {
   spec.properties.specVersion.$comment = GENERATED.replace('%s', 'constants.json (specVersion)');
   spec.properties.specVersion.const = constants.specVersion.value;
   out.set('schemas/viz-spec.schema.json', spec);
+
+  const report = readJSON('schemas/debug-report.schema.json');
+  report.properties.entries.$comment = GENERATED.replace('%s', 'constants.json (maxLogEntries, maxLogEntryChars)');
+  report.properties.entries.maxItems = constants.maxLogEntries.value;
+  report.properties.entries.items.maxLength = constants.maxLogEntryChars.value;
+  out.set('schemas/debug-report.schema.json', report);
 
   const sources = Object.fromEntries(
     SCHEMAS.map((s) => [`${s}.schema.json`, out.get(`schemas/${s}.schema.json`) ?? readJSON(`schemas/${s}.schema.json`)]),

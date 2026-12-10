@@ -43,6 +43,7 @@ flowchart TB
 | Viz spec | App | Renderer | [2-viz-spec.md](2-viz-spec.md), `schemas/viz-spec.schema.json` |
 | Renderer API | App | Renderer | [3-renderer.md](3-renderer.md), `renderer-api.d.ts` |
 | States, notices and model context | Renderer, App | App, Model | [4-states-and-notices.md](4-states-and-notices.md) |
+| Debug report | App | User | [4-states-and-notices.md](4-states-and-notices.md), `schemas/debug-report.schema.json` |
 | Refresh | Renderer, App | App, Source | [5-refresh.md](5-refresh.md) |
 | Save | Model, App | Source | [9-save.md](9-save.md), `schemas/save-chart-args.schema.json`, `schemas/save-chart-result.schema.json` |
 | Core panel | Renderer build | Source, App | [9-save.md](9-save.md), [7-delivery.md](7-delivery.md), `registry/core-panels.json`, `schemas/chart-options.schema.json` |
@@ -65,7 +66,10 @@ flowchart TB
 | Note | A text line that the Source gives to `render_grafana_app`, and that the model reads in the same turn (`tool.28`). Not a notice: the Renderer shows a notice in the chart (`state.7`) |
 | Chart line | The text line that names the chart of a tool result, and that the model reads in the same turn (`tool.46`). Not a note: `maxAppNotes` does not count it |
 | Data line | A text line with numbers of the data of a tool result: the count line, or the line of one number field. The Source gives the data lines only when the tool arguments have `dataLines` `true`, and the model reads them in the same turn (`tool.53`). Not a note: `maxAppNotes` does not count it |
-| Chart report | The text that the Renderer gives of the chart on screen: the options, the axes, the series, the legend and the plot area (`renderer.96`). The App adds it to the model context (`state.42`). Not the data lines: the Source gives them with no draw |
+| Chart report | The text that the Renderer gives of the chart on screen: the options, the axes, the series, the legend and the plot area (`renderer.102`). The App adds it to the model context (`state.53`). Not the data lines: the Source gives them with no draw |
+| Log entry | One line of text in logfmt that says what a part did. It starts with the time, the level, the part and the message (`tool.61`). It has no value of a field of the data (`tool.62`) |
+| Debug line | A log entry of the Source in the text of a tool result. The Source gives the debug lines only when the tool arguments have `debug` `true`, and the model reads them in the same turn (`tool.60`). Not a note: `maxAppNotes` does not count it |
+| Debug report | The JSON file with the log entries of the App and of the Renderer, the tool arguments, the state and the viz spec. The App gives it to the user for a report of a problem, and not to the model (`state.47`, `state.52`) |
 | Legend overrides | The `fieldConfig` overrides that the user makes with the legend: hide, show and color an item. Only the Renderer keeps them (`renderer.37`) |
 | Time axis | An x axis that the panel draws from a field of type `time`. For example, a `timeseries` chart has a time axis. A `barchart` has one only if its categories are a `time` field. A `histogram` has none |
 | Saved annotations | The annotations that the user adds from the chart and that the App saves. Only the Renderer keeps them (`renderer.63`) |
@@ -74,6 +78,7 @@ flowchart TB
 | Time controls | The controls that the Renderer shows in the toolbar only with `onRefresh`: the time picker, Refresh, and Reset with `onRefresh` (`renderer.79`) |
 | Target | The dashboard or the notebook that gets the panel of a save: one that exists, or a new one (`save.30`, `save.70`) |
 | Notebook | A Grafana resource with text, code and panels. A save can add the chart to it as a new panel (`save.70`) |
+| Save note | Markdown text of the model about the chart of a save. A save to a notebook writes it as a text cell above the saved panel (`save.81`). Not a note: a note is a text line of a tool result |
 | Saved panel | The panel that a save adds to the dashboard or the notebook: the core panel of the chart with its data source, its queries, an ID and a place (`save.62`) |
 
 The Renderer draws the panels of the package `@plugins/grafana-echarts`.
@@ -177,6 +182,11 @@ Renderer, pin a tagged version.
 | `maxAppNoteChars` | 200 | characters | yes | Longest note in the text line of render_grafana_app |
 | `maxDataLines` | 10 | lines | yes | Most field lines in the data lines of a tool result |
 | `maxDataLineChars` | 300 | characters | yes | Longest field line in the data lines of a tool result |
+| `maxDebugLines` | 20 | lines | yes | Most debug lines of a tool result |
+| `maxDebugLineChars` | 300 | characters | yes | Longest debug line of a tool result |
+| `maxLogEntries` | 200 | entries | yes | Most log entries that the App keeps |
+| `maxLogEntryChars` | 500 | characters | yes | Longest log entry that the App keeps |
+| `maxDebugContextChars` | 2000 | characters | yes | Most characters of the log entries in a model context |
 | `maxTitleChars` | 100 | characters | yes | Longest title of the tool arguments |
 | `maxMessageChars` | 1000 | characters | yes | Longest text of a message about a point that the App sends to the conversation |
 | `maxMessageLabels` | 10 | labels | yes | Most labels of the series in a message, and of the field in a data line |

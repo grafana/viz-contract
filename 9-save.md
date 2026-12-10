@@ -473,7 +473,7 @@ Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the 
   `notebookTitle` of the arguments), `timeSettings` with the `from` and the `to` of `save.23`, `elements` with
   the saved panel only, and `layout`: the `kind` `NotebookLayout`, and a `spec` whose `cells` has the item of
   the saved panel only (`save.73`). Each other field has the default of Grafana. The write of a new notebook
-  never gives `save-conflict`.
+  never gives `save-conflict`. With a save note, `elements` and `cells` also have the save note (`save.82`).
 - `save.77` The structured content of the result has `notebook` in the place of `dashboard` (`save.42`): the
   `uid` and the `title` of the notebook. If the Source knows a URL of its Grafana that a browser can open
   (`tool.27`), `notebook.url` is that URL, then `/notebooks/`, the UID of the notebook, `?from=`, the `from`
@@ -485,6 +485,27 @@ Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the 
   notebook that exists. An App that shows the Save control can leave the notebook out of the form. After a
   result, the App shows the title of the notebook and a link to `notebook.url`, as in `save.50`. The `save` of
   the tool result does not tell if the user can save to a notebook (`tool.51`, `future.md`).
+- `save.81` The arguments of a save to a notebook can have a `note`: the save note. It is text of the model
+  about the chart, for example why the chart is in the notebook, or what the chart shows. A notebook has the
+  chart and not the conversation, so the save note keeps that text with the saved panel. The save note is
+  Markdown, as each text cell of a notebook is. It must have a character that is not white space. The contract
+  gives no maximum length for it, because Grafana gives the limit. Grafana limits the size of the write of a
+  notebook, and not the length of one cell. If Grafana refuses the write for its size, the Source returns a
+  tool error of `save.41`. Arguments with a `note` and with no `notebookUid` or `notebookTitle` do not
+  validate (`save.32`), because the save rules give no place for a save note in a dashboard. The form of the
+  App has no field for the save note (`save.78`), so only the model gives one (`save.57`).
+- `save.82` With a `note`, the Source adds the save note to the notebook in the same write as the saved panel
+  (`save.75`, `save.76`). Thus a save never writes one of the two alone, and the result has no field for the
+  save note (`save.77`): a result tells that the notebook has the saved panel and the save note.
+  - The save note is one element of `elements`, with the `kind` `Cell`. Its `spec` has only `content`: the
+    `kind` `Markdown`, and a `spec` that has only `text`. `text` is the `note` of the arguments, with no
+    change.
+  - The name of the element is `cell-` and then 6 characters, which the Source picks as in `save.72`.
+  - The Source adds one item for the save note to the `cells` of the layout, directly before the item of the
+    saved panel. The item has the form of `save.73`, also its `source`. Thus the notebook shows the save note
+    above the saved panel, and the saved panel is the last cell.
+
+  The save note has no `id`, so it does not count for the ID of the saved panel (`save.72`).
 
 ## The result
 

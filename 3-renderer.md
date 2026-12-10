@@ -322,21 +322,21 @@ Shape: `toImage` and `ChartImage` in `renderer-api.d.ts`.
 ## The chart report
 
 The chart report is a text of the chart on screen, for the model. The App gets it from the Renderer.
-`4-states-and-notices.md` gives the rule for the App (`state.42`).
+`4-states-and-notices.md` gives the rule for the App (`state.53`).
 
 Shape: `toReport` in `renderer-api.d.ts`.
 
-- `renderer.96` `toReport()` of the handle returns a promise of the chart report. The chart report is one string.
+- `renderer.102` `toReport()` of the handle returns a promise of the chart report. The chart report is one string.
   Its lines are joined with a line break, and it has no line break at the end. Only the Renderer can make it,
   because only the Renderer has the options after the defaults, the axes, the legend overrides and the zoom of
   the user (`renderer.37`, `renderer.73`). The chart report tells what the chart shows at the time of the call.
-- `renderer.97` The chart report has these lines, in this order, and no other line:
-  1. The options line (`renderer.98`).
-  2. One axis line for each axis of the chart (`renderer.99`).
-  3. The series lines (`renderer.100`).
-  4. The legend line and the plot line (`renderer.101`).
-  5. The pixels line, if the Renderer gives it (`renderer.102`).
-- `renderer.98` The options line is `Options: <options>`. `<options>` is one JSON object with no white space. It
+- `renderer.103` The chart report has these lines, in this order, and no other line:
+  1. The options line (`renderer.104`).
+  2. One axis line for each axis of the chart (`renderer.105`).
+  3. The series lines (`renderer.106`).
+  4. The legend line and the plot line (`renderer.107`).
+  5. The pixels line, if the Renderer gives it (`renderer.108`).
+- `renderer.104` The options line is `Options: <options>`. `<options>` is one JSON object with no white space. It
   has the keys `options` and `fieldConfig`, and each one is an object. A key of that object is the path of a chart
   option of the chart, as the list of the same name in `chart-options.json` gives it (`delivery.16`). Its value
   is the value that the Renderer draws the chart with: the value of `panel.options` or of
@@ -345,7 +345,7 @@ Shape: `toReport` in `renderer-api.d.ts`.
   viz spec sets it. The keys are in the order of the list. For example:
   `Options: {"options":{"legend.placement":"right"},"fieldConfig":{"unit":"reqps"}}`. The overrides of the viz
   spec and the legend overrides are not in this line. The series lines show their effect.
-- `renderer.99` An axis line has one of these forms:
+- `renderer.105` An axis line has one of these forms:
   - `Axis <axis>: time, <from> to <to>` for a time axis. `<from>` and `<to>` are the first and the last time that
     the axis shows, in ISO 8601 in UTC, in the form `YYYY-MM-DDTHH:mm:ss.sssZ`.
   - `Axis <axis>: category, <count> categories` for an axis of categories. `<count>` is the number of categories
@@ -360,7 +360,7 @@ Shape: `toReport` in `renderer-api.d.ts`.
   chart or a gauge chart, has no axis line. After a zoom or a pan with no `onRefresh`, the line of the time axis
   has the range that the chart shows, which is a part of `data.range` (`renderer.73`). Thus the chart report has
   the zoom of the user.
-- `renderer.100` The series lines are one count line, and then one line for each item. An item is an item of the
+- `renderer.106` The series lines are one count line, and then one line for each item. An item is an item of the
   legend (`renderer.36`), for example a field of a time series chart or a slice of a pie chart. A chart that
   shows no legend has the items that its legend would show (`renderer.70`). The items that are fields are in
   the order of the frames and of the fields in each frame, as in `state.19`.
@@ -380,12 +380,12 @@ Shape: `toReport` in `renderer-api.d.ts`.
   - `<name>` is the name that the legend shows for the item (`renderer.36`).
   - Only the first `maxReportSeries` items have a line. If the chart has more items, one more line follows: `…`,
     a space, the number of the items with no line and ` more not shown`, as in `tool.58`.
-- `renderer.101` The legend line is `Legend: shown` if the chart shows a legend. Otherwise it is
+- `renderer.107` The legend line is `Legend: shown` if the chart shows a legend. Otherwise it is
   `Legend: not shown`. The plot line is `Plot: <width>x<height>`. `<width>` and `<height>` are the size of the
   plot area in CSS pixels, each one rounded to a whole number. The plot area is the part of the chart where the
   Renderer draws the data. For a chart with axes, it is the part between the axes. It does not have the title,
   the axis labels or the legend.
-- `renderer.102` The Renderer can add the pixels line as the last line. It answers two questions of the model:
+- `renderer.108` The Renderer can add the pixels line as the last line. It answers two questions of the model:
   is the chart blank, and did the last `update` change the picture. The line is `Pixels: <percent>% not
   background`. The background is the picture that the plot area has when the chart draws no item: the
   background color of the chart and, for example, the grid lines. `<percent>` is a whole number from 0 to 100:
@@ -398,16 +398,44 @@ Shape: `toReport` in `renderer-api.d.ts`.
   that draws SVG has no canvas. The Renderer loads no map tile from the network (`renderer.7`), so its canvas
   has no picture of another origin. A browser refuses the read of a canvas that has such a picture. A Renderer
   that draws one gives no pixels line.
-- `renderer.103` `<name>` and `<unit>` can come from the data source, and the model reads them as text. So the
+- `renderer.109` `<name>` and `<unit>` can come from the data source, and the model reads them as text. So the
   Renderer does the four steps of `state.23` on each of them, with `maxMessageValueChars`, as the Source does
   for a data line (`tool.57`). The Renderer also does step 1 of `state.23` on the text of `<options>`, as
   `JSON.stringify` gives it. Thus the chart report has no character that does not show. These steps lower the
   risk that a value reads as an instruction. They do not remove it (`state.23`).
-- `renderer.104` `toReport` works only in the state `ready`. The promise rejects in each case in which the
+- `renderer.110` `toReport` works only in the state `ready`. The promise rejects in each case in which the
   promise of `toImage` rejects (`renderer.94`): in the states `rendering`, `no-data` and `error`, after
   `destroy`, and if `update` or `destroy` comes before the promise settles. `toReport` does not throw. The
   promise always settles. It does not wait for a frame of the browser, because a view that is hidden gets no
-  frame, and the App sends the model context only after the promise settles (`state.42`). A Renderer that
-  cannot read the pixels with no such wait gives no pixels line (`renderer.102`). `toReport` does
+  frame, and the App sends the model context only after the promise settles (`state.53`). A Renderer that
+  cannot read the pixels with no such wait gives no pixels line (`renderer.108`). `toReport` does
   not change the chart on screen. It makes no network request (`renderer.7`), and it works in the sandbox of
   `renderer.6`.
+
+## The log
+
+The Renderer can give its log to the App. The App keeps the log for the model and for the debug report.
+`4-states-and-notices.md` gives the rules for the App, from `state.42`.
+
+Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
+
+- `renderer.96` `RenderOptions` has `onLog` and `logLevel`. `logLevel` is one of the four levels of `tool.61`.
+  With no `logLevel`, or with a value that is not one of the four levels, it is `warn`.
+- `renderer.97` The Renderer calls `onLog` with one `LogEntry` for each entry whose level is `logLevel` or
+  higher (`tool.61`). A `LogEntry` has `time` in epoch milliseconds, `level`, `message`, and optional `fields`.
+  The App writes the log entry from it (`state.43`). `render` and `update` can call `onLog` before they return.
+- `renderer.98` With no `onLog`, the Renderer makes no entry. The Renderer does not make the text of an entry
+  whose level is lower than `logLevel`. Thus a chart with no `debug` does not pay for the log. The Renderer does
+  not read `localStorage` for the level (`renderer.8`).
+- `renderer.99` Each error that the Renderer writes to `console.error` is also an entry with the level `error`.
+  The rules for `console.error` do not change, for example `renderer.3`, `state.13` and `refresh.7`:
+  `console.error` still gets the whole error. `tool.62` applies to the entry first. If other code made the
+  error, for example a panel or a library that throws, the `message` of the entry has the name of the error and
+  not its text, because that text can have a value of the data.
+- `renderer.100` If `onLog` throws, the Renderer writes the error to `console.error` with the prefix
+  `grafana-viz:`, as for `onState` (`state.13`). It makes no entry for this error. The chart, the state and the
+  notices do not change.
+- `renderer.101` `tool.62` applies to `message` and to each value of `fields`: they have no value of a field of
+  the data, and no token, header or password. The Renderer does not do the steps of `state.23`, and it does not
+  write logfmt. The App does both (`state.43`). The text of `message` and the keys of `fields` are not a part of
+  this contract (`tool.61`).
