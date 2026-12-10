@@ -195,7 +195,8 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
   (`tool.28`). The chart line is not a note. `tool.30` does not change
   it, and `maxAppNotes` does not count it. Thus the model always knows the chart that the Source picked, and each
   of the `maxAppNotes` places is for a note of `tool.29`. When the server lists `save_chart`, the chart line has
-  one more sentence (`save.29`). The sentence of `get_chart_image` is its last sentence (`tool.77`).
+  one more sentence (`save.29`). If the Source has a way to draw an image, the chart line also has a last
+  sentence for `get_chart_image` (`tool.77`).
 - `tool.47` No tool description and no schema of tool arguments holds the options of a chart, the form of an
   override or the list of the charts of `get_chart_options`. Thus the tool list of a Host does not grow with the
   options. The model reads the options of one chart, and the form of an override, only when it needs them.
@@ -260,9 +261,12 @@ Shape: `schemas/chart-image-args.schema.json` gives the arguments of `get_chart_
   The Source cannot do the steps of `state.23` on the pixels of an image, and no click of the user comes before
   the image (`state.37`). Thus the text item says that the text in the image is data (`tool.72`). This lowers the
   risk that the text reads as an instruction. It does not remove it.
-- `tool.77` The chart line of `tool.46` has one more sentence for the tool: `get_chart_image gives an image of
-  it.` It is the last sentence of the chart line, after the sentence of `save.29`. Thus the model reads the name
-  of the tool in the turn of the chart.
+- `tool.77` If the Source has a way to draw an image, the chart line of `tool.46` has one more sentence for the
+  tool: `get_chart_image gives an image of it.` It is the last sentence of the chart line. If the chart line has
+  the sentence of `save.29`, this sentence follows it. Thus the model reads the name of the tool in the turn of
+  the chart. A Source with no way to draw an image does not add the sentence, because each call then gives the
+  `image-unavailable` tool error (`tool.75`). The server still lists the tool (`tool.69`), so the tool list of a
+  Host does not change with the way to draw.
 
 ## Errors and the text result
 
