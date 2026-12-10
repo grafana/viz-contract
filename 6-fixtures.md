@@ -95,6 +95,12 @@ are in `fixtures/`, one directory for each set.
   One more set, `type-mismatch-none`, has the frames of `pick-strings-only` and a `type`. Its `result.json` is the
   `type-mismatch` tool error with `none` as `<charts>` (`tool.20`). A test makes sure that the three sets are
   present.
+- `fixtures.52` One `sankey-labels` set for edges that have their endpoints in labels (`tool.20`). `args.json` has
+  a Prometheus query and the `type` `sankey`. Each frame of `response.json` is one series: it has the fields
+  `Time` and `Value`, and the `Value` field has the labels `client` and `server`. No field has the name `source`
+  or `target`. Thus the frames fit the chart only by a `hasLabelName` condition of its `fits`, and `result.json`
+  is a tool result with the chart `sankey`, not the `type-mismatch` tool error. The set also has `spec.json`, and
+  a `state.json` with the state `ready`. A test makes sure that the set is present.
 - `fixtures.17` Sets for the chart options. Each one uses the `chart-options.json` of the set `options`. That file
   is an example with a few options of the time series chart and one option of the pie chart. It is not the file
   of a Renderer.

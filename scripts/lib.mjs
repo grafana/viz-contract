@@ -37,6 +37,7 @@ export function summary(results) {
       const type = f.data?.enums?.[i] ? 'string' : field.type || 'other';
       counts[type] = (counts[type] || 0) + 1;
       s[`hasFieldName.${String(field.name).toLowerCase()}`] = true;
+      for (const label of Object.keys(field.labels || {})) s[`hasLabelName.${label}`] = true;
       if (type !== 'time') return;
       hasTime = true;
       for (const v of f.data?.values?.[i] || []) {

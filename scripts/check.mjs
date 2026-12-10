@@ -642,6 +642,11 @@ const pickRuleOf = (set) => {
 const pickSets = sets.filter((s) => s.startsWith('pick-'));
 for (const r of rules) if (!pickSets.some((s) => pickRuleOf(s) === r.id)) fail('fixtures', `no pick set for the rule ${r.id}`);
 for (const s of ['pick-log-lines', 'pick-strings-only', 'type-mismatch-none']) if (!sets.includes(s)) fail('fixtures', `no set ${s} (fixtures.51)`);
+// The frames of the set sankey-labels fit sankey with no source field: only a label condition matches (fixtures.52).
+if (!sets.includes('sankey-labels')) fail('fixtures', 'no set sankey-labels (fixtures.52)');
+else if (summary(readJSON('fixtures/sankey-labels/response.json').body.results)['hasFieldName.source'] || readJSON('fixtures/sankey-labels/result.json').chart !== 'sankey') {
+  fail('fixtures', 'sankey-labels: a field has the name source, or the chart is not sankey (fixtures.52)');
+}
 // The cases of the set save-time-range (fixtures.30): the time range of a new dashboard and of the URL of a save.
 if (!sets.includes('save-time-range')) fail('fixtures', 'no set save-time-range (fixtures.30)');
 const rangeCases = sets.includes('save-time-range') ? readJSON('fixtures/save-time-range/time-range.json').cases : [];
