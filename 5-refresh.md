@@ -35,9 +35,9 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
 
 - `refresh.8` The App keeps the last tool arguments. The first ones come from the tool input that the Host gives to
   the App. A switch to an alternative does not change the last tool arguments, and a refresh for that alternative
-  does not change their `type`. Thus the `type` stays the `type` of the model (`refresh.20`). The App also keeps
-  who chose the chart on screen: the model (the arguments have `type`), the user (a switch to an alternative), or
-  the pick of the Source.
+  does not change their `type`. Thus, if the last tool arguments have a `type`, it stays the `type` of the model
+  (`refresh.20`). The App also keeps who chose the chart on screen: the model (the arguments have `type`), the
+  user (a switch to an alternative), or the pick of the Source.
 - `refresh.9` For a refresh, the App calls `render_grafana_app` through the Host with `toolName` `query_datasource`
   and the last tool arguments, with these changes:
   - If the model or the user chose the chart, `type` is the chart that the user sees. Thus that chart does not
