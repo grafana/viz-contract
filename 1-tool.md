@@ -234,7 +234,9 @@ Shape: `schemas/chart-image-args.schema.json` gives the arguments of `get_chart_
 - `tool.70` `chart` holds the tool arguments of the chart: the arguments of a `query_datasource` call, as the
   `chart` of `save_chart` (`save.31`). The schema gives `chart` as an object, and it gives no part of `chart`.
   Thus the tool list of a Host grows by a small amount only (`tool.47`). `chart` can have no `type`, because the
-  Source queries, and it then picks the chart (`tool.18`). The Source does not read the `dataLines` of `chart`.
+  Source queries, and it then picks the chart (`tool.18`). The Source does not read the `dataLines` or the
+  `debug` of `chart`. Thus the tool gives no data lines and no debug lines, also with a tool error (`tool.53`,
+  `tool.64`).
 - `tool.71` If the arguments do not validate against the schema of the tool, the Source returns a tool error with
   the validation message, as in `tool.4`. For example, a `detail` that is not `low` or `high`, or a `width`. This
   check comes before each tool error of `tool.75`, and the Source does not query. Then the Source makes the tool
@@ -386,8 +388,8 @@ The model can ask for a log of a call. A log costs tokens, so the Source gives i
   chart line (`tool.46`) and the data lines (`tool.53`), one debug line on each line, with no change. The notes
   follow. A debug line is not a note: `tool.30` does not change it, and `maxAppNotes` does not count it. The
   structured content does not change. A refresh (`refresh.9`) and the `chart` of a save (`save.31`) have the
-  argument as it is. `save_chart` does not use it. The result of a call of the App does not go to the model, so
-  the debug lines of a refresh cost no tokens.
+  argument as it is. `save_chart` and `get_chart_image` do not use it (`tool.70`). The result of a call of the
+  App does not go to the model, so the debug lines of a refresh cost no tokens.
 - `tool.61` A log entry is one line of text in logfmt: pairs of `<key>=<value>`, with one space between two
   pairs. It has no line break. It starts with these four keys, in this order: `ts=<time> level=<level>
   part=<part> msg=<text>`. More keys can follow.
