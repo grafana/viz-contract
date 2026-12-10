@@ -1,19 +1,10 @@
 {
-  "chart": "barchart",
+  "chart": "state-timeline",
   "panel": {
-    "type": "grafana-echartscartesian-panel",
-    "options": {
-      "seriesType": "bar"
-    }
+    "type": "grafana-echartsstatetimeline-panel",
+    "options": {}
   },
   "alternatives": [
-    {
-      "chart": "state-timeline",
-      "panel": {
-        "type": "grafana-echartsstatetimeline-panel",
-        "options": {}
-      }
-    },
     {
       "chart": "status-history",
       "panel": {

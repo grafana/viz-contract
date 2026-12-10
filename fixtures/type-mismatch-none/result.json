@@ -1,0 +1,9 @@
+{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "type-mismatch: timeseries needs a time field and number fields. Charts that fit: none."
+    }
+  ]
+}

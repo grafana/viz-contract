@@ -1,0 +1,38 @@
+{
+  "status": 200,
+  "body": {
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "fields": [
+                {
+                  "name": "name",
+                  "type": "string"
+                },
+                {
+                  "name": "tag",
+                  "type": "string"
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "v1",
+                  "v2"
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
