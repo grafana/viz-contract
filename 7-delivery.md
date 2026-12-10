@@ -260,6 +260,32 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     `destroy` (`renderer.94`).
   - The check calls `update` or `destroy` in the same task as `toImage`, and the promise does not reject
     (`renderer.94`).
+- `delivery.38` A CI check of the Renderer runs the test of `fixtures.48`. It also calls `toReport` for other
+  charts. It fails in these cases:
+  - A line of a chart report does not have a form of `renderer.104` to `renderer.108`, or the lines are not in
+    the order of `renderer.103`.
+  - A key of `<options>` is not a path of the chart in the `chart-options.json` of the Renderer, or its value
+    does not validate against the `schema` of the option, or its value is equal to the `default` of the option
+    (`renderer.104`).
+  - With the `prometheus-line` fixture, the chart report does not have `maxReportSeries` item lines and then
+    the `more not shown` line (`renderer.106`).
+  - The check hides one item with the legend, and it gives another item a color with the legend. The line of
+    the first item does not have `hidden`, the line of the second item does not have that color, or the count
+    line does not count one hidden item (`renderer.106`).
+  - With no `onRefresh`, the check zooms. The line of the time axis does not have the range of the zoom
+    (`renderer.105`).
+  - `<width>` or `<height>` of the plot line is 0, or it is more than the width or the height of `el`
+    (`renderer.107`).
+  - The promise does not reject with the `no-data` fixture, with the `error-all-queries-failed` fixture, or after
+    `destroy`. The check calls `update` or `destroy` in the same task as `toReport`, and the promise does not
+    reject (`renderer.110`).
+  - The check stops the frames of the page, so that no callback of `requestAnimationFrame` runs. The promise
+    does not settle (`renderer.110`).
+  - These cases are only for a Renderer that gives the pixels line (`renderer.108`). With the `report` set,
+    `<percent>` is 0, or the line has `changed` or `not changed` before the first `update`. After an `update`
+    with the same viz spec, the line does not end with `, not changed`. After an `update` with the viz spec of
+    `prometheus-line`, it does not end with `, changed`. The check hides each item with the legend, and
+    `<percent>` is not 0.
 - `delivery.33` This is a check for an App that can show Download image or Send image to chat (`state.28`). If
   the App shows a control only with a setting, the check turns the setting on. The check covers only the controls
   that the App can show. An App that can show none skips the check. A CI check of the App runs the test of

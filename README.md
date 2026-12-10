@@ -66,6 +66,7 @@ flowchart TB
 | Note | A text line that the Source gives to `render_grafana_app`, and that the model reads in the same turn (`tool.28`). Not a notice: the Renderer shows a notice in the chart (`state.7`) |
 | Chart line | The text line that names the chart of a tool result, and that the model reads in the same turn (`tool.46`). Not a note: `maxAppNotes` does not count it |
 | Data line | A text line with numbers of the data of a tool result: the count line, or the line of one number field. The Source gives the data lines only when the tool arguments have `dataLines` `true`, and the model reads them in the same turn (`tool.53`). Not a note: `maxAppNotes` does not count it |
+| Chart report | The text that the Renderer gives of the chart on screen: the options, the axes, the series, the legend and the plot area (`renderer.102`). The App adds it to the model context (`state.53`). Not the data lines: the Source gives them with no draw |
 | Log entry | One line of text in logfmt that says what a part did. It starts with the time, the level, the part and the message (`tool.61`). It has no value of a field of the data (`tool.62`) |
 | Debug line | A log entry of the Source in the text of a tool result. The Source gives the debug lines only when the tool arguments have `debug` `true`, and the model reads them in the same turn (`tool.60`). Not a note: `maxAppNotes` does not count it |
 | Debug report | The JSON file with the log entries of the App and of the Renderer, the tool arguments, the state and the viz spec. The App gives it to the user for a report of a problem, and not to the model (`state.47`, `state.52`) |
@@ -203,6 +204,7 @@ Renderer, pin a tagged version.
 | `chartImageHighWidthPx` | 672 | px | yes | Width of the image of get_chart_image with the detail high |
 | `chartImageHighHeightPx` | 420 | px | yes | Height of the image of get_chart_image with the detail high |
 | `chartImageTimeoutMs` | 30000 | ms | yes | Time that the Source waits for the draw of the image of get_chart_image |
+| `maxReportSeries` | 10 | series | yes | Most items that have a line in the chart report |
 | `deprecationDays` | 30 | days | yes | Shortest deprecation period of a change to a frozen interface |
 | `specVersion` | 1 | version | no | The viz spec version that this contract gives |
 | `coreVersion` | 12.3.0 | version | yes | The version of Grafana whose core panels the core panel map is written for. It is the pluginVersion of a core panel |

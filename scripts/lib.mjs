@@ -632,6 +632,34 @@ export function dataLines(args, results, constants) {
   return lines;
 }
 
+// The lines of report.json for a viz spec (fixtures.48): the axis lines, the series lines and the legend line of
+// its chart report (renderer.105 to renderer.107). undefined when the check cannot make them.
+// shortcut: the check knows the lines only of a chart with a legend, a time axis that shows data.range, and one
+// linear y axis with the min and the max of fieldConfig.defaults. Each item is a number field that the chart
+// shows, with a displayNameFromDS and the fixed color of a byFrameRefID override. Upgrade it when a set has
+// another chart, a hidden item or a zoom.
+export function reportLines(spec, constants) {
+  const { min, max, unit } = spec.panel.fieldConfig?.defaults ?? {};
+  const color = (refId) =>
+    spec.panel.fieldConfig?.overrides?.find((o) => o.matcher.id === 'byFrameRefID' && o.matcher.options === refId)?.properties.find((p) => p.id === 'color')?.value?.fixedColor;
+  const items = spec.panel.targets
+    .flatMap((t) => spec.data.results[t.refId]?.frames ?? [])
+    .flatMap((f) => f.schema.fields.map((field, i) => ({ field, color: color(f.schema.refId), points: f.data.values[i].filter((v) => v !== null).length })))
+    .filter(({ field }) => field.type === 'number');
+  if (typeof min !== 'number' || typeof max !== 'number') return undefined;
+  if (items.some(({ field, color }) => !field.config?.displayNameFromDS || !/^#[0-9A-F]{6}$/.test(color ?? ''))) return undefined;
+  const most = constants.maxReportSeries.value;
+  const [from, to] = [spec.data.range.from, spec.data.range.to].map((t) => new Date(t).toISOString());
+  return [
+    `Axis x: time, ${from} to ${to}`,
+    `Axis y: linear, ${dataNumberText(min)} to ${dataNumberText(max)}, unit ${unit === undefined ? 'null' : quotedValue(unit, constants)}`,
+    `Series: ${items.length} shown, 0 hidden`,
+    ...items.slice(0, most).map(({ field, color, points }) => `shown ${color} ${points} points: ${quotedValue(field.config.displayNameFromDS, constants)}`),
+    ...(items.length > most ? [`… ${items.length - most} more not shown`] : []),
+    'Legend: shown',
+  ];
+}
+
 export function messageText(request, spec, constants, patterns) {
   const quoted = (value) => quotedValue(value, constants);
   const { series, point } = request;

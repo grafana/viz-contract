@@ -19,6 +19,7 @@ are in `fixtures/`, one directory for each set.
 | `message.json` | `cases`: a list. Each case has a `description`, a `request` (a `MessageRequest`), the expected `text` of the message or `null`, and `renderer`. With `renderer` `true`, the Renderer must give the `request` for a point of `spec.json` | App, Renderer |
 | `image.json` | The expected values of the image controls for the chart of `spec.json`: `fileName` (the name of the downloaded file), `uri` (the `uri` of `ui/download-file`) and `text` (the text of the message) | App |
 | `query-message.json` | The expected `text` of the message of Explain query of `spec.json` (`state.39`) | App |
+| `report.json` | The expected lines of the chart report of `spec.json`: a list of text lines, with no options line, no plot line and no pixels line (`fixtures.48`) | Renderer |
 | `chart-options.json` | A `chart-options.json`, as the Renderer build writes it | Source |
 | `options-args.json` | The arguments of `get_chart_options` | Source |
 | `options-result.json` | The expected tool result of `get_chart_options` | Source |
@@ -318,6 +319,17 @@ are in `fixtures/`, one directory for each set.
 
   A check makes sure that `data-lines.json` follows from `args.json`, `response.json` and `result.json`, and
   that a set has the file only if its `args.json` has `dataLines` `true`.
+- `fixtures.48` One `report` set for the chart report (`renderer.102` to `renderer.110`). It has `spec.json`,
+  `state.json` and `report.json` only. The Renderer test draws `spec.json` and calls `toReport` in the state
+  `ready`. The lines of the chart report, without the options line, the plot line and the pixels line, must
+  equal `report.json`. The test does not compare the options line, because the options of a chart are data of
+  the Renderer (`version.13`). It does not compare the plot line and the pixels line, because they depend on
+  the fonts of the machine and on how the Renderer draws. The viz spec has a `min` and a `max` in
+  `fieldConfig.defaults`, and an override gives each series a fixed color. Thus the axis lines and the colors
+  do not depend on the range and on the palette that a Renderer picks. One series name has quotes, HTML text, a
+  line break and a character that does not show, and one is longer than `maxMessageValueChars`
+  (`renderer.109`). One field has a `null` value. A check makes sure that each line of `report.json`
+  follows from `spec.json`: the range of each axis, the unit, the colors, the points and the names.
 - `fixtures.43` Two sets for the debug lines (`tool.59` to `tool.64`). Each set has `args.json` with `debug`
   `true`, `meta.json`, `response.json` and `result.json`. The Source test of `fixtures.8` runs for the set.
   `result.json` does not have the debug lines, and no set has the expected debug lines, because a test does not

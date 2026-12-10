@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, dataLines, dataNumberText, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, queryControlShown, queryMessageText, read, readJSON, reportSpec, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
+import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, dataLines, dataNumberText, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, queryControlShown, queryMessageText, read, readJSON, reportLines, reportSpec, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
 import { generate, stale } from './generate.mjs';
 
 let failures = 0;
@@ -199,6 +199,11 @@ for (const set of sets) {
     if (JSON.stringify(result.alternatives.map((a) => a.chart)) !== JSON.stringify(alternatives)) {
       fail('fixtures', `${set}: alternatives are not the charts that fit (${alternatives.join(', ')})`);
     }
+  }
+  if (files['report.json']) {
+    const want = files['spec.json'] && reportLines(files['spec.json'], constants);
+    if (!want) fail('fixtures', `${set}/report.json: it needs a spec.json with a min, a max, and a name and a fixed color for each number field (fixtures.48)`);
+    else if (JSON.stringify(files['report.json']) !== JSON.stringify(want)) fail('fixtures', `${set}/report.json is not the axis lines, the series lines and the legend line of spec.json (fixtures.48)`);
   }
   const args = files['args.json'];
   // A set has data-lines.json only with dataLines true, and the file follows from the response (fixtures.42).
@@ -656,6 +661,7 @@ for (const [part, test] of [
 // The sets with a title of the data source, with no title and with a title that gives no name have an image.json (fixtures.4).
 for (const set of ['hostile-message', 'message-no-title', 'image-hidden-title']) if (!fs.existsSync(path.join(FIX, set, 'image.json'))) fail('fixtures', `no ${set}/image.json (fixtures.4)`);
 for (const set of ['hostile-message', 'message-no-title']) if (!fs.existsSync(path.join(FIX, set, 'query-message.json'))) fail('fixtures', `no ${set}/query-message.json (fixtures.4)`);
+if (!fs.existsSync(path.join(FIX, 'report', 'report.json'))) fail('fixtures', 'no report/report.json (fixtures.48)');
 // The cases of the set save-place (fixtures.39): the dashboard of the write of a save (save.61 to save.69).
 const placeFile = sets.includes('save-place') ? readJSON('fixtures/save-place/place.json') : undefined;
 if (!Array.isArray(placeFile?.cases) || !isText(placeFile.datasourceType)) fail('fixtures', 'no set save-place with a datasourceType and the cases of place.json (fixtures.39)');
