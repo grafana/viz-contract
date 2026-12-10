@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "get_chart_image arguments",
+  "description": "Get a PNG image of a chart of render_grafana_app. An image costs many tokens, so call it only to see how the chart looks.",
+  "type": "object",
+  "required": [
+    "chart"
+  ],
+  "properties": {
+    "chart": {
+      "type": "object",
+      "description": "The arguments of the query_datasource call of the chart."
+    },
+    "detail": {
+      "enum": [
+        "low",
+        "high"
+      ],
+      "default": "low",
+      "description": "Size of the image. high is larger and costs more tokens."
+    }
+  },
+  "additionalProperties": false,
+  "$comment": "Generated from schemas/chart-image-args.schema.json. Do not edit."
+}

@@ -32,6 +32,11 @@
       "pattern": "\\S",
       "description": "Title of a new notebook that gets the panel. Not with another target."
     },
+    "note": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Optional Markdown text about the chart, for example what it shows. The notebook gets it as a text cell above the panel. Needs notebookUid or notebookTitle."
+    },
     "chart": {
       "type": "object",
       "description": "The arguments of the query_datasource call of the chart, with its type.",
@@ -76,6 +81,20 @@
       "properties": {
         "notebookTitle": false
       }
+    },
+    "note": {
+      "anyOf": [
+        {
+          "required": [
+            "notebookUid"
+          ]
+        },
+        {
+          "required": [
+            "notebookTitle"
+          ]
+        }
+      ]
     }
   },
   "additionalProperties": false

@@ -13,6 +13,7 @@ are in `fixtures/`, one directory for each set.
 | `meta.json` | The clock of the set: `now` and `capturedAt`, in epoch milliseconds | Source, App |
 | `result.json` | The expected tool result, or the expected tool error | Source, App |
 | `data-lines.json` | The expected data lines: a list of text lines | Source |
+| `debug-report.json` | The expected debug report, with no values of the fields. A test does not compare `renderer` and `entries` | App |
 | `spec.json` | The expected viz spec | App, Renderer |
 | `state.json` | The expected state, error and notices of `onState` | Renderer |
 | `message.json` | `cases`: a list. Each case has a `description`, a `request` (a `MessageRequest`), the expected `text` of the message or `null`, and `renderer`. With `renderer` `true`, the Renderer must give the `request` for a point of `spec.json` | App, Renderer |
@@ -21,6 +22,8 @@ are in `fixtures/`, one directory for each set.
 | `chart-options.json` | A `chart-options.json`, as the Renderer build writes it | Source |
 | `options-args.json` | The arguments of `get_chart_options` | Source |
 | `options-result.json` | The expected tool result of `get_chart_options` | Source |
+| `image-args.json` | The arguments of `get_chart_image` | Source |
+| `image-result.json` | The expected result of `get_chart_image` with no `data` in its image item, or the expected tool error | Source |
 | `retry-args.json` | The expected tool arguments of the second call of a refresh | App |
 | `save-args.json` | The arguments of `save_chart` | Source, App |
 | `grafana.json` | The answers of the fake Grafana to a save: `read` for the read of the dashboard, and `write` for the write of the dashboard. An answer is `ok`, `conflict`, `forbidden` or `not-found`. The file can also have `version`: the version of the fake Grafana, or `null` when the Source cannot read it | Source |
@@ -81,7 +84,7 @@ are in `fixtures/`, one directory for each set.
 - `fixtures.6` One pick set for each rule of `registry/pick.json`. It has the frames and the expected chart name. A
   test makes sure that each rule has a set.
 - `fixtures.7` One `type-mismatch` set. Its `result.json` is the expected tool error.
-- `fixtures.49` Two pick sets for frames that do not fit the chart of the rule (`tool.68`). Their arguments have
+- `fixtures.51` Two pick sets for frames that do not fit the chart of the rule (`tool.68`). Their arguments have
   no `type`. The frames of each one match only the last rule of `pick.json`, and they do not fit its chart:
   - `pick-log-lines`: a time field and a string field. Two charts fit. The chart is the first of them, and the
     other one is the alternative.
@@ -275,16 +278,19 @@ are in `fixtures/`, one directory for each set.
   `generateName` in its `metadata`, as Grafana does. The test also fails if that write has a `name`
   (`save.76`). The value of `generateName` is free, so the test does not compare it.
 
-  The Source picks the name of the element of the saved panel (`save.72`). The test finds it: it is the one
-  element of the notebook of the write that `notebook` does not have. The name must have the form of `save.72`.
-  The test then replaces that name with the name of the new element of `saved`, in `elements` and in the item
-  of the layout. After that, the notebook of the write must equal `saved` (`save.72` to `save.76`). The test
+  The Source picks the name of the element of the saved panel (`save.72`). With a `note` in `args`, it also
+  picks the name of the element of the save note (`save.82`). The test finds them: they are the elements of the
+  notebook of the write that `notebook` does not have. One is a panel, and with a `note` one more is a `Cell`.
+  Each name must have the form of its rule. The test then replaces each name with the name of the new element
+  of `saved` that has the same `kind`, in `elements` and in the item of the layout. After that, the notebook of
+  the write must equal `saved` (`save.72` to `save.76`, `save.82`). The test
   compares only `apiVersion`, `kind` and `spec`, and the `name` and the `resourceVersion` of `metadata` if
   `saved` has a `metadata`. The `panel` of the result must have the `id` and the `type` of the saved panel
   (`save.42`), and no `inCollapsedRow` (`save.77`). The cases cover these parts:
   - A notebook that exists, with an element that is not a panel, and with a panel that is not the last cell
     (`save.72`, `save.73`).
   - A new notebook (`save.76`).
+  - A save note, in a notebook that exists and in a new notebook (`save.81`, `save.82`).
   - A relative time range and a duration, which the saved panel does not keep. A time range with two epoch
     times, and a time range with one epoch time, which the saved panel keeps (`save.74`).
 
@@ -322,6 +328,36 @@ are in `fixtures/`, one directory for each set.
 
   A check makes sure that `data-lines.json` follows from `args.json`, `response.json` and `result.json`, and
   that a set has the file only if its `args.json` has `dataLines` `true`.
+- `fixtures.43` Two sets for the debug lines (`tool.59` to `tool.64`). Each set has `args.json` with `debug`
+  `true`, `meta.json`, `response.json` and `result.json`. The Source test of `fixtures.8` runs for the set.
+  `result.json` does not have the debug lines, and no set has the expected debug lines, because a test does not
+  compare their text (`tool.61`). The Source must give one or more debug lines to `render_grafana_app`, and
+  `maxDebugLines` at most. Each debug line must start with the four keys of `tool.61`, with the `part` `source`.
+  No debug line is longer than `maxDebugLineChars`, and no debug line has a line break (`tool.63`). No debug
+  line of the set `debug` has the text of a value of the number field of `response.json`, as `JSON.stringify`
+  writes it (`tool.62`). Each of these values has four digits after the decimal point. Thus a time or a count
+  in a debug line does not equal one of them by chance. For each other set of `fixtures.8`, the Source must give
+  no debug lines. Thus the sets with no `debug` test a call that does not ask for them. The sets are:
+  - `debug`: the query of the set `epoch-range`, with `debug` `true` and with other values of the number field.
+    The set also has `debug-report.json` (`fixtures.44`).
+  - `debug-error`: the response of `pick-single-value-frames`, with a `type` that does not fit. The result is
+    the `type-mismatch` tool error, and the Source must still give debug lines (`tool.64`).
+
+  A check makes sure that one set with `debug` `true` has a tool result, and that one has a tool error. It also
+  makes sure that each value of the number field of the set `debug` has four digits after the decimal point.
+- `fixtures.49` Five sets for `get_chart_image`. Each set has `image-args.json` and `image-result.json` only.
+  - `image` and `image-high`: a call that gives an image. The `chart` of `image-args.json` is the `args.json` of
+    the set `prometheus-line`. `image` has no `detail`, and `image-high` has the `detail` `high`.
+    `image-result.json` is the result of `tool.72`, and its text has the size of that `detail` (`tool.74`). Its
+    image item has no `data`. No set has an expected PNG, because the contract does not say how the Source draws
+    the image (`tool.73`).
+  - `image-unavailable`, `image-no-chart` and `image-timeout`: the tool errors of `tool.75`. The name of a set is
+    the code of its tool error, and `image-result.json` is that tool error. The set has no `detail`. The `chart`
+    is the `args.json` of the set `prometheus-line`. In `image-no-chart`, it is the `args.json` of the set
+    `no-data`.
+
+  A check makes sure that the two files of each set follow from the `args.json` of its `chart`, from
+  `states.json` and from the constants. Thus a set with a wrong `detail` fails the check.
 
 ## Conformance tests
 
@@ -344,6 +380,18 @@ are in `fixtures/`, one directory for each set.
   the chart of that set. Thus the test answers the second call with the `result.json` of the set
   `prometheus-line`. The viz spec of the `update` must equal the `spec.json` of that set with one more field: a
   `notices` list that has only the `options-dropped` notice (`refresh.19`).
+- `fixtures.47` The App test gives the `args.json` and the `result.json` of the set `options` to the App. The user
+  picks the alternative `barchart`, and the Renderer asks for a refresh with the cause `refresh`. The tool
+  arguments of the call must equal `args.json` with the `type` `barchart`, with no `options` and with no
+  `fieldConfig` (`refresh.9`, `refresh.20`). The test runs this refresh two times, with these answers:
+  - A tool error of `refresh.11`. Then the user picks the chart of `result.json` again, and the Renderer asks for
+    a refresh. The tool arguments of that call must equal `args.json`, because the App keeps the options.
+  - A tool result. The test makes it from the `result.json` of the set `prometheus-line`, which has the same
+    query: the `chart` and the `panel` of that result change places with the `chart` and the `panel` of its
+    alternative `barchart`. Thus the tool result is the answer of the Source to the call. Then the user picks
+    the alternative that has the chart of the `type` of `args.json`, and the Renderer asks for a refresh. The
+    tool arguments of that call must equal `args.json` with no `options` and with no `fieldConfig`, because the
+    App removed them.
 - `fixtures.32` For a set of `fixtures.31`, the Source test gives `save-args.json` to `save_chart`. The
   Source uses the `chart-options.json` of the set `options`, as in `fixtures.18`. A fake Grafana gives the answer
   `read` of `grafana.json` to the read of the dashboard, and the answer `write` to the write of the dashboard.
@@ -380,6 +428,13 @@ are in `fixtures/`, one directory for each set.
   message before the user uses the control of `save.53`. Then it must send one message. The text must be the
   `save-chart` pattern of `messages.json`, and its `<arguments>` must be JSON with no white space that equals
   `save-args.json` (`save.54`). Thus the text of each set is not longer than `maxSaveMessageChars`.
+- `fixtures.46` This test is for an App that can show the Save control, as the test of `fixtures.33`. The App
+  test gives the `args.json` and the `result.json` of the set `options` to the App, with a `save` whose
+  `available` is `true` in that tool result. The user picks the alternative `barchart` and saves the chart. The
+  `chart` of the call of `save_chart` must equal `args.json` with the `type` `barchart`, with no `options` and
+  with no `fieldConfig`. The test answers the call with a tool error of `save.52`, so the form stays open. Then
+  the user picks the chart of `result.json` again and saves the chart. The `chart` of that call must equal
+  `args.json` (`refresh.20`, `save.48`).
 - `fixtures.9` The App test gives `args.json` and `result.json` to the App. The viz spec must equal `spec.json`.
 - `fixtures.37` In the test of `fixtures.9`, an App that can show the Save control (`save.46`) must show the
   control if `result.json` has a `save` whose `available` is `true` (`save.58`), and the chart that the user
@@ -435,6 +490,30 @@ are in `fixtures/`, one directory for each set.
   `uri` (`state.31`, `state.32`). The text of the `ui/message` must equal `text` (`state.35`). `fileName` is the
   name of the file that a Host takes from `uri`. No set has an expected PNG, so the test does not compare the
   image.
+- `fixtures.44` This test is for an App that can show Download debug report (`state.46`). For a set with
+  `debug-report.json`, the App test shows a chart whose last tool arguments are `args.json` and whose tool result
+  is `result.json`. The Host of the test has the `hostInfo` and the `hostCapabilities` of `debug-report.json`.
+  The user clicks Download debug report, and does not click Include data values. The report of the
+  `ui/download-file` must validate against `schemas/debug-report.schema.json`. Its `hostInfo`,
+  `hostCapabilities`, `args`, `state`, `spec` and `dataValues` must equal those of `debug-report.json`. The test
+  does not compare `renderer` and `entries`. But no entry of the report has the text of a value of the number
+  field of `spec.json`, as `JSON.stringify` writes it (`tool.62`, `fixtures.43`). The `args.json` of the set has
+  `debug` `true`, so the test also makes sure that this tool argument does not turn Include data values on
+  (`state.49`). A check makes sure that `debug-report.json` validates against its schema, that its `args`,
+  `state` and `spec` follow from `args.json`, `state.json` and `spec.json` (`state.48`), and that none of its
+  `entries` has such a value.
 - `fixtures.45` This test is for an App that can show Explain query (`state.38`). For a set with
   `query-message.json`, the App test draws `spec.json`, and the user clicks the control. The text of the
   `ui/message` must equal `text` (`state.39`). Thus the text of each set is not longer than `maxQueryMessageChars`.
+- `fixtures.50` For a set of `fixtures.49`, the Source test gives `image-args.json` to `get_chart_image`. The fake
+  `/api/ds/query` answers with the `response.json` of the set that gives the `chart`, and the clock is the
+  `meta.json` of that set.
+  - `image` and `image-high`: this test is for a Source that can draw an image. The tool result must have two
+    items and no structured content. The first item must equal the text item of `image-result.json`
+    (`tool.72`, `tool.76`). The second item must have the `type` `image` and the `mimeType` `image/png`, and its
+    `data` must be a PNG as base64. The test reads the width and the height of the PNG from the PNG. They must
+    be the width and the height of the text (`tool.74`). Thus a draw with a device pixel ratio that is not 1
+    fails the test. The test does not compare the image.
+  - The other sets: the tool result must equal `image-result.json`. In `image-unavailable`, the Source of the
+    test has no way to draw an image, and the fake must get no request. In `image-timeout`, the draw of the test
+    does not end. The test can move its clock by `chartImageTimeoutMs`.

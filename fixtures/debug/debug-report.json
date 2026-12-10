@@ -1,0 +1,100 @@
+{
+  "renderer": {
+    "version": "0.0.0",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "contractVersion": "0.0.0"
+  },
+  "hostInfo": {
+    "name": "test-host",
+    "version": "1.0.0"
+  },
+  "hostCapabilities": {
+    "downloadFile": {}
+  },
+  "args": {
+    "datasourceUid": "lgtm-prometheus",
+    "queries": [
+      {
+        "refId": "A",
+        "expr": "sum by (handler) (rate(grafana_http_request_duration_seconds_count[5m]))",
+        "legendFormat": "{{handler}}",
+        "format": "time_series"
+      }
+    ],
+    "from": 1790352577294,
+    "to": 1790353477294,
+    "unit": "reqps",
+    "debug": true
+  },
+  "state": {
+    "state": "ready",
+    "notices": []
+  },
+  "spec": {
+    "specVersion": 1,
+    "timeRange": {
+      "from": 1790352577294,
+      "to": 1790353477294
+    },
+    "panel": {
+      "type": "grafana-echartscartesian-panel",
+      "options": {
+        "seriesType": "line"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        }
+      },
+      "datasource": {
+        "uid": "lgtm-prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (handler) (rate(grafana_http_request_duration_seconds_count[5m]))",
+          "legendFormat": "{{handler}}",
+          "format": "time_series"
+        }
+      ]
+    },
+    "data": {
+      "range": {
+        "from": 1790352577294,
+        "to": 1790353477294
+      },
+      "capturedAt": 1790353477806,
+      "results": {
+        "A": {
+          "status": 200,
+          "frames": [
+            {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time",
+                  "valueCount": 16
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "handler": "/api/ds/query"
+                  },
+                  "valueCount": 16
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "dataValues": false,
+  "entries": [
+    "ts=2026-09-25T16:24:37.810Z level=debug part=app msg=\"host capabilities\" downloadFile=true",
+    "ts=2026-09-25T16:24:37.842Z level=debug part=renderer msg=\"draw\" panel=grafana-echartscartesian-panel frames=1",
+    "ts=2026-09-25T16:24:37.901Z level=info part=app msg=\"final state\" state=ready"
+  ]
+}

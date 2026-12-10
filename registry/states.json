@@ -113,6 +113,21 @@
       "code": "save-no-notebooks",
       "when": "The target of save_chart is a notebook, and the version of the Grafana of save_chart is older than notebookVersion",
       "message": "Grafana <version> is older than <notebookVersion>, and a save to a notebook needs that version or a newer version. The chart is not saved."
+    },
+    {
+      "code": "image-unavailable",
+      "when": "The Source has no way to draw the image of get_chart_image",
+      "message": "This server cannot make an image of a chart."
+    },
+    {
+      "code": "image-no-chart",
+      "when": "The chart of get_chart_image is in the state no-data or error",
+      "message": "The chart shows no data or an error, so it has no image."
+    },
+    {
+      "code": "image-timeout",
+      "when": "The draw of the image of get_chart_image does not end in chartImageTimeoutMs",
+      "message": "The image was not ready in time."
     }
   ],
   "refresh": [
