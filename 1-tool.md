@@ -313,3 +313,22 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
 
   Thus the data lines are the count line, at most `maxDataLines` field lines, and the `more not shown` line when
   the Source left some out.
+
+## An annotation of the model
+
+The model can add an annotation to Grafana. mcp-grafana already has a tool for this, so the contract gives no
+tool. The user adds an annotation from the chart (`renderer.49`).
+
+- `tool.59` The model adds an annotation with the `create_annotation` tool of mcp-grafana. The contract gives no
+  second tool, because the tool list of a Host has each tool in each conversation (`tool.47`).
+  `create_annotation` is not a tool of the Source, and it has no App. The server lists it by its own rules. Its
+  description, its arguments, its tool errors and the other parts of its result are not in this contract. Thus
+  the contract has no schema, no row of `states.json` and no fixture set for it, and the chart line (`tool.46`)
+  does not name it.
+- `tool.60` No chart shows an annotation of `create_annotation`, also after a refresh. The Source does not query
+  the annotations of Grafana (`future.md`), so `data.annotations` (`spec.12`) does not have the annotation. It is
+  not a saved annotation (`renderer.63`), because the App did not save it.
+- `tool.61` When `render_grafana_app` lists `query_datasource` (`tool.1`, `tool.2`), the result of
+  `create_annotation` has one more text item after its other content: `The charts of this conversation do not
+  show the annotation.` Thus the model does not tell the user that a chart shows the annotation. This sentence
+  is the one part of the result that the contract gives.
