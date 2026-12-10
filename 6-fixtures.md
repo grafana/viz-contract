@@ -81,11 +81,12 @@ are in `fixtures/`, one directory for each set.
 - `fixtures.6` One pick set for each rule of `registry/pick.json`. It has the frames and the expected chart name. A
   test makes sure that each rule has a set.
 - `fixtures.7` One `type-mismatch` set. Its `result.json` is the expected tool error.
-- `fixtures.49` Two pick sets for the `pick-mismatch` tool error (`tool.68`). Their arguments have no `type`. The
-  frames of each one match only the last rule of `pick.json`, and they do not fit its chart. Thus their
-  `result.json` is the expected tool error, and not a chart name (`fixtures.6`):
-  - `pick-log-lines`: a time field and a string field. Two charts fit.
-  - `pick-strings-only`: two string fields. No chart fits, so `<charts>` is `none`.
+- `fixtures.49` Two pick sets for frames that do not fit the chart of the rule (`tool.68`). Their arguments have
+  no `type`. The frames of each one match only the last rule of `pick.json`, and they do not fit its chart:
+  - `pick-log-lines`: a time field and a string field. Two charts fit. The chart is the first of them, and the
+    other one is the alternative.
+  - `pick-strings-only`: two string fields. No chart fits. Thus `result.json` is the `pick-mismatch` tool error,
+    and not a chart name (`fixtures.6`).
 
   One more set, `type-mismatch-none`, has the frames of `pick-strings-only` and a `type`. Its `result.json` is the
   `type-mismatch` tool error with `none` as `<charts>` (`tool.20`). A test makes sure that the three sets are

@@ -187,9 +187,12 @@ for (const set of sets) {
   if (files['response.json'] && result) {
     const s = summary(files['response.json'].body.results);
     const type = files['args.json']?.type;
-    const chart = type ?? rules.find((r) => matches(s, r.when)).chart;
-    const row = charts.find((c) => c.name === chart);
     const fitting = charts.filter((c) => fits(s, c)).map((c) => c.name);
+    const ruleChart = rules.find((r) => matches(s, r.when)).chart;
+    // With rows, a chart of the rule that does not fit gives way to the first chart that fits (tool.68).
+    const pick = s.rowCountTotal > 0 && !fitting.includes(ruleChart) && fitting.length ? fitting[0] : ruleChart;
+    const chart = type ?? pick;
+    const row = charts.find((c) => c.name === chart);
     // Frames with rows that do not fit the chart give a mismatch tool error, and no other frames do (tool.19, tool.20, tool.68).
     const code = type ? 'type-mismatch' : 'pick-mismatch';
     const values = { chart, dataShape: row?.dataShape, charts: fitting.join(', ') || 'none' };

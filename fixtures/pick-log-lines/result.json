@@ -1,9 +1,67 @@
 {
-  "isError": true,
-  "content": [
+  "chart": "state-timeline",
+  "panel": {
+    "type": "grafana-echartsstatetimeline-panel",
+    "options": {}
+  },
+  "alternatives": [
     {
-      "type": "text",
-      "text": "pick-mismatch: With no type, the chart is barchart. It needs number fields, with a string or time field for the categories. Charts that fit: state-timeline, status-history."
+      "chart": "status-history",
+      "panel": {
+        "type": "grafana-echartsstatushistory-panel",
+        "options": {}
+      }
     }
-  ]
+  ],
+  "data": {
+    "range": {
+      "from": 1790349877294,
+      "to": 1790353477294
+    },
+    "capturedAt": 1790353477806,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "fields": [
+                {
+                  "name": "timestamp",
+                  "type": "time"
+                },
+                {
+                  "name": "body",
+                  "type": "string"
+                }
+              ],
+              "meta": {
+                "type": "log-lines",
+                "typeVersion": [
+                  0,
+                  0
+                ]
+              }
+            },
+            "data": {
+              "values": [
+                [
+                  1727740800000,
+                  1727740860000,
+                  1727740920000,
+                  1727740980000
+                ],
+                [
+                  "a",
+                  "b",
+                  "c",
+                  "d"
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
 }

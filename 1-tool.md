@@ -77,13 +77,15 @@ Renderer build reads `chart-types.json` (`delivery.16`).
   `<dataShape>` is the `dataShape` of the chart. `<charts>` lists the charts that fit, in the order of
   `chart-types.json`. If no chart fits, `<charts>` is `none`.
 - `tool.68` If the frames have rows and the model gave no `type`, the Source checks the `fits` list of the chart of
-  the pick. If no condition of the list matches, the Source returns the `pick-mismatch` tool error of
-  `states.json`. `<chart>` is the chart of the pick, and `<dataShape>` is its `dataShape`. `<charts>` is as in
-  `tool.20`. For example: `pick-mismatch: With no type, the chart is barchart. It needs number fields, with a
-  string or time field for the categories. Charts that fit: state-timeline, status-history.` Thus the model reads
-  in the same turn (`tool.25`) that the chart of the pick cannot draw the frames, and the App does not draw a
-  chart that shows only an error. In a refresh, `pick-mismatch` is another tool error (`refresh.11`), also when it
-  comes from the second call of `refresh.10`.
+  the rule (`tool.18`). If no condition of the list matches, the chart of the pick is not the chart of the rule.
+  It is the first chart of `chart-types.json` whose `fits` matches the frames. Thus the App does not draw a chart
+  that shows only an error, the user has a chart and its alternatives with no second call of the model, and the
+  chart line gives that chart to the model (`tool.46`). If no chart fits, the Source returns the `pick-mismatch`
+  tool error of `states.json`. `<chart>` is the chart of the rule, and `<dataShape>` is its `dataShape`. For
+  example: `pick-mismatch: No chart fits the data. The default chart, barchart, needs number fields, with a string
+  or time field for the categories.` Thus the model reads in the same turn (`tool.25`) what the frames lack, and
+  it can change the query. In a refresh, `pick-mismatch` is another tool error (`refresh.11`), also when it comes
+  from the second call of `refresh.10`.
 - `tool.21` `chart` is the chart of `type`, or the chart of the pick.
 - `tool.22` `panel.type` is the `panel` of the chart row, and `panel.options` is its `options`. If the arguments
   have a `unit`, `panel.fieldConfig.defaults.unit` is that unit.
