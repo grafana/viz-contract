@@ -42,6 +42,7 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
 | `chart-options.json` | Internal |
 | Viz spec | Internal. Frozen when the Renderer loads from a CDN |
 | Renderer API | Internal. Frozen when the Renderer loads from a CDN |
+| Debug report | Internal |
 | Saved panel JSON | Provisional until the first tagged mcp-grafana release that contains `save_chart`. Frozen from that release |
 | Saved panel of a notebook | Provisional |
 

@@ -8,7 +8,7 @@ export const read = (rel) => fs.readFileSync(path.join(CONTRACT, rel), 'utf8');
 export const readJSON = (rel) => JSON.parse(read(rel));
 export const json = (value) => JSON.stringify(value, null, 2) + '\n';
 
-export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-args', 'chart-options', 'chart-image-args', 'tool-result', 'save-chart-args', 'save-chart-result', 'saved-panel', 'viz-spec', 'registry'];
+export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-args', 'chart-options', 'chart-image-args', 'tool-result', 'save-chart-args', 'save-chart-result', 'saved-panel', 'viz-spec', 'debug-report', 'registry'];
 
 // The summary of the frames and the matcher of the condition rule language (schemas/registry.schema.json).
 const FIELD_TYPES = ['time', 'number', 'string', 'boolean', 'trace', 'geo', 'enum', 'other', 'frame', 'nestedFrames'];
@@ -520,6 +520,22 @@ export function imageValues(spec, constants, patterns) {
     uri: `file:///${encodeURIComponent(name)}.png`,
     text: patterns.find((p) => p.code === 'chart-image').message.replace(/<(\w+)>/g, (_, key) => values[key]),
   };
+}
+
+// The spec of a default debug report (state.48): in place of each frame, its refId, and the name, the type, the
+// labels and the number of values of each field. With frames that it cannot read, the spec has no data.
+const reportFrame = (f) => ({
+  ...(f.schema.refId === undefined ? {} : { refId: f.schema.refId }),
+  fields: f.schema.fields.map((x, i) => ({ name: x.name, type: x.type, ...(x.labels ? { labels: x.labels } : {}), valueCount: f.data.values[i].length })),
+});
+export function reportSpec(spec) {
+  try {
+    const results = Object.entries(spec.data.results).map(([key, r]) => [key, r.frames ? { ...r, frames: r.frames.map(reportFrame) } : r]);
+    return { ...spec, data: { ...spec.data, results: Object.fromEntries(results) } };
+  } catch {
+    const { data, ...rest } = spec;
+    return rest;
+  }
 }
 
 // The strings of a JSON value: each key and each string value.

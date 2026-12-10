@@ -100,6 +100,10 @@
     "dataLines": {
       "type": "boolean",
       "description": "With true, the result also lists each number field of the data: its points, nulls, min, max and last value in row order."
+    },
+    "debug": {
+      "type": "boolean",
+      "description": "With true, the result also has log lines that say what the tool did with the arguments, to find the cause of a problem."
     }
   },
   "dependentRequired": {
