@@ -319,16 +319,21 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
 The model can add an annotation to Grafana. mcp-grafana already has a tool for this, so the contract gives no
 tool. The user adds an annotation from the chart (`renderer.49`).
 
-- `tool.59` The model adds an annotation with the `create_annotation` tool of mcp-grafana. The contract gives no
+- `tool.78` The model adds an annotation with the `create_annotation` tool of mcp-grafana. The contract gives no
   second tool, because the tool list of a Host has each tool in each conversation (`tool.47`).
   `create_annotation` is not a tool of the Source, and it has no App. The server lists it by its own rules. Its
   description, its arguments, its tool errors and the other parts of its result are not in this contract. Thus
   the contract has no schema, no row of `states.json` and no fixture set for it, and the chart line (`tool.46`)
   does not name it.
-- `tool.60` No chart shows an annotation of `create_annotation`, also after a refresh. The Source does not query
-  the annotations of Grafana (`future.md`), so `data.annotations` (`spec.12`) does not have the annotation. It is
-  not a saved annotation (`renderer.63`), because the App did not save it.
-- `tool.61` When `render_grafana_app` lists `query_datasource` (`tool.1`, `tool.2`), the result of
+- `tool.79` A call of `create_annotation` by the model adds no annotation to a chart, also after a refresh. The
+  Source does not query the annotations of Grafana (`future.md`), so `data.annotations` (`spec.12`) does not have
+  the annotation. It is not a saved annotation (`renderer.63`), because the App did not call `setAnnotated` for
+  it. How the App saves the annotation of the user is not in this contract (`renderer.65`), so an App can save
+  it with `create_annotation`. The chart then shows that annotation as a saved annotation, because the App
+  calls `setAnnotated`.
+- `tool.80` When `render_grafana_app` lists `query_datasource` (`tool.1`, `tool.2`), the result of
   `create_annotation` has one more text item after its other content: `The charts of this conversation do not
-  show the annotation.` Thus the model does not tell the user that a chart shows the annotation. This sentence
+  show the annotation.` Thus the model does not tell the user that a chart shows the annotation. The result of a
+  call of the App has the sentence too. The App does not read the sentence, and the result of a call of the App
+  does not go to the model (`tool.53`). Thus the sentence changes nothing for a save of the App. This sentence
   is the one part of the result that the contract gives.

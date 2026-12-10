@@ -48,7 +48,7 @@ specified.
    manifest and the `chart-options.json` of that Renderer, and it checks them as in `tool.48` and `tool.49`.
 7. Annotations. The chart shows the annotations of the query range. Then `data.annotations` can also have a saved
    annotation (`renderer.63`), and the Renderer must not draw it two times. A chart then also shows an annotation
-   of `create_annotation` (`tool.60`), and the sentence of `tool.61` changes.
+   of `create_annotation` (`tool.79`), and the sentence of `tool.80` changes.
 8. Edit the chart. The user changes the options of the chart in the App, for example with an options pane.
 9. Transformations. The Renderer runs the Grafana transformations of a panel.
 10. Model guidance for queries. The model can read the query rules of each data source when it needs them.
