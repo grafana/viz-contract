@@ -38,6 +38,7 @@ flowchart TB
 | --------- | ---- | -- | ----- |
 | Tool arguments | Model | Source | [1-tool.md](1-tool.md), `schemas/query-datasource-args.schema.json` |
 | Chart options | Renderer build, Model | Source | [1-tool.md](1-tool.md), [7-delivery.md](7-delivery.md), `schemas/chart-options.schema.json`, `schemas/chart-options-args.schema.json`, `schemas/field-config.schema.json` |
+| Chart image | Model | Source | [1-tool.md](1-tool.md), `schemas/chart-image-args.schema.json` |
 | Tool result | Source | App | [1-tool.md](1-tool.md), `schemas/tool-result.schema.json` |
 | Viz spec | App | Renderer | [2-viz-spec.md](2-viz-spec.md), `schemas/viz-spec.schema.json` |
 | Renderer API | App | Renderer | [3-renderer.md](3-renderer.md), `renderer-api.d.ts` |
@@ -196,6 +197,11 @@ Renderer, pin a tagged version.
 | `maxImageSidePx` | 2000 | px | yes | Longest side of the image of the chart |
 | `imageTimeoutMs` | 60000 | ms | yes | Time that the App waits for the answer of the Host to a download of the image of the chart |
 | `maxImageNameChars` | 60 | characters | yes | Longest name of the file of the image of the chart, without .png |
+| `chartImageLowWidthPx` | 448 | px | yes | Width of the image of get_chart_image with the detail low |
+| `chartImageLowHeightPx` | 280 | px | yes | Height of the image of get_chart_image with the detail low |
+| `chartImageHighWidthPx` | 672 | px | yes | Width of the image of get_chart_image with the detail high |
+| `chartImageHighHeightPx` | 420 | px | yes | Height of the image of get_chart_image with the detail high |
+| `chartImageTimeoutMs` | 30000 | ms | yes | Time that the Source waits for the draw of the image of get_chart_image |
 | `deprecationDays` | 30 | days | yes | Shortest deprecation period of a change to a frozen interface |
 | `specVersion` | 1 | version | no | The viz spec version that this contract gives |
 | `coreVersion` | 12.3.0 | version | yes | The version of Grafana whose core panels the core panel map is written for. It is the pluginVersion of a core panel |

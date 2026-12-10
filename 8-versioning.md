@@ -35,8 +35,10 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
 | Tool arguments | Provisional until the first tagged mcp-grafana release that contains the Source. Frozen from that release |
 | Arguments of `get_chart_options` | The promise of the tool arguments |
 | Arguments of `save_chart` | Provisional until the first tagged mcp-grafana release that contains `save_chart`. Frozen from that release |
+| Arguments of `get_chart_image` | Provisional until the first tagged mcp-grafana release that contains `get_chart_image`. Frozen from that release |
 | Tool result | Internal |
 | Result of `save_chart` | Internal |
+| Result of `get_chart_image` | Internal |
 | `chart-options.json` | Internal |
 | Viz spec | Internal. Frozen when the Renderer loads from a CDN |
 | Renderer API | Internal. Frozen when the Renderer loads from a CDN |
