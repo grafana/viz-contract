@@ -709,7 +709,13 @@ else {
     if (!placed.some(test)) fail('fixtures', `no save-place case with ${part} (fixtures.39)`);
   }
 }
-// The cases of the set save-notebook (fixtures.40): the notebook of the write of a save (save.70 to save.76).
+// A note needs a notebook as the target (save.81).
+for (const [target, valid] of [[{ notebookUid: 'a' }, true], [{ notebookTitle: 'a' }, true], [{ dashboardUid: 'a' }, false], [{ title: 'a' }, false], [{}, false]]) {
+  if (ajv.getSchema('save-chart-args.schema.json')({ ...target, note: 'a', chart: { type: 'timeseries' } }) !== valid) {
+    fail('schemas', `save-chart-args: a note with the target ${JSON.stringify(target)} must ${valid ? '' : 'not '}validate (save.81)`);
+  }
+}
+// The cases of the set save-notebook (fixtures.40): the notebook of the write of a save (save.70 to save.76, save.82).
 const notebookCases = sets.includes('save-notebook') ? readJSON('fixtures/save-notebook/notebook.json').cases : undefined;
 if (!Array.isArray(notebookCases) || !isText(placeFile?.datasourceType)) fail('fixtures', 'no set save-notebook with the cases of notebook.json (fixtures.40)');
 else {
@@ -732,15 +738,20 @@ else {
     }
     // The Source picks the name of the element (save.72). The case gives it: the element of saved that the notebook does not have.
     const added = Object.keys(c.saved?.spec?.elements ?? {}).filter((k) => !Object.hasOwn(c.notebook?.spec.elements ?? {}, k));
-    if (added.length !== 1 || !/^panel-[a-z0-9]{6}$/.test(added[0])) return fail('fixtures', `${name}: saved needs one new element, with a name of save.72`);
+    // With a note, the Source also picks the name of the save note (save.82).
+    const panelName = added.find((k) => /^panel-[a-z0-9]{6}$/.test(k));
+    const note = c.args.note === undefined ? undefined : { name: added.find((k) => /^cell-[a-z0-9]{6}$/.test(k)), text: c.args.note };
+    if (!panelName || added.length !== (note ? 2 : 1) || (note && !note.name)) {
+      return fail('fixtures', `${name}: saved needs one new element with a name of save.72, and with a note one more with a name of save.82`);
+    }
     const range = saveTimeRange(chart, saveNow, constants).dashboard;
     const queryOptions = notebookQueryOptions(range, chart);
     const { panel } = savedPanel(chart, charts.find((x) => x.name === chart.type), coreOf(chart.type), chartOptionsFile, constants.coreVersion.value, placeFile.datasourceType);
-    const want = saveToDashboard(c.notebook ?? newNotebook(c.args.notebookTitle, range), panel, constants, { name: added[0], queryOptions });
-    if (canonical(c.saved) !== canonical(want.dashboard)) return fail('fixtures', `${name}: saved is not the notebook of save.72 to save.76:\n${JSON.stringify(want.dashboard)}`);
-    if (!panelSchema(c.saved.spec.elements[added[0]])) fail('fixtures', `${name}: the saved panel does not validate: ${errorText(panelSchema)}`);
+    const want = saveToDashboard(c.notebook ?? newNotebook(c.args.notebookTitle, range), panel, constants, { name: panelName, queryOptions, note });
+    if (canonical(c.saved) !== canonical(want.dashboard)) return fail('fixtures', `${name}: saved is not the notebook of save.72 to save.76 and save.82:\n${JSON.stringify(want.dashboard)}`);
+    if (!panelSchema(c.saved.spec.elements[panelName])) fail('fixtures', `${name}: the saved panel does not validate: ${errorText(panelSchema)}`);
     // The saved panel of a dashboard has no time range (save.21), so the dashboard form must refuse one.
-    if (Object.keys(queryOptions).length && dashboardSchema(c.saved.spec.elements[added[0]])) fail('fixtures', `${name}: a saved panel with a time range validates as the saved panel of a dashboard (save.21)`);
+    if (Object.keys(queryOptions).length && dashboardSchema(c.saved.spec.elements[panelName])) fail('fixtures', `${name}: a saved panel with a time range validates as the saved panel of a dashboard (save.21)`);
     // epochs is the number of the from and the to of the chart that are epoch milliseconds (save.74).
     saved.push({ ...c, chart, kept: Object.keys(queryOptions).length > 0, epochs: [chart.from, chart.to].filter(isEpoch).length });
   });
@@ -750,6 +761,8 @@ else {
     ['a notebook that exists, with an element that is not a panel', (c) => c.notebook && Object.values(c.notebook.spec.elements).some((e) => e.kind !== 'Panel')],
     ['a notebook that exists, with a panel that is not the last cell', (c) => c.notebook && Object.values(c.notebook.spec.elements).some((e) => e.kind === 'Panel') && lastCell(c.notebook).kind !== 'Panel'],
     ['a new notebook', (c) => !c.notebook],
+    ['a save note in a notebook that exists', (c) => c.notebook && c.args.note !== undefined],
+    ['a save note in a new notebook', (c) => !c.notebook && c.args.note !== undefined],
     ['a time range with two epoch times, which the saved panel keeps', (c) => c.kept && c.epochs === 2],
     ['a time range with one epoch time, which the saved panel keeps', (c) => c.kept && c.epochs === 1],
     ['a relative time range, which the saved panel does not keep', (c) => !c.kept && !isDuration(c.chart.from) && !isDuration(c.chart.to)],

@@ -267,16 +267,19 @@ are in `fixtures/`, one directory for each set.
   `generateName` in its `metadata`, as Grafana does. The test also fails if that write has a `name`
   (`save.76`). The value of `generateName` is free, so the test does not compare it.
 
-  The Source picks the name of the element of the saved panel (`save.72`). The test finds it: it is the one
-  element of the notebook of the write that `notebook` does not have. The name must have the form of `save.72`.
-  The test then replaces that name with the name of the new element of `saved`, in `elements` and in the item
-  of the layout. After that, the notebook of the write must equal `saved` (`save.72` to `save.76`). The test
+  The Source picks the name of the element of the saved panel (`save.72`). With a `note` in `args`, it also
+  picks the name of the element of the save note (`save.82`). The test finds them: they are the elements of the
+  notebook of the write that `notebook` does not have. One is a panel, and with a `note` one more is a `Cell`.
+  Each name must have the form of its rule. The test then replaces each name with the name of the new element
+  of `saved` that has the same `kind`, in `elements` and in the item of the layout. After that, the notebook of
+  the write must equal `saved` (`save.72` to `save.76`, `save.82`). The test
   compares only `apiVersion`, `kind` and `spec`, and the `name` and the `resourceVersion` of `metadata` if
   `saved` has a `metadata`. The `panel` of the result must have the `id` and the `type` of the saved panel
   (`save.42`), and no `inCollapsedRow` (`save.77`). The cases cover these parts:
   - A notebook that exists, with an element that is not a panel, and with a panel that is not the last cell
     (`save.72`, `save.73`).
   - A new notebook (`save.76`).
+  - A save note, in a notebook that exists and in a new notebook (`save.81`, `save.82`).
   - A relative time range and a duration, which the saved panel does not keep. A time range with two epoch
     times, and a time range with one epoch time, which the saved panel keeps (`save.74`).
 

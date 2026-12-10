@@ -1,9 +1,10 @@
 {
   "cases": [
     {
-      "description": "a notebook that exists, with a panel and a text cell. The largest ID is 7, and the panel is not the last cell. The time range of the chart is relative, so the saved panel keeps no time range. The chart has a title",
+      "description": "a notebook that exists, with a panel and a text cell. The largest ID is 7, and the panel is not the last cell. The time range of the chart is relative, so the saved panel keeps no time range. The chart has a title. The arguments have a note, so the save note is the cell before the saved panel",
       "args": {
         "notebookUid": "save-notebook",
+        "note": "The job `api` lost targets after the 07:00 deployment.\n\nCompare with **Targets up**.",
         "chart": {
           "datasourceUid": "lgtm-prometheus",
           "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }],
@@ -91,6 +92,7 @@
               }
             },
             "cell-1": { "kind": "Cell", "spec": { "content": { "kind": "Markdown", "spec": { "text": "## Summary\nLatency increased after the 07:00 deployment." } } } },
+            "cell-t5r2w8": { "kind": "Cell", "spec": { "content": { "kind": "Markdown", "spec": { "text": "The job `api` lost targets after the 07:00 deployment.\n\nCompare with **Targets up**." } } } },
             "panel-k3x9qz": {
               "kind": "Panel",
               "spec": {
@@ -133,6 +135,7 @@
               "cells": [
                 { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-1" }, "source": "user" } },
                 { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "cell-1" }, "source": "user" } },
+                { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "cell-t5r2w8" }, "source": "assistant" } },
                 { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-k3x9qz" }, "source": "assistant" } }
               ]
             }
@@ -371,6 +374,76 @@
               "cells": [
                 { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "cell-1" }, "source": "user" } },
                 { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-d2f8h1" }, "source": "assistant" } }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "a new notebook, and arguments with a note. The notebook has the save note and then the saved panel. The time range of the chart is relative, so the saved panel keeps no time range",
+      "args": {
+        "notebookTitle": "Deployment check",
+        "note": "## Targets after the deployment\nEach job has all its targets.",
+        "chart": {
+          "datasourceUid": "lgtm-prometheus",
+          "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }],
+          "from": "now-1h",
+          "to": "now",
+          "type": "timeseries",
+          "title": "Up by job"
+        }
+      },
+      "saved": {
+        "apiVersion": "dashboard.grafana.app/v2beta1",
+        "kind": "Notebook",
+        "spec": {
+          "title": "Deployment check",
+          "timeSettings": { "from": "now-1h", "to": "now" },
+          "elements": {
+            "cell-h6j3p9": { "kind": "Cell", "spec": { "content": { "kind": "Markdown", "spec": { "text": "## Targets after the deployment\nEach job has all its targets." } } } },
+            "panel-v8c2x4": {
+              "kind": "Panel",
+              "spec": {
+                "id": 1,
+                "title": "Up by job",
+                "description": "",
+                "links": [],
+                "data": {
+                  "kind": "QueryGroup",
+                  "spec": {
+                    "queries": [
+                      {
+                        "kind": "PanelQuery",
+                        "spec": {
+                          "refId": "A",
+                          "hidden": false,
+                          "query": { "kind": "DataQuery", "group": "prometheus", "version": "v0", "datasource": { "name": "lgtm-prometheus" }, "spec": { "expr": "up", "legendFormat": "{{job}}" } }
+                        }
+                      }
+                    ],
+                    "transformations": [],
+                    "queryOptions": {}
+                  }
+                },
+                "vizConfig": {
+                  "kind": "VizConfig",
+                  "group": "timeseries",
+                  "version": "12.3.0",
+                  "spec": {
+                    "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
+                    "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] }
+                  }
+                }
+              }
+            }
+          },
+          "layout": {
+            "kind": "NotebookLayout",
+            "spec": {
+              "cells": [
+                { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "cell-h6j3p9" }, "source": "assistant" } },
+                { "kind": "NotebookLayoutItem", "spec": { "element": { "kind": "ElementReference", "name": "panel-v8c2x4" }, "source": "assistant" } }
               ]
             }
           }

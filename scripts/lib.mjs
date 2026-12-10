@@ -409,7 +409,7 @@ export const notebookQueryOptions = (range, chart) => (isEpoch(chart.from) || is
 // is in a collapsed row (save.63 to save.68, save.79). dashboard is the dashboard of the read, or a new
 // dashboard. It has the v2 schema when it has a spec. panel is the panel of savedPanel. For a notebook (save.72,
 // save.73), dashboard is the notebook, and cell has the name of the element that the Source picked and its
-// queryOptions.
+// queryOptions. With a save note (save.82), cell also has note: the name of its element and its text.
 export function saveToDashboard(dashboard, panel, constants, cell) {
   const out = structuredClone(dashboard);
   const width = constants.savedPanelWidth.value;
@@ -455,7 +455,13 @@ export function saveToDashboard(dashboard, panel, constants, cell) {
   };
   // A notebook has an ordered list of cells. The saved panel is the new last cell (save.73).
   if (out.spec.layout.kind === 'NotebookLayout') {
-    out.spec.layout.spec.cells.push({ kind: 'NotebookLayoutItem', spec: { element, source: 'assistant' } });
+    const item = (name) => ({ kind: 'NotebookLayoutItem', spec: { element: { kind: 'ElementReference', name }, source: 'assistant' } });
+    // The save note is a text cell directly before the saved panel (save.82).
+    if (cell?.note) {
+      elements[cell.note.name] = { kind: 'Cell', spec: { content: { kind: 'Markdown', spec: { text: cell.note.text } } } };
+      out.spec.layout.spec.cells.push(item(cell.note.name));
+    }
+    out.spec.layout.spec.cells.push(item(element.name));
     return { dashboard: out, id, inCollapsedRow: false };
   }
   // The layout of the last row or tab, until the layout is a grid or an auto grid (save.67).
