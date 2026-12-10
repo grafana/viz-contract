@@ -34,15 +34,19 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
 ## The App
 
 - `refresh.8` The App keeps the last tool arguments. The first ones come from the tool input that the Host gives to
-  the App. The App also keeps who chose the chart on screen: the model (the arguments have `type`), the user (a
-  switch to an alternative), or the pick of the Source.
+  the App. A switch to an alternative does not change the last tool arguments, and a refresh for that alternative
+  does not change their `type`. Thus, if the last tool arguments have a `type`, it stays the `type` of the model
+  (`refresh.20`). The App also keeps who chose the chart on screen: the model (the arguments have `type`), the
+  user (a switch to an alternative), or the pick of the Source.
 - `refresh.9` For a refresh, the App calls `render_grafana_app` through the Host with `toolName` `query_datasource`
   and the last tool arguments, with these changes:
   - If the model or the user chose the chart, `type` is the chart that the user sees. Thus that chart does not
     change under the user. If the pick of the Source chose the chart, the arguments have no `type`, and the Source
     picks again.
-  - For the cause `timeRange`, `from` and `to` are the values of the `RefreshRequest`. The App keeps these arguments
-    as the new last tool arguments.
+  - For the cause `timeRange`, `from` and `to` are the values of the `RefreshRequest`. The App keeps this `from`
+    and this `to` in the last tool arguments.
+  - If the chart that the user sees is not the chart of the `type` of the last tool arguments, the call has no
+    `options` and no `fieldConfig` (`refresh.20`).
 - `refresh.10` If the call gives the `type-mismatch` tool error, the App calls `render_grafana_app` again with no
   `type`. It draws the chart of the result. If that chart is not the old chart, the App adds the `chart-changed`
   notice to the viz spec of this refresh only. The App knows the error by the code at the start of the text
@@ -57,11 +61,17 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
   is the `id` of the `RefreshRequest` of the call.
 - `refresh.12` If the call gives a tool result, the App makes a new viz spec (`spec.1` to `spec.8`, `spec.15`,
   `spec.17`) and calls `update`.
-- `refresh.18` `options` and `fieldConfig` belong to the chart of `type` (`tool.36`). When the user switches to an
-  alternative, the App removes them from the last tool arguments. The second call of `refresh.10` has no `type`,
-  so it also has no `options` and no `fieldConfig`. Thus a chart never gets the options of another chart. If the
-  user then switches back to the chart of the model, that chart does not get its options again, because the App
-  does not keep them.
+- `refresh.20` `options` and `fieldConfig` belong to the chart of `type` (`tool.36`). When the user switches to an
+  alternative, the App keeps them in the last tool arguments. For a refresh (`refresh.9`) and for a save
+  (`save.48`), the App leaves them out of the call if the chart that the user sees is not the chart of the `type`
+  of the last tool arguments. The second call of `refresh.10` has no `type`, so it also has no `options` and no
+  `fieldConfig`. Thus a chart never gets the options of another chart. If the user switches back to the chart of
+  the model, that chart shows its options again (`spec.2`), and a refresh or a save has them. If the App calls
+  `update` for the tool result of a refresh call that had no `options` and no `fieldConfig` (`refresh.12`), no
+  panel of that result has options of the arguments (`tool.41`). The App then removes them from the last tool
+  arguments. The App does not remove them for a tool result that it does not draw, for example the result of an
+  older `RefreshRequest` (`refresh.14`), because the chart on screen can still show them. Thus a refresh and a
+  save have the options that the user sees.
 - `refresh.14` The App answers the last `RefreshRequest` only. If the call of an older `RefreshRequest` ends, the
   App does not call `update` for it. `update` has no `id`, so the Renderer cannot ignore an old result. A result of
   the last `RefreshRequest` after `refreshTimeoutMs` is not old. The App calls `update` for it (`refresh.15`).
