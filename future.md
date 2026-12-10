@@ -3,12 +3,10 @@
 These items are not specified yet. The list is in priority order. An item gets its own rules when it is
 specified.
 
-1. An image for the model. The model gets a PNG image of the chart on demand, also with a Host that cannot show
-   the App. See https://github.com/grafana/viz-contract/issues/141.
-2. Send the chart to the chat. The App sends a message about the chart, or about a series or a range, to the
+1. Send the chart to the chat. The App sends a message about the chart, or about a series or a range, to the
    conversation with `ui/message` of MCP Apps. A message about a point (`renderer.30`, `state.20`) and a message
    with an image of the chart (`state.35`) are specified. See https://github.com/grafana/viz-contract/issues/17.
-3. The saved panel. `save_chart` saves the chart to a Grafana dashboard as its core panel (`save.59`). These
+2. The saved panel. `save_chart` saves the chart to a Grafana dashboard as its core panel (`save.59`). These
    parts of a save are not specified:
    - A save of the panel of the chart. A saved core panel does not have each option of the chart (`save.5`),
      and a chart with no core panel cannot be saved (`save.7`). A Grafana that has the panel plugin of the chart
@@ -38,21 +36,21 @@ specified.
      notebook over the stored notebook, and that notebook does not have the saved panel (`save.75`). Grafana
      adds a panel to an open notebook through the open tab. A Source cannot do that, and the save rules do not
      prevent the loss.
-4. Open a dashboard panel. The App draws a panel of an existing dashboard from its panel JSON.
-5. Visualization suggestions. The core Grafana visualization suggestions replace `pick.json`, and the pick moves to
+3. Open a dashboard panel. The App draws a panel of an existing dashboard from its panel JSON.
+4. Visualization suggestions. The core Grafana visualization suggestions replace `pick.json`, and the pick moves to
    the App.
-6. Load the Renderer from a CDN. The App loads the Renderer at run time. The viz spec and the Renderer API then
+5. Load the Renderer from a CDN. The App loads the Renderer at run time. The viz spec and the Renderer API then
    become frozen. The App then also loads the `icons.json` of that Renderer (`delivery.9`), and fills the icon
    cache from it (`renderer.15`). Thus an older App gets the icons of a newer Renderer. `icons.json` then needs a
    hash, as the bundle has in `delivery.6`, because its SVG goes into the DOM. The Source then also needs the
    manifest and the `chart-options.json` of that Renderer, and it checks them as in `tool.48` and `tool.49`.
-7. Annotations. The chart shows the annotations of the query range. Then `data.annotations` can also have a saved
+6. Annotations. The chart shows the annotations of the query range. Then `data.annotations` can also have a saved
    annotation (`renderer.63`), and the Renderer must not draw it two times. A chart then also shows an annotation
    of `create_annotation` (`tool.79`), and the sentence of `tool.80` changes.
-8. Edit the chart. The user changes the options of the chart in the App, for example with an options pane.
-9. Transformations. The Renderer runs the Grafana transformations of a panel.
-10. Model guidance for queries. The model can read the query rules of each data source when it needs them.
-11. A regular expression matcher for overrides. An override finds its fields with a pattern, as `byRegexp` of
+7. Edit the chart. The user changes the options of the chart in the App, for example with an options pane.
+8. Transformations. The Renderer runs the Grafana transformations of a panel.
+9. Model guidance for queries. The model can read the query rules of each data source when it needs them.
+10. A regular expression matcher for overrides. An override finds its fields with a pattern, as `byRegexp` of
     Grafana does. The Source must then make sure that the pattern compiles in the browser, and that it cannot make
     the browser slow (`tool.40`).
 
