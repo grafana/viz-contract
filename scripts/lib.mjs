@@ -8,7 +8,7 @@ export const read = (rel) => fs.readFileSync(path.join(CONTRACT, rel), 'utf8');
 export const readJSON = (rel) => JSON.parse(read(rel));
 export const json = (value) => JSON.stringify(value, null, 2) + '\n';
 
-export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-args', 'chart-options', 'chart-image-args', 'tool-result', 'save-chart-args', 'save-chart-result', 'saved-panel', 'viz-spec', 'registry'];
+export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-args', 'chart-options', 'chart-image-args', 'tool-result', 'save-chart-args', 'save-chart-result', 'saved-panel', 'viz-spec', 'debug-report', 'registry'];
 
 // The summary of the frames and the matcher of the condition rule language (schemas/registry.schema.json).
 const FIELD_TYPES = ['time', 'number', 'string', 'boolean', 'trace', 'geo', 'enum', 'other', 'frame', 'nestedFrames'];
@@ -409,7 +409,7 @@ export const notebookQueryOptions = (range, chart) => (isEpoch(chart.from) || is
 // is in a collapsed row (save.63 to save.68, save.79). dashboard is the dashboard of the read, or a new
 // dashboard. It has the v2 schema when it has a spec. panel is the panel of savedPanel. For a notebook (save.72,
 // save.73), dashboard is the notebook, and cell has the name of the element that the Source picked and its
-// queryOptions.
+// queryOptions. With a save note (save.82), cell also has note: the name of its element and its text.
 export function saveToDashboard(dashboard, panel, constants, cell) {
   const out = structuredClone(dashboard);
   const width = constants.savedPanelWidth.value;
@@ -455,7 +455,13 @@ export function saveToDashboard(dashboard, panel, constants, cell) {
   };
   // A notebook has an ordered list of cells. The saved panel is the new last cell (save.73).
   if (out.spec.layout.kind === 'NotebookLayout') {
-    out.spec.layout.spec.cells.push({ kind: 'NotebookLayoutItem', spec: { element, source: 'assistant' } });
+    const item = (name) => ({ kind: 'NotebookLayoutItem', spec: { element: { kind: 'ElementReference', name }, source: 'assistant' } });
+    // The save note is a text cell directly before the saved panel (save.82).
+    if (cell?.note) {
+      elements[cell.note.name] = { kind: 'Cell', spec: { content: { kind: 'Markdown', spec: { text: cell.note.text } } } };
+      out.spec.layout.spec.cells.push(item(cell.note.name));
+    }
+    out.spec.layout.spec.cells.push(item(element.name));
     return { dashboard: out, id, inCollapsedRow: false };
   }
   // The layout of the last row or tab, until the layout is a grid or an auto grid (save.67).
@@ -514,6 +520,22 @@ export function imageValues(spec, constants, patterns) {
     uri: `file:///${encodeURIComponent(name)}.png`,
     text: patterns.find((p) => p.code === 'chart-image').message.replace(/<(\w+)>/g, (_, key) => values[key]),
   };
+}
+
+// The spec of a default debug report (state.48): in place of each frame, its refId, and the name, the type, the
+// labels and the number of values of each field. With frames that it cannot read, the spec has no data.
+const reportFrame = (f) => ({
+  ...(f.schema.refId === undefined ? {} : { refId: f.schema.refId }),
+  fields: f.schema.fields.map((x, i) => ({ name: x.name, type: x.type, ...(x.labels ? { labels: x.labels } : {}), valueCount: f.data.values[i].length })),
+});
+export function reportSpec(spec) {
+  try {
+    const results = Object.entries(spec.data.results).map(([key, r]) => [key, r.frames ? { ...r, frames: r.frames.map(reportFrame) } : r]);
+    return { ...spec, data: { ...spec.data, results: Object.fromEntries(results) } };
+  } catch {
+    const { data, ...rest } = spec;
+    return rest;
+  }
 }
 
 // The strings of a JSON value: each key and each string value.

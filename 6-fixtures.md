@@ -13,6 +13,7 @@ are in `fixtures/`, one directory for each set.
 | `meta.json` | The clock of the set: `now` and `capturedAt`, in epoch milliseconds | Source, App |
 | `result.json` | The expected tool result, or the expected tool error | Source, App |
 | `data-lines.json` | The expected data lines: a list of text lines | Source |
+| `debug-report.json` | The expected debug report, with no values of the fields. A test does not compare `renderer` and `entries` | App |
 | `spec.json` | The expected viz spec | App, Renderer |
 | `state.json` | The expected state, error and notices of `onState` | Renderer |
 | `message.json` | `cases`: a list. Each case has a `description`, a `request` (a `MessageRequest`), the expected `text` of the message or `null`, and `renderer`. With `renderer` `true`, the Renderer must give the `request` for a point of `spec.json` | App, Renderer |
@@ -267,16 +268,19 @@ are in `fixtures/`, one directory for each set.
   `generateName` in its `metadata`, as Grafana does. The test also fails if that write has a `name`
   (`save.76`). The value of `generateName` is free, so the test does not compare it.
 
-  The Source picks the name of the element of the saved panel (`save.72`). The test finds it: it is the one
-  element of the notebook of the write that `notebook` does not have. The name must have the form of `save.72`.
-  The test then replaces that name with the name of the new element of `saved`, in `elements` and in the item
-  of the layout. After that, the notebook of the write must equal `saved` (`save.72` to `save.76`). The test
+  The Source picks the name of the element of the saved panel (`save.72`). With a `note` in `args`, it also
+  picks the name of the element of the save note (`save.82`). The test finds them: they are the elements of the
+  notebook of the write that `notebook` does not have. One is a panel, and with a `note` one more is a `Cell`.
+  Each name must have the form of its rule. The test then replaces each name with the name of the new element
+  of `saved` that has the same `kind`, in `elements` and in the item of the layout. After that, the notebook of
+  the write must equal `saved` (`save.72` to `save.76`, `save.82`). The test
   compares only `apiVersion`, `kind` and `spec`, and the `name` and the `resourceVersion` of `metadata` if
   `saved` has a `metadata`. The `panel` of the result must have the `id` and the `type` of the saved panel
   (`save.42`), and no `inCollapsedRow` (`save.77`). The cases cover these parts:
   - A notebook that exists, with an element that is not a panel, and with a panel that is not the last cell
     (`save.72`, `save.73`).
   - A new notebook (`save.76`).
+  - A save note, in a notebook that exists and in a new notebook (`save.81`, `save.82`).
   - A relative time range and a duration, which the saved panel does not keep. A time range with two epoch
     times, and a time range with one epoch time, which the saved panel keeps (`save.74`).
 
@@ -314,6 +318,23 @@ are in `fixtures/`, one directory for each set.
 
   A check makes sure that `data-lines.json` follows from `args.json`, `response.json` and `result.json`, and
   that a set has the file only if its `args.json` has `dataLines` `true`.
+- `fixtures.43` Two sets for the debug lines (`tool.59` to `tool.64`). Each set has `args.json` with `debug`
+  `true`, `meta.json`, `response.json` and `result.json`. The Source test of `fixtures.8` runs for the set.
+  `result.json` does not have the debug lines, and no set has the expected debug lines, because a test does not
+  compare their text (`tool.61`). The Source must give one or more debug lines to `render_grafana_app`, and
+  `maxDebugLines` at most. Each debug line must start with the four keys of `tool.61`, with the `part` `source`.
+  No debug line is longer than `maxDebugLineChars`, and no debug line has a line break (`tool.63`). No debug
+  line of the set `debug` has the text of a value of the number field of `response.json`, as `JSON.stringify`
+  writes it (`tool.62`). Each of these values has four digits after the decimal point. Thus a time or a count
+  in a debug line does not equal one of them by chance. For each other set of `fixtures.8`, the Source must give
+  no debug lines. Thus the sets with no `debug` test a call that does not ask for them. The sets are:
+  - `debug`: the query of the set `epoch-range`, with `debug` `true` and with other values of the number field.
+    The set also has `debug-report.json` (`fixtures.44`).
+  - `debug-error`: the response of `pick-single-value-frames`, with a `type` that does not fit. The result is
+    the `type-mismatch` tool error, and the Source must still give debug lines (`tool.64`).
+
+  A check makes sure that one set with `debug` `true` has a tool result, and that one has a tool error. It also
+  makes sure that each value of the number field of the set `debug` has four digits after the decimal point.
 - `fixtures.49` Five sets for `get_chart_image`. Each set has `image-args.json` and `image-result.json` only.
   - `image` and `image-high`: a call that gives an image. The `chart` of `image-args.json` is the `args.json` of
     the set `prometheus-line`. `image` has no `detail`, and `image-high` has the `detail` `high`.
@@ -459,6 +480,18 @@ are in `fixtures/`, one directory for each set.
   `uri` (`state.31`, `state.32`). The text of the `ui/message` must equal `text` (`state.35`). `fileName` is the
   name of the file that a Host takes from `uri`. No set has an expected PNG, so the test does not compare the
   image.
+- `fixtures.44` This test is for an App that can show Download debug report (`state.46`). For a set with
+  `debug-report.json`, the App test shows a chart whose last tool arguments are `args.json` and whose tool result
+  is `result.json`. The Host of the test has the `hostInfo` and the `hostCapabilities` of `debug-report.json`.
+  The user clicks Download debug report, and does not click Include data values. The report of the
+  `ui/download-file` must validate against `schemas/debug-report.schema.json`. Its `hostInfo`,
+  `hostCapabilities`, `args`, `state`, `spec` and `dataValues` must equal those of `debug-report.json`. The test
+  does not compare `renderer` and `entries`. But no entry of the report has the text of a value of the number
+  field of `spec.json`, as `JSON.stringify` writes it (`tool.62`, `fixtures.43`). The `args.json` of the set has
+  `debug` `true`, so the test also makes sure that this tool argument does not turn Include data values on
+  (`state.49`). A check makes sure that `debug-report.json` validates against its schema, that its `args`,
+  `state` and `spec` follow from `args.json`, `state.json` and `spec.json` (`state.48`), and that none of its
+  `entries` has such a value.
 - `fixtures.45` This test is for an App that can show Explain query (`state.38`). For a set with
   `query-message.json`, the App test draws `spec.json`, and the user clicks the control. The text of the
   `ui/message` must equal `text` (`state.39`). Thus the text of each set is not longer than `maxQueryMessageChars`.
