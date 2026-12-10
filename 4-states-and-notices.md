@@ -237,14 +237,17 @@ The user can download one file to attach to a report of a problem. Shape: `schem
 - `state.48` By default, the `spec` of the report has no values of the fields. In place of each frame, it has an
   object with the `refId` of the frame, if the frame has one, and with `fields`. For each field of the frame,
   `fields` gives the `name`, the `type`, the `labels`, if the field has them, and `valueCount`: the number of the
-  values of the field. The label values stay, because the query in `args` already names such values. If the App
-  cannot read the frames of the viz spec, for example because the viz spec is not correct, the `spec` of the
-  report has no `data`.
+  values of the field. The label values stay, because a reader of the report needs them to tell the fields
+  apart. They come from the response, and the query does not always name them. Thus the App tells the user
+  about them before the download (`state.50`). If the App cannot read the frames of the viz spec, for example
+  because the viz spec is not correct, the `spec` of the report has no `data`.
 - `state.49` The App shows an Include data values control with Download debug report. It is off for each new
   report. Only an action of the user in the App turns it on. No tool argument, no tool result and no message of
   the Host turns it on. With the control on, the `spec` of the report is the viz spec with no change.
 - `state.50` Before the download, the App tells the user that the file has the query, and names and labels of
-  the data source. With Include data values on, it also tells the user that the file has the values of the data.
+  the data source, with the label values. A label value can name a host, a namespace or a customer. Thus the
+  user can decide if the file can go into a public issue. With Include data values on, the App also tells the
+  user that the file has the values of the data.
 - `state.51` If the `hostCapabilities` of the Host have `downloadFile`, the App sends one `ui/download-file` of
   MCP Apps with one embedded resource. The resource has the `mimeType` `application/json`, the report as `text`,
   and the `uri` `file:///grafana-chart-debug-report.json`. If the Host has no `downloadFile`, or if it answers
