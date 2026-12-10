@@ -88,10 +88,10 @@ Renderer build reads `chart-types.json` (`delivery.16`).
   that shows only an error, the user has a chart and its alternatives with no second call of the model, and the
   chart line gives that chart to the model (`tool.46`). If no chart fits, the Source returns the `pick-mismatch`
   tool error of `states.json`. `<chart>` is the chart of the rule, and `<dataShape>` is its `dataShape`. For
-  example: `pick-mismatch: No chart fits the data. The default chart, barchart, needs number fields, with a string
-  or time field for the categories.` Thus the model reads in the same turn (`tool.25`) what the frames lack, and
-  it can change the query. In a refresh, `pick-mismatch` is another tool error (`refresh.11`), also when it comes
-  from the second call of `refresh.10`.
+  example: `pick-mismatch: No chart fits the data. With no type, the chart is barchart, and it needs number
+  fields, with a string or time field for the categories.` Thus the model reads in the same turn (`tool.25`) what
+  the frames lack, and it can change the query. In a refresh, `pick-mismatch` is another tool error
+  (`refresh.11`), also when it comes from the second call of `refresh.10`.
 - `tool.21` `chart` is the chart of `type`, or the chart of the pick.
 - `tool.22` `panel.type` is the `panel` of the chart row, and `panel.options` is its `options`. If the arguments
   have a `unit`, `panel.fieldConfig.defaults.unit` is that unit.
