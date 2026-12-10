@@ -69,7 +69,10 @@ placeholder.
   handle (`renderer.96`), after the final state of the draw. The text item of `state.15` then has the chart
   report after its other text, from a new line. If the promise rejects, the App sends the model context with no
   chart report. The model gets the chart report in this way only. Thus it gets no chart report in the turn of
-  the tool call (`state.17`), and none for a first draw that is `ready` with no notices (`state.16`).
+  the tool call (`state.17`), and none for a first draw that is `ready` with no notices (`state.16`). A zoom or
+  a pan with no `onRefresh`, and a change of a legend override, are not cases of `state.14`, so the App sends no
+  model context for them. Thus the model gets the zoom and the legend overrides of the chart report only if the
+  App sends model context after them, for a case of `state.14`.
 
 ## Messages to the chat
 

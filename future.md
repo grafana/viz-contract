@@ -53,7 +53,8 @@ specified.
     Grafana does. The Source must then make sure that the pattern compiles in the browser, and that it cannot make
     the browser slow (`tool.40`).
 11. The chart report on demand. The model gets the chart report (`renderer.96`) only in the model context
-    (`state.42`): in a later turn, and not on each Host. Two ways can give it when the model asks. A tool that
+    (`state.42`): in a later turn, and not on each Host. It gets no new chart report when the user zooms, pans
+    or changes a legend override. Two ways can give it when the model asks. A tool that
     the App gives needs a Host that gives the tools of an App to the model. A tool of the server that returns
     the last chart report needs a server that keeps state between calls. See
     https://github.com/grafana/viz-contract/issues/163.
