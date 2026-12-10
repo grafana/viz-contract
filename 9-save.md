@@ -487,8 +487,10 @@ Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the 
 - `save.81` The arguments of a save to a notebook can have a `note`: the save note. It is text of the model
   about the chart, for example why the chart is in the notebook, or what the chart shows. A notebook has the
   chart and not the conversation, so the save note keeps that text with the saved panel. The save note is
-  Markdown, as each text cell of a notebook is. It must have a character that is not white space, and the
-  schema gives no maximum length. Arguments with a `note` and with no `notebookUid` or `notebookTitle` do not
+  Markdown, as each text cell of a notebook is. It must have a character that is not white space. The contract
+  gives no maximum length for it, because Grafana gives the limit. Grafana limits the size of the write of a
+  notebook, and not the length of one cell. If Grafana refuses the write for its size, the Source returns a
+  tool error of `save.41`. Arguments with a `note` and with no `notebookUid` or `notebookTitle` do not
   validate (`save.32`), because the save rules give no place for a save note in a dashboard. The form of the
   App has no field for the save note (`save.78`), so only the model gives one (`save.57`).
 - `save.82` With a `note`, the Source adds the save note to the notebook in the same write as the saved panel
