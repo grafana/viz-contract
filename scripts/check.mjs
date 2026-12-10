@@ -237,7 +237,7 @@ for (const set of sets) {
   } else if (report && report.entries.some((e) => numberTexts(files['spec.json'].data.results).some((t) => e.includes(t)))) {
     fail('fixtures', `${set}/debug-report.json: an entry has a value of the number field of spec.json (tool.62, fixtures.44)`);
   }
-  if (args?.options || args?.fieldConfig) {
+  if (args?.options || args?.fieldConfig || args?.preset) {
     const entry = chartOptions[args.type];
     const row = charts.find((c) => c.name === args.type);
     const problems = entry ? optionProblems(args, entry, validValue, overrideSchema) : [];
@@ -265,10 +265,11 @@ for (const set of sets) {
     }
   }
   if (files['retry-args.json']) {
-    // The second call of refresh.19 has the last tool arguments with no options and no fieldConfig (fixtures.19).
-    const { options, fieldConfig, ...rest } = args ?? {};
+    // The second call of refresh.19 has the last tool arguments with no preset, no options and no fieldConfig (fixtures.19, refresh.21).
+    const { preset, options, fieldConfig, ...rest } = args ?? {};
     if (!/^invalid-options: /.test(result?.content?.[0]?.text ?? '')) fail('fixtures', `${set}/result.json is not the invalid-options tool error (refresh.19)`);
-    if (!args || canonical(files['retry-args.json']) !== canonical(rest)) fail('fixtures', `${set}/retry-args.json is not args.json with no options and no fieldConfig (refresh.19)`);
+    if (!args || canonical(files['retry-args.json']) !== canonical(rest)) fail('fixtures', `${set}/retry-args.json is not args.json with no preset, no options and no fieldConfig (refresh.19, refresh.21)`);
+    if (!preset) fail('fixtures', `${set}/args.json needs a preset, so that the second call shows that the App removes it (refresh.21)`);
     // The test answers the second call with the result of the set prometheus-line (fixtures.19).
     const base = { ...readJSON('fixtures/prometheus-line/args.json'), type: readJSON('fixtures/prometheus-line/result.json').chart };
     if (canonical(files['retry-args.json']) !== canonical(base)) fail('fixtures', `${set}/retry-args.json is not the args.json of prometheus-line with the type of its chart (fixtures.19)`);
@@ -288,7 +289,7 @@ for (const set of sets) {
     const got = files['save-result.json'];
     const text = got?.content?.[0]?.text;
     const answers = files['grafana.json'];
-    const { options, fieldConfig, ...chartWithNoOptions } = save.chart ?? {};
+    const { preset, options, fieldConfig, ...chartWithNoOptions } = save.chart ?? {};
     // A chart with no core panel is refused before each other check of the chart (save.60).
     const noCore = coreOf(save.chart?.type)?.panel === 'none';
     // chart holds tool arguments with a type (save.31). The type is the chart that the App test draws (fixtures.33),
@@ -366,10 +367,10 @@ for (const set of sets) {
       fail('fixtures', `${set}/save-args.json: the message of save.54 is longer than maxSaveMessageChars (fixtures.34)`);
     }
     if (files['save-retry-args.json']) {
-      // The second call of save.51 has a chart with no options and no fieldConfig.
+      // The second call of save.51 has a chart with no preset, no options and no fieldConfig (save.83).
       if (!/^invalid-options: /.test(text ?? '')) fail('fixtures', `${set}/save-result.json is not the invalid-options tool error (save.51)`);
       if (canonical(files['save-retry-args.json']) !== canonical({ ...save, chart: chartWithNoOptions })) {
-        fail('fixtures', `${set}/save-retry-args.json is not save-args.json with a chart that has no options and no fieldConfig (save.51)`);
+        fail('fixtures', `${set}/save-retry-args.json is not save-args.json with a chart that has no preset, no options and no fieldConfig (save.51, save.83)`);
       }
     }
   }
@@ -393,7 +394,7 @@ coreCases.forEach((c, i) => {
   const name = `core-panel case ${i + 1} (${c.chart})`;
   const row = charts.find((x) => x.name === c.chart);
   if (!row || !coreOf(c.chart)) return fail('fixtures', `${name}: no chart row`);
-  // The panel of a case is a panel of the chart: the type and the options preset of the chart row (tool.22).
+  // The panel of a case is a panel of the chart: the type and the options of the chart row (tool.22).
   if (c.panel?.type !== row.panel || leafPaths(row.options).some(([p, v]) => canonical(at(c.panel.options, p)) !== canonical(v))) {
     fail('fixtures', `${name}: panel does not have the type and the options of the chart row`);
   }
@@ -467,14 +468,27 @@ for (const [part, test] of [
   if (!versionCases.some(test)) fail('fixtures', `no core-version case with ${part} (fixtures.21)`);
 }
 for (const [chart, entry] of Object.entries(chartOptions)) {
-  const preset = Object.keys(charts.find((c) => c.name === chart)?.options ?? {});
-  for (const [name, list] of Object.entries(entry)) {
+  const rowKeys = Object.keys(charts.find((c) => c.name === chart)?.options ?? {});
+  // The presets of the chart (delivery.39): a name is unique, a key is a path of the list, and a value validates.
+  const presetNames = (entry.presets ?? []).map((p) => p.name);
+  if (new Set(presetNames).size !== presetNames.length) fail('fixtures', `chart-options.json: ${chart} has a preset name two times (delivery.39)`);
+  for (const p of entry.presets ?? []) {
+    for (const name of ['options', 'fieldConfig']) {
+      for (const [key, value] of Object.entries(p[name] ?? {})) {
+        const o = entry[name].find((x) => x.path === key);
+        if (!o) fail('fixtures', `chart-options.json: ${name} ${key} of the preset ${p.name} of ${chart} is not a path of the ${name} list (delivery.39)`);
+        else if (!validValue(o.schema, value)) fail('fixtures', `chart-options.json: ${name} ${key} of the preset ${p.name} of ${chart} does not validate (delivery.39)`);
+      }
+    }
+  }
+  for (const name of ['options', 'fieldConfig']) {
+    const list = entry[name];
     const paths = list.map((o) => o.path);
     for (const o of list) {
       if (o.default !== undefined && !validValue(o.schema, o.default)) fail('fixtures', `chart-options.json: the default of ${chart} ${o.path} does not validate (delivery.20)`);
       if (paths.some((p) => p !== o.path && p.startsWith(`${o.path}.`))) fail('fixtures', `chart-options.json: ${chart} ${o.path} is the start of another path (delivery.17)`);
       if (paths.filter((p) => p === o.path).length > 1) fail('fixtures', `chart-options.json: ${chart} has ${o.path} two times`);
-      if (name === 'options' && preset.some((p) => p === o.path || p.startsWith(`${o.path}.`) || o.path.startsWith(`${p}.`))) {
+      if (name === 'options' && rowKeys.some((p) => p === o.path || p.startsWith(`${o.path}.`) || o.path.startsWith(`${p}.`))) {
         fail('fixtures', `chart-options.json: ${chart} ${o.path} is in the options of the chart row (delivery.17)`);
       }
     }
@@ -496,11 +510,11 @@ for (const [chart, entry] of Object.entries(chartOptions)) {
     const same = cores.filter((x) => x.core.root === o.core.root);
     if (same.filter((x) => x.core.path === o.core.path).length > 1) fail('fixtures', `chart-options.json: ${chart} has the core ${o.core.root} ${o.core.path} two times (delivery.26)`);
     if (same.some((x) => x.core.path.startsWith(`${o.core.path}.`))) fail('fixtures', `chart-options.json: the core ${o.core.root} ${o.core.path} of ${chart} is the start of another core path (delivery.26)`);
-    // A path cannot go through a value of the preset of the core row that is not an object.
+    // A path cannot go through a value of the options of the core row that is not an object.
     const keys = o.core.path.split('.');
     const through = keys.slice(0, -1).map((_, n) => at(coreOf(chart)?.options ?? {}, keys.slice(0, n + 1).join('.')));
     if (o.core.root === 'options' && through.some((v) => v !== undefined && (v === null || typeof v !== 'object' || Array.isArray(v)))) {
-      fail('fixtures', `chart-options.json: the core options ${o.core.path} of ${chart} goes through a preset value that is not an object (delivery.26)`);
+      fail('fixtures', `chart-options.json: the core options ${o.core.path} of ${chart} goes through a value of the core row that is not an object (delivery.26)`);
     }
   }
 }
@@ -575,18 +589,18 @@ if (coreOf(drawn.chart)?.panel === 'none' || !drawn.alternatives?.some((a) => co
 const switchArgs = readJSON('fixtures/options/args.json');
 const switchResult = readJSON('fixtures/options/result.json');
 if (
-  switchArgs.type !== switchResult.chart || !switchArgs.options || !switchArgs.fieldConfig ||
+  switchArgs.type !== switchResult.chart || !switchArgs.preset || !switchArgs.options || !switchArgs.fieldConfig ||
   !switchResult.alternatives?.some((a) => a.chart === 'barchart') ||
   [switchResult.chart, 'barchart'].some((c) => coreOf(c)?.panel === 'none')
 ) {
-  fail('fixtures', 'the set options needs a type with options and a fieldConfig, the alternative barchart, and a core panel for both charts (fixtures.46)');
+  fail('fixtures', 'the set options needs a type with a preset, options and a fieldConfig, the alternative barchart, and a core panel for both charts (fixtures.46)');
 }
 // The App test makes the answer of a refresh for barchart from prometheus-line/result.json (fixtures.47): it swaps
 // the chart with the alternative barchart. The set has the query of the set options, and the swap keeps tool.23.
 const swapBase = readJSON('fixtures/prometheus-line/result.json');
 const swapped = swapBase.alternatives.map((a) => (a.chart === 'barchart' ? swapBase.chart : a.chart));
 const swapFrames = summary(readJSON('fixtures/prometheus-line/response.json').body.results);
-const { type: _type, options: _options, fieldConfig: _fieldConfig, ...switchQuery } = switchArgs;
+const { type: _type, preset: _preset, options: _options, fieldConfig: _fieldConfig, ...switchQuery } = switchArgs;
 if (
   canonical(switchQuery) !== canonical(saveBase.args) || swapBase.chart !== switchArgs.type ||
   JSON.stringify(swapped) !== JSON.stringify(charts.filter((c) => c.name !== 'barchart' && fits(swapFrames, c)).map((c) => c.name))

@@ -96,13 +96,15 @@ are in `fixtures/`, one directory for each set.
   `type-mismatch` tool error with `none` as `<charts>` (`tool.20`). A test makes sure that the three sets are
   present.
 - `fixtures.17` Sets for the chart options. Each one uses the `chart-options.json` of the set `options`. That file
-  is an example with a few options of the time series chart and one option of the pie chart. It is not the file
-  of a Renderer.
-  - `options`: the query of `prometheus-line` with a `type`, `options`, and a `fieldConfig` that has an override.
-    One key of `options` has dots. The panel of the chart in `result.json` has the options as nested objects. The
+  is an example with a few options and two presets of the time series chart, and one option of the pie chart. It
+  is not the file of a Renderer.
+  - `options`: the query of `prometheus-line` with a `type`, a `preset`, `options`, and a `fieldConfig` that has
+    an override. One key of `options` has dots. One option of `options` replaces a value of the preset. The panel
+    of the chart in `result.json` has the options and the values of the preset as nested objects (`tool.83`). The
     panels of the alternatives do not have them (`tool.41`).
   - `options-invalid`: each problem of `tool.38` to `tool.40`. The set has no `response.json`, because the Source
     does not query. The expected result is the `invalid-options` tool error. The arguments have these parts:
+    - A `preset` that is not a preset of the chart (`tool.82`).
     - In `options`: a path that is not an option, the same path from two keys, a path that is set two times, a
       value that does not validate, and a value that must be an object. Two keys are not ASCII: `Ａ` (U+FF21) and
       `😀` (U+1F600). Their problems are in code point order, which is not the order of their UTF-16 code units
@@ -117,10 +119,11 @@ are in `fixtures/`, one directory for each set.
     - A key of `fieldConfig` that is not `defaults` or `overrides`.
   - `options-stale`: a refresh after a Renderer version removed an option (`refresh.19`). `args.json` is the last
     tool arguments of the App. Its `options` have one option of the chart, and one path that is not an option. Its
-    `fieldConfig` is correct. `result.json` is the `invalid-options` tool error. `retry-args.json` is `args.json`
-    with no `options` and no `fieldConfig`. The set has no `response.json`, because the Source does not query.
+    `preset` and its `fieldConfig` are correct. `result.json` is the `invalid-options` tool error.
+    `retry-args.json` is `args.json` with no `preset`, no `options` and no `fieldConfig` (`refresh.21`). The set
+    has no `response.json`, because the Source does not query.
   - `options-list`: `get_chart_options` with no `advanced`. The text has the line of the advanced options that
-    are not listed (`tool.44`).
+    are not listed (`tool.44`), and the preset lines (`tool.84`).
   - `options-list-advanced`: `get_chart_options` with `advanced` set to true.
   - `options-list-unknown`: `get_chart_options` with a `type` that is not a chart. The expected result is the
     `unknown-chart` tool error (`tool.43`).
@@ -138,7 +141,7 @@ are in `fixtures/`, one directory for each set.
   - Each chart that has a core panel, with a panel that has no chart option. For a chart with an entry in
     `chart-options.json`, the core panel has the `default` of each entry with `core` (`save.3`).
   - One chart with no core panel.
-  - Carried options of each `root`, and a carried option that replaces a value of the preset.
+  - Carried options of each `root`, and a carried option that replaces a value of the `options` of the core row.
   - A dropped option of `options`, of `fieldConfig.defaults` and of an override. One override has no carried
     property, and the override after it has a dropped property, so `<n>` counts both (`save.5`).
   - Three paths that are not options of the chart, next to a path of the chart row. Two of them are not ASCII,
@@ -183,8 +186,8 @@ are in `fixtures/`, one directory for each set.
     `folder`.
   - `save-invalid-options`: the `chart` is the `args.json` of the set `options-stale`. The expected result is the
     `invalid-options` tool error (`save.33`). The set has no `grafana.json`, because the Source does not read the
-    dashboard. `save-retry-args.json` is `save-args.json` with a `chart` that has no `options` and no
-    `fieldConfig` (`save.51`).
+    dashboard. `save-retry-args.json` is `save-args.json` with a `chart` that has no `preset`, no `options` and
+    no `fieldConfig` (`save.51`, `save.83`).
   - `save-no-core-panel`: the `type` of the `chart` is `streamgraph`, a chart with no core panel (`save.7`,
     `save.60`). The set has no `grafana.json`, because the Source makes no request to Grafana. Only the Source
     test uses this set, because the App test draws the chart of the set `prometheus-line` (`fixtures.33`).
@@ -394,16 +397,17 @@ are in `fixtures/`, one directory for each set.
   `notices` list that has only the `options-dropped` notice (`refresh.19`).
 - `fixtures.47` The App test gives the `args.json` and the `result.json` of the set `options` to the App. The user
   picks the alternative `barchart`, and the Renderer asks for a refresh with the cause `refresh`. The tool
-  arguments of the call must equal `args.json` with the `type` `barchart`, with no `options` and with no
-  `fieldConfig` (`refresh.9`, `refresh.20`). The test runs this refresh two times, with these answers:
+  arguments of the call must equal `args.json` with the `type` `barchart`, with no `preset`, with no `options`
+  and with no `fieldConfig` (`refresh.9`, `refresh.20`, `refresh.21`). The test runs this refresh two times, with
+  these answers:
   - A tool error of `refresh.11`. Then the user picks the chart of `result.json` again, and the Renderer asks for
     a refresh. The tool arguments of that call must equal `args.json`, because the App keeps the options.
   - A tool result. The test makes it from the `result.json` of the set `prometheus-line`, which has the same
     query: the `chart` and the `panel` of that result change places with the `chart` and the `panel` of its
     alternative `barchart`. Thus the tool result is the answer of the Source to the call. Then the user picks
     the alternative that has the chart of the `type` of `args.json`, and the Renderer asks for a refresh. The
-    tool arguments of that call must equal `args.json` with no `options` and with no `fieldConfig`, because the
-    App removed them.
+    tool arguments of that call must equal `args.json` with no `preset`, with no `options` and with no
+    `fieldConfig`, because the App removed them.
 - `fixtures.32` For a set of `fixtures.31`, the Source test gives `save-args.json` to `save_chart`. The
   Source uses the `chart-options.json` of the set `options`, as in `fixtures.18`. A fake Grafana gives the answer
   `read` of `grafana.json` to the read of the dashboard, and the answer `write` to the write of the dashboard.
@@ -443,10 +447,10 @@ are in `fixtures/`, one directory for each set.
 - `fixtures.46` This test is for an App that can show the Save control, as the test of `fixtures.33`. The App
   test gives the `args.json` and the `result.json` of the set `options` to the App, with a `save` whose
   `available` is `true` in that tool result. The user picks the alternative `barchart` and saves the chart. The
-  `chart` of the call of `save_chart` must equal `args.json` with the `type` `barchart`, with no `options` and
-  with no `fieldConfig`. The test answers the call with a tool error of `save.52`, so the form stays open. Then
-  the user picks the chart of `result.json` again and saves the chart. The `chart` of that call must equal
-  `args.json` (`refresh.20`, `save.48`).
+  `chart` of the call of `save_chart` must equal `args.json` with the `type` `barchart`, with no `preset`, with
+  no `options` and with no `fieldConfig`. The test answers the call with a tool error of `save.52`, so the form
+  stays open. Then the user picks the chart of `result.json` again and saves the chart. The `chart` of that call
+  must equal `args.json` (`refresh.20`, `refresh.21`, `save.48`).
 - `fixtures.9` The App test gives `args.json` and `result.json` to the App. The viz spec must equal `spec.json`.
 - `fixtures.37` In the test of `fixtures.9`, an App that can show the Save control (`save.46`) must show the
   control if `result.json` has a `save` whose `available` is `true` (`save.58`), and the chart that the user

@@ -120,7 +120,7 @@
                     "not": { "const": "none" },
                     "description": "The type of the core Grafana panel that draws the data of the chart"
                   },
-                  "options": { "type": "object", "description": "The options preset that the core panel gets" },
+                  "options": { "type": "object", "description": "The options that the core panel gets" },
                   "fieldOptions": {
                     "type": "array",
                     "uniqueItems": true,
@@ -165,7 +165,7 @@
             "properties": {
               "name": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9-]*$" },
               "panel": { "type": "string", "description": "An id of registry/panel-types.json" },
-              "options": { "type": "object", "description": "The options preset that the panel gets" },
+              "options": { "type": "object", "description": "The options that the panel gets" },
               "fits": {
                 "type": "array",
                 "minItems": 1,

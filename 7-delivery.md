@@ -57,7 +57,7 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
   (`save.1`). An entry of a list can have `core`: a `root` and a `path`. With the `root` `options`, the path
   starts at the `options` object of the core panel. With the `root` `fieldConfig`, it starts at
   `fieldConfig.defaults`. The Renderer build writes each `core` for Grafana of `coreVersion`. The file does not
-  give a version of its own, so the presets of `registry/core-panels.json` and the `core` of the entries have one
+  give a version of its own, so the rows of `registry/core-panels.json` and the `core` of the entries have one
   version. An entry has `core` only when each of these is true in Grafana of `coreVersion`:
   - The core panel has an option at that place.
   - Each value that the `schema` of the entry accepts has the same meaning for that option.
@@ -78,9 +78,21 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     field option that the core panel gets with no entry (`save.10`).
   - No two entries of a chart have the same `root` and `path`.
   - No `path` is the start of another `path` with the same `root` in the same chart.
-  - With the `root` `options`, no `path` goes through a value of the preset of the core row that is not an
-    object. For example, with `reduceOptions.values` in the preset, the path `reduceOptions.values.limit` is not
-    correct.
+  - With the `root` `options`, no `path` goes through a value of the `options` of the core row that is not an
+    object. For example, with `reduceOptions.values` in these `options`, the path `reduceOptions.values.limit` is
+    not correct.
+- `delivery.39` `chart-options.json` can also give the presets of a chart: the `presets` list of its entry. A
+  preset is a named group of option values (`tool.81`). The Renderer decides the presets. For example, it can
+  give the presets that a panel registers with `setPresetsSupplier` of `PanelPlugin`. A preset has these parts:
+  - `name`: the value of the `preset` argument. It is unique in the chart.
+  - `description`: what the preset changes in the chart, in one line.
+  - `options` and `fieldConfig`: the values. A key is the `path` of an entry of the list of the chart that has
+    the same name, and the value validates against the `schema` of that entry.
+
+  Thus a preset sets only chart options, and the core panel gets a value of a preset as it gets the same option
+  of the arguments (`save.83`). A preset has no override. An entry with no `presets` is a chart with no preset.
+  The presets are data of the Renderer, as the options (`version.18`). A CI check of the Renderer makes sure
+  that the presets follow this rule.
 
 ## Checks
 

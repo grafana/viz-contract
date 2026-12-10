@@ -60,6 +60,7 @@ flowchart TB
 | Viz spec | The JSON object that the App gives to the Renderer |
 | Icon cache | The `react-inlinesvg` cache of the copy of `@grafana/ui` in the App. `Icon` reads an SVG from it, and makes no request for that SVG |
 | Chart option | A panel option or a field option of a chart that the model can set (`tool.36`). `chart-options.json` of the Renderer lists the chart options of each chart (`delivery.16`) |
+| Preset | A named group of option values of one chart. The model sets it with the `preset` argument (`tool.81`). `chart-options.json` of the Renderer lists the presets of each chart (`delivery.39`) |
 | Core panel | The core Grafana panel that draws the data of a chart in a Grafana that cannot draw the panel of the chart (`save.1`). A chart can have none |
 | Dropped option | A chart option that the core panel does not have (`save.5`) |
 | Standard field option | A field option that Grafana gives to each panel, for example `unit` or `color`. The core panel gets it at the same path (`save.10`) |
