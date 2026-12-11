@@ -13,10 +13,30 @@ export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-
 // The summary of the frames and the matcher of the condition rule language (schemas/registry.schema.json).
 const FIELD_TYPES = ['time', 'number', 'string', 'boolean', 'trace', 'geo', 'enum', 'other', 'frame', 'nestedFrames'];
 
+// One Prometheus histogram with one frame per cumulative upper bound.
+function classicHistogram(frames) {
+  if (frames.length < 2) return false;
+  const bounds = new Set();
+  let family;
+  for (const frame of frames) {
+    const { fields, meta, refId } = frame.schema ?? {};
+    if (meta?.type !== 'timeseries-multi' || fields?.length !== 2 || fields[0].type !== 'time' || fields[1].type !== 'number') return false;
+    const { le, ...labels } = fields[1].labels ?? {};
+    if (!labels.__name__?.endsWith('_bucket') || !le || (le !== '+Inf' && !Number.isFinite(Number(le)))) return false;
+    const bound = le === '+Inf' ? Infinity : Number(le);
+    const key = JSON.stringify([refId, Object.entries(labels).sort()]);
+    if (bounds.has(bound) || (family !== undefined && family !== key)) return false;
+    family = key;
+    bounds.add(bound);
+  }
+  return bounds.has(Infinity);
+}
+
 export function summary(results) {
-  const frames = Object.values(results)
-    .flatMap((r) => r.frames || [])
-    .filter((f) => f.schema?.meta?.dataTopic !== 'annotations');
+  const groups = Object.values(results)
+    .map((result) => (result.frames || []).filter((frame) => frame.schema?.meta?.dataTopic !== 'annotations'))
+    .filter((frames) => frames.length);
+  const frames = groups.flat();
   const s = { frameCount: frames.length, rowCountTotal: 0, rowCountMax: 0, fieldCount: 0, fieldCountMax: 0 };
   const counts = {};
   let hasTime = false;
@@ -46,6 +66,7 @@ export function summary(results) {
       }
     });
   }
+  s.isClassicHistogram = groups.length === 1 && classicHistogram(frames);
   s.isInstant = hasTime && first !== undefined && instant;
   for (const t of FIELD_TYPES) {
     s[`fieldCountByType.${t}`] = counts[t] || 0;

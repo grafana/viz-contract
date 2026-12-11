@@ -439,3 +439,7 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   the data, and no token, header or password. The Renderer does not do the steps of `state.23`, and it does not
   write logfmt. The App does both (`state.43`). The text of `message` and the keys of `fields` are not a part of
   this contract (`tool.61`).
+
+## Classic histogram rows
+
+- `renderer.111` When Heatmap shows a classic histogram range, order its rows by numeric upper bound. At each timestamp, the first row contains its cumulative count. Each subsequent row contains its count minus the count of the preceding bound at that timestamp. A missing sample gives a missing cell. Hide zero-count cells by default. For metric names ending in `_seconds_bucket` or `_bytes_bucket`, the default bucket-axis unit is seconds or bytes respectively. An explicit axis unit takes precedence. Other charts retain the original cumulative series.

@@ -436,3 +436,7 @@ The model can ask for a log of a call. A log costs tokens, so the Source gives i
   and the message from the first text item only, as with no `debug` (`refresh.10`, `refresh.11`, `refresh.19`),
   and the Renderer does not show the debug lines for a refresh that fails (`refresh.5`). If the arguments do
   not validate (`tool.4`), the Source gives debug lines only if `debug` of the arguments is the boolean `true`.
+
+## Classic histogram ranges
+
+- `tool.78` For the chart pick, `isClassicHistogram` identifies a single result and refId with two or more `timeseries-multi` frames. Each has a time field followed by a number field. The number fields share all labels except `le`, including a metric name ending in `_bucket`. Their numeric upper bounds are distinct and include `+Inf`. Annotation frames do not participate. The Source keeps the cumulative counts in the tool result.

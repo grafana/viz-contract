@@ -14,6 +14,12 @@
       "chart": "heatmap"
     },
     {
+      "id": "classic-histogram-range",
+      "reason": "One Prometheus classic histogram has cumulative bucket counts over time.",
+      "when": { "isClassicHistogram": true, "isInstant": false, "rowCountMax": { "min": 2 } },
+      "chart": "heatmap"
+    },
+    {
       "id": "time-series",
       "reason": "The frames have a time field with more than one instant and a number field.",
       "when": { "hasFieldType.time": true, "hasFieldType.number": true, "isInstant": false },

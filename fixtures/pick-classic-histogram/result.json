@@ -1,0 +1,216 @@
+{
+  "chart": "heatmap",
+  "panel": {
+    "type": "grafana-echartsheatmap-panel",
+    "options": {}
+  },
+  "alternatives": [
+    {
+      "chart": "timeseries",
+      "panel": {
+        "type": "grafana-echartscartesian-panel",
+        "options": {
+          "seriesType": "line"
+        }
+      }
+    },
+    {
+      "chart": "barchart",
+      "panel": {
+        "type": "grafana-echartscartesian-panel",
+        "options": {
+          "seriesType": "bar"
+        }
+      }
+    },
+    {
+      "chart": "histogram",
+      "panel": {
+        "type": "grafana-echartscartesian-panel",
+        "options": {
+          "histogram": true
+        }
+      }
+    },
+    {
+      "chart": "piechart",
+      "panel": {
+        "type": "grafana-echartsparttowhole-panel",
+        "options": {
+          "seriesType": "pie"
+        }
+      }
+    },
+    {
+      "chart": "funnel",
+      "panel": {
+        "type": "grafana-echartsparttowhole-panel",
+        "options": {
+          "seriesType": "funnel"
+        }
+      }
+    },
+    {
+      "chart": "state-timeline",
+      "panel": {
+        "type": "grafana-echartsstatetimeline-panel",
+        "options": {}
+      }
+    },
+    {
+      "chart": "status-history",
+      "panel": {
+        "type": "grafana-echartsstatushistory-panel",
+        "options": {}
+      }
+    },
+    {
+      "chart": "streamgraph",
+      "panel": {
+        "type": "grafana-echartsstream-panel",
+        "options": {
+          "streamChartType": "river"
+        }
+      }
+    },
+    {
+      "chart": "bubble",
+      "panel": {
+        "type": "grafana-echartsstream-panel",
+        "options": {
+          "streamChartType": "bubble"
+        }
+      }
+    },
+    {
+      "chart": "gauge",
+      "panel": {
+        "type": "grafana-echartsgauge-panel",
+        "options": {}
+      }
+    },
+    {
+      "chart": "stat",
+      "panel": {
+        "type": "grafana-echartsstat-panel",
+        "options": {}
+      }
+    }
+  ],
+  "data": {
+    "range": {
+      "from": 1790349877294,
+      "to": 1790353477294
+    },
+    "capturedAt": 1790353477806,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "duration_seconds_bucket",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "duration_seconds_bucket",
+                    "le": "+Inf"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1727740800000,
+                  1727740860000
+                ],
+                [
+                  4,
+                  20
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "duration_seconds_bucket",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "duration_seconds_bucket",
+                    "le": "0.1"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1727740800000,
+                  1727740860000
+                ],
+                [
+                  4,
+                  20
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "duration_seconds_bucket",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "duration_seconds_bucket",
+                    "le": "1"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1727740800000,
+                  1727740860000
+                ],
+                [
+                  4,
+                  20
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

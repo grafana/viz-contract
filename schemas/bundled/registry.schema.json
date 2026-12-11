@@ -17,7 +17,8 @@
               "rowCountMax",
               "fieldCount",
               "fieldCountMax",
-              "isInstant"
+              "isInstant",
+              "isClassicHistogram"
             ]
           },
           {

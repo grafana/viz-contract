@@ -1,0 +1,114 @@
+{
+  "status": 200,
+  "body": {
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "duration_seconds_bucket",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "duration_seconds_bucket",
+                    "le": "+Inf"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1727740800000,
+                  1727740860000
+                ],
+                [
+                  4,
+                  20
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "duration_seconds_bucket",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "duration_seconds_bucket",
+                    "le": "0.1"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1727740800000,
+                  1727740860000
+                ],
+                [
+                  4,
+                  20
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "duration_seconds_bucket",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "duration_seconds_bucket",
+                    "le": "1"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1727740800000,
+                  1727740860000
+                ],
+                [
+                  4,
+                  20
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@
         "anyOf": [
           {
             "description": "frameCount, rowCountTotal, rowCountMax, fieldCount and fieldCountMax are numbers. isInstant is true when the frames have a time field with one or more values, and each time value is the same.",
-            "enum": ["frameCount", "rowCountTotal", "rowCountMax", "fieldCount", "fieldCountMax", "isInstant"]
+            "enum": ["frameCount", "rowCountTotal", "rowCountMax", "fieldCount", "fieldCountMax", "isInstant", "isClassicHistogram"]
           },
           {
             "description": "fieldCountByType.<type> is the number of fields of that @grafana/data field type. hasFieldType.<type> is true when that number is more than 0. A field with enum values counts as a string field.",
