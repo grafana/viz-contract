@@ -1,0 +1,9 @@
+{
+  "isError": true,
+  "content": [
+    {
+      "type": "text",
+      "text": "type-mismatch: nodeGraph needs node graph frames, source and target fields, or number fields with source and target labels. Charts that fit: state-timeline, status-history."
+    }
+  ]
+}

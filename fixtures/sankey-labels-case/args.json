@@ -1,0 +1,13 @@
+{
+  "datasourceUid": "lgtm-prometheus",
+  "queries": [
+    {
+      "refId": "A",
+      "expr": "sum by (Client, Server) (rate(traces_service_graph_request_total[5m]))",
+      "format": "time_series"
+    }
+  ],
+  "from": "now-5m",
+  "to": "now",
+  "type": "sankey"
+}

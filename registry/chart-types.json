@@ -101,13 +101,13 @@
       "fits": [
         { "hasPreferredVisualisationType.nodeGraph": true },
         { "hasFieldName.source": true, "hasFieldName.target": true },
-        { "hasLabelName.source": true, "hasLabelName.target": true },
-        { "hasLabelName.client": true, "hasLabelName.server": true },
-        { "hasLabelName.src": true, "hasLabelName.dst": true },
-        { "hasLabelName.from": true, "hasLabelName.to": true }
+        { "hasLabelName.source": true, "hasLabelName.target": true, "hasFieldType.number": true },
+        { "hasLabelName.client": true, "hasLabelName.server": true, "hasFieldType.number": true },
+        { "hasLabelName.src": true, "hasLabelName.dst": true, "hasFieldType.number": true },
+        { "hasLabelName.from": true, "hasLabelName.to": true, "hasFieldType.number": true }
       ],
       "description": "Nodes and the links between them",
-      "dataShape": "node graph frames, source and target fields, or fields with source and target labels"
+      "dataShape": "node graph frames, source and target fields, or number fields with source and target labels"
     },
     {
       "name": "sankey",

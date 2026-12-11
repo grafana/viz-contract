@@ -1,0 +1,86 @@
+{
+  "status": 200,
+  "body": {
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "string",
+                  "labels": {
+                    "source": "web",
+                    "target": "api"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790353200000,
+                  1790353260000,
+                  1790353320000,
+                  1790353380000,
+                  1790353440000
+                ],
+                [
+                  "up",
+                  "up",
+                  "down",
+                  "up",
+                  "up"
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "string",
+                  "labels": {
+                    "source": "api",
+                    "target": "db"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790353200000,
+                  1790353260000,
+                  1790353320000,
+                  1790353380000,
+                  1790353440000
+                ],
+                [
+                  "up",
+                  "up",
+                  "up",
+                  "up",
+                  "down"
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
