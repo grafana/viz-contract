@@ -529,3 +529,5 @@ are in `fixtures/`, one directory for each set.
   - The other sets: the tool result must equal `image-result.json`. In `image-unavailable`, the Source of the
     test has no way to draw an image, and the fake must get no request. In `image-timeout`, the draw of the test
     does not end. The test can move its clock by `chartImageTimeoutMs`.
+
+- `fixtures.52` In `partial-error`, call `query_datasource` directly with `values-args.json` against the same fake Grafana response. Parse the single text item and compare it with `values-result.json`. Verify that the call returns no structured content.

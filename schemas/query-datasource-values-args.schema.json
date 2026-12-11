@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "title": "Direct query_datasource arguments",
+  "required": [
+    "datasourceUid",
+    "queries"
+  ],
+  "properties": {
+    "datasourceUid": {
+      "$ref": "query-datasource-args.schema.json#/properties/datasourceUid"
+    },
+    "queries": {
+      "$ref": "query-datasource-args.schema.json#/properties/queries"
+    },
+    "from": {
+      "$ref": "query-datasource-args.schema.json#/properties/from"
+    },
+    "to": {
+      "$ref": "query-datasource-args.schema.json#/properties/to"
+    }
+  },
+  "additionalProperties": false
+}
