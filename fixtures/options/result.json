@@ -21,7 +21,7 @@
         "custom": {
           "spanNulls": true
         },
-        "decimals": 0,
+        "decimals": 2,
         "min": 0,
         "unit": "reqps"
       },

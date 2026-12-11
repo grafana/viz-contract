@@ -23,7 +23,8 @@
   },
   "fieldConfig": {
     "defaults": {
-      "min": 0
+      "min": 0,
+      "decimals": 2
     },
     "overrides": [
       {

@@ -169,10 +169,10 @@
       "inCollapsedRow": true
     },
     {
-      "description": "a dashboard of the v1 schema with no panels list. The chart has no title",
+      "description": "a dashboard of the v1 schema with no panels list. The chart has no title. It has a preset and no options: the saved panel has the values of the preset",
       "args": {
         "dashboardUid": "save-empty",
-        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries" }
+        "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries", "preset": "connected" }
       },
       "dashboard": { "uid": "save-empty", "title": "Empty", "version": 1, "schemaVersion": 42 },
       "saved": {
@@ -188,7 +188,7 @@
             "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" },
             "targets": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}", "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } }],
             "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
-            "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 1, "spanNulls": false } }, "overrides": [] },
+            "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 4, "spanNulls": true }, "decimals": 0 }, "overrides": [] },
             "gridPos": { "x": 0, "y": 0, "w": 24, "h": 8 }
           }
         ]

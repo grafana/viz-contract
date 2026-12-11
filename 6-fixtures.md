@@ -99,9 +99,9 @@ are in `fixtures/`, one directory for each set.
   is an example with a few options and two presets of the time series chart, and one option of the pie chart. It
   is not the file of a Renderer.
   - `options`: the query of `prometheus-line` with a `type`, a `preset`, `options`, and a `fieldConfig` that has
-    an override. One key of `options` has dots. One option of `options` replaces a value of the preset. The panel
-    of the chart in `result.json` has the options and the values of the preset as nested objects (`tool.83`). The
-    panels of the alternatives do not have them (`tool.41`).
+    an override. One key of `options` has dots. One option of `options` and one path of `fieldConfig.defaults`
+    each replace a value of the preset. The panel of the chart in `result.json` has the options and the values
+    of the preset as nested objects (`tool.83`). The panels of the alternatives do not have them (`tool.41`).
   - `options-invalid`: each problem of `tool.38` to `tool.40`. The set has no `response.json`, because the Source
     does not query. The expected result is the `invalid-options` tool error. The arguments have these parts:
     - A `preset` that is not a preset of the chart (`tool.82`).
@@ -117,6 +117,9 @@ are in `fixtures/`, one directory for each set.
     - Two overrides that do not have the override form: one has the matcher `byRegexp`, which is not allowed
       (`tool.40`), and one has no `properties`.
     - A key of `fieldConfig` that is not `defaults` or `overrides`.
+  - `options-no-preset`: a `preset` with the `type` `piechart`, a chart that has no preset in the file. The
+    expected result is the `invalid-options` tool error with the problem `preset is not an option` (`tool.82`).
+    The set has no `response.json`, because the Source does not query.
   - `options-stale`: a refresh after a Renderer version removed an option (`refresh.19`). `args.json` is the last
     tool arguments of the App. Its `options` have one option of the chart, and one path that is not an option. Its
     `preset` and its `fieldConfig` are correct. `result.json` is the `invalid-options` tool error.
@@ -269,7 +272,8 @@ are in `fixtures/`, one directory for each set.
     ID (`save.65`). A new dashboard (`save.69`).
   - The saved panel: in each schema, a chart with a title and a chart with no title. An option that the core
     panel drops, and an override. A query with `hide`, with `maxDataPoints` and with its own `datasource`
-    (`save.62` to `save.64`).
+    (`save.62` to `save.64`). A chart with a `preset` and no `options`: the saved panel has the values of the
+    preset (`save.83`).
 
   A check makes sure that `saved` and `inCollapsedRow` follow from `args`, `dashboard` and `newDashboard`, that
   the saved panel of each case validates against `schemas/saved-panel.schema.json`, and that the cases cover

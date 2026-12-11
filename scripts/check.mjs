@@ -524,7 +524,7 @@ const versionPanels = Object.keys(chartPanels ?? {}).sort();
 if (JSON.stringify(versionPanels) !== JSON.stringify(optionPanels)) {
   fail('fixtures', `chart-options.json: panels must have exactly the panels of its charts (delivery.23): ${optionPanels.join(', ')}`);
 }
-for (const s of ['options', 'options-invalid', 'options-stale', 'options-list', 'options-list-advanced', 'options-list-unknown']) if (!sets.includes(s)) fail('fixtures', `no chart options set ${s}`);
+for (const s of ['options', 'options-invalid', 'options-no-preset', 'options-stale', 'options-list', 'options-list-advanced', 'options-list-unknown']) if (!sets.includes(s)) fail('fixtures', `no chart options set ${s}`);
 // Each tool error of save_chart has a set, and save-not-found has one for each kind (fixtures.31).
 const saveErrorTexts = [...saveErrorSets.values()];
 for (const code of [...states.toolErrors.map((e) => e.code).filter((c) => c.startsWith('save-')), 'invalid-options']) {
@@ -594,6 +594,18 @@ if (
   [switchResult.chart, 'barchart'].some((c) => coreOf(c)?.panel === 'none')
 ) {
   fail('fixtures', 'the set options needs a type with a preset, options and a fieldConfig, the alternative barchart, and a core panel for both charts (fixtures.46)');
+}
+// In the set options, the arguments replace a value of the options and of the fieldConfig of the preset (tool.83).
+// The panel of result.json is the panel of tool.41, so a value that is not the value of the preset is replaced.
+const switchPreset = chartOptions[switchArgs.type]?.presets?.find((p) => p.name === switchArgs.preset);
+const replaced = (values, root) => Object.entries(values ?? {}).some(([p, v]) => canonical(at(root, p)) !== canonical(v));
+if (!replaced(switchPreset?.options, switchResult.panel?.options) || !replaced(switchPreset?.fieldConfig, switchResult.panel?.fieldConfig?.defaults)) {
+  fail('fixtures', 'the set options needs an option and a field option that replace a value of the preset (tool.83, fixtures.17)');
+}
+// The set options-no-preset has a preset, and its chart has no preset in chart-options.json (tool.82).
+const noPresetArgs = sets.includes('options-no-preset') ? readJSON('fixtures/options-no-preset/args.json') : undefined;
+if (!noPresetArgs?.preset || !chartOptions[noPresetArgs.type] || chartOptions[noPresetArgs.type].presets?.length) {
+  fail('fixtures', 'the set options-no-preset needs a preset and a chart of chart-options.json that has no preset (tool.82, fixtures.17)');
 }
 // The App test makes the answer of a refresh for barchart from prometheus-line/result.json (fixtures.47): it swaps
 // the chart with the alternative barchart. The set has the query of the set options, and the swap keeps tool.23.
@@ -727,7 +739,7 @@ else {
     // In the v1 schema, the saved panel can be in the panels of a collapsed row (save.66).
     const saved = isV2(c.saved) ? c.saved.spec.elements[`panel-${want.id}`] : c.saved.panels.flatMap((p) => [p, ...(p.panels ?? [])]).find((p) => p.id === want.id);
     if (!panelSchema(saved)) fail('fixtures', `${name}: the saved panel does not validate: ${errorText(panelSchema)}`);
-    placed.push({ ...c, chart, v2: isV2(c.saved), id: want.id, dropped: made.dropped });
+    placed.push({ ...c, chart, v2: isV2(c.saved), id: want.id, dropped: made.dropped, made: made.panel });
   });
   const bottoms = (boxes, h) => boxes.map((b) => b.y + b[h]);
   const lowestIsNotLast = (list) => list.length > 1 && list.indexOf(Math.max(...list)) !== list.length - 1;
@@ -746,6 +758,7 @@ else {
     ['a query with its own datasource', (c) => c.chart.queries.some((q) => q.datasource !== undefined)],
     ['an option that the core panel drops', (c) => c.dropped.length > 0],
     ['an override', (c) => c.chart.fieldConfig?.overrides?.length > 0],
+    ['a preset that changes the saved panel (save.83)', (c) => c.chart.preset !== undefined && canonical(c.made) !== canonical(savedPanel({ ...c.chart, preset: undefined }, charts.find((x) => x.name === c.chart.type), coreOf(c.chart.type), chartOptionsFile, constants.coreVersion.value, placeFile.datasourceType).panel)],
     ['a v2 dashboard whose last row is collapsed', (c) => c.v2 && c.inCollapsedRow],
     ['a v2 dashboard with a row that is not collapsed', (c) => c.v2 && !c.inCollapsedRow && c.dashboard && walk(c.dashboard).includes('RowsLayout')],
     ['a v2 dashboard whose layout is a grid, and whose lowest item is not the last item', (c) => c.v2 && c.dashboard && walk(c.dashboard).join() === 'GridLayout' && lowestIsNotLast(bottoms(c.dashboard.spec.layout.spec.items.map((x) => x.spec), 'height'))],
