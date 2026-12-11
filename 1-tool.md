@@ -1,7 +1,7 @@
 # 1. The tool
 
 The model calls the `render_grafana_app` tool of mcp-grafana with the `toolName` `query_datasource`. The Source
-runs the query and gives the tool result to the App. The rules below cover this chart path. Each Source owns its query interfaces outside the App.
+runs the query and gives the tool result to the App. The rules below cover this call. The Source owns its query interfaces outside the App.
 
 Shapes: `schemas/query-datasource-args.schema.json` gives the tool arguments. `schemas/tool-result.schema.json`
 gives the tool result. [Chart options](#chart-options) gives the shapes of the chart options.
