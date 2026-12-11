@@ -27,7 +27,7 @@
     {
       "code": "options-dropped",
       "raisedBy": "app",
-      "when": "A refresh got the invalid-options error, and the App drew the chart with no options and no fieldConfig",
+      "when": "A refresh got the invalid-options error, and the App drew the chart with no preset, no options and no fieldConfig",
       "message": "The options of this chart are not valid now. The chart shows with its default options."
     },
     {

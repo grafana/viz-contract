@@ -104,7 +104,8 @@ Renderer build reads `chart-types.json` (`delivery.16`).
 ## Chart options
 
 The model can change how a chart looks with `options` and `fieldConfig`. It does not guess an option. It reads the
-options of a chart with the `get_chart_options` tool, and the Source checks each option that it gets.
+options of a chart with the `get_chart_options` tool, and the Source checks each option that it gets. A `preset`
+sets a group of options with one argument (`tool.81`).
 
 Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_chart_options`.
 `schemas/field-config.schema.json` gives the form of `fieldConfig`. `schemas/chart-options.schema.json` gives
@@ -165,7 +166,7 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
   written in the same way. A `unit` of the arguments is then its `defaults.unit` (`tool.22`). The `fieldConfig` of the
   arguments cannot also give that path (`tool.38`). The panels of
   `alternatives` do not get the `options` and the `fieldConfig` of the arguments, because they belong to another
-  chart.
+  chart. With a `preset`, the panel of the chart first gets the values of the preset (`tool.83`).
 - `tool.42` The Source writes only the options that the arguments have. It does not write the `default` of an
   option to the panel. The Renderer applies its own default.
 - `tool.43` `get_chart_options` is a tool of mcp-grafana. The server lists it when `render_grafana_app` lists
@@ -189,7 +190,7 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
   ` // <description>`. `<default>` is JSON with no white space. For example: `legend.placement: "bottom" | "right"
   = "bottom" // Side of the chart that shows the legend`. If `advanced` is not true, steps 2 and 4 leave out the
   entries with the `tier` `advanced`, and `<n>` is the number of these entries. The text has line 6 only when `<n>`
-  is more than 0.
+  is more than 0. If the chart has presets, the preset lines follow (`tool.84`).
 - `tool.45` The type text of an option comes from its `schema`. The first of these that applies gives it:
   - With `anyOf`: the type text of each schema of the list, joined with ` | `, for example
     `boolean | number >=0`.
@@ -229,6 +230,38 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
   the panel of each chart of the file, and no other entry (`delivery.23`). If the check fails, the server does as
   in `tool.48`. A CI check of the Source runs this check with the files of its binary. Thus a file with no
   version for a panel fails the build of the Source.
+- `tool.81` `preset` is the `name` of a preset of the chart of `type`. A preset is a named group of option values
+  of one chart. The `chart-options.json` of the Renderer gives the presets of each chart (`delivery.39`). Thus
+  the model sets a group of options with one argument, and it does not have to know which options go together.
+  A `preset` belongs to the chart of `type`, as `options` and `fieldConfig` (`tool.36`): arguments that have a
+  `preset` and no `type` do not validate (`tool.4`), and the Source never applies a preset to a chart that it
+  picks. The schema gives `preset` as a string only. It does not list the presets (`tool.47`).
+- `tool.82` The Source checks `preset` in the check of `tool.39`, before it queries. If `preset` is not the
+  `name` of a preset of the chart, `<problems>` has one more problem, before the problems of `options`:
+  `preset must be <names>`. `<names>` is the `name` of each preset of the chart as JSON, joined with ` | `, in
+  the order of the file. For a chart with no preset, the problem is `preset is not an option`. For example:
+  `invalid-options: timeseries does not accept these options: preset must be "connected" | "minimal".
+  get_chart_options lists the options of timeseries.` A preset of another chart is not a preset of the chart.
+- `tool.83` With a `preset`, the panel of the chart gets the values of the preset before the options of the
+  arguments (`tool.41`):
+  - `panel.options` is the `options` of the chart row, then each value of the `options` of the preset at its
+    path, and then each option of the arguments at its path.
+  - The `defaults` of `panel.fieldConfig` have each value of the `fieldConfig` of the preset at its path, then
+    each path of the `defaults` of the arguments, and then the `unit` of the arguments (`tool.22`).
+
+  Thus an option of the arguments replaces a value of the preset, and a value of the preset replaces the default
+  of the Renderer (`tool.42`). A path that the preset and the arguments both give is not set two times
+  (`tool.38`). A preset has no override, and an override of the arguments applies to its fields as with no
+  preset. The tool result does not have the name of the preset: the panel has its values. The panels of
+  `alternatives` do not get the values of the preset.
+- `tool.84` If the chart has presets, the text of `get_chart_options` has the preset lines after the lines of
+  `tool.44`:
+  1. `Presets of <chart>. Set one in preset. A value of options or fieldConfig.defaults replaces a value of the
+     preset.`
+  2. One line for each preset of the chart, in the order of the file: `<name> // <description>`.
+
+  `advanced` does not change the preset lines. The lines do not give the values of a preset, so the text stays
+  short. For a chart with no preset, the text has no preset lines.
 
 ## The chart image
 

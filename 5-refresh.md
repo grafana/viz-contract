@@ -74,6 +74,12 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
   arguments. The App does not remove them for a tool result that it does not draw, for example the result of an
   older `RefreshRequest` (`refresh.14`), because the chart on screen can still show them. Thus a refresh and a
   save have the options that the user sees.
+- `refresh.21` A `preset` belongs to the chart of `type`, as `options` and `fieldConfig` (`tool.81`). Thus the App
+  does with `preset` as it does with `options` and `fieldConfig` in `refresh.9`, `refresh.19` and `refresh.20`.
+  It leaves `preset` out of a call for another chart. It removes `preset` for the second call of `refresh.19`:
+  a later Renderer version can rename or remove a preset (`version.18`), and the call then gives the
+  `invalid-options` tool error (`tool.82`). It removes `preset` from the last tool arguments where it removes
+  `options` and `fieldConfig`.
 - `refresh.14` The App answers the last `RefreshRequest` only. If the call of an older `RefreshRequest` ends, the
   App does not call `update` for it. `update` has no `id`, so the Renderer cannot ignore an old result. A result of
   the last `RefreshRequest` after `refreshTimeoutMs` is not old. The App calls `update` for it (`refresh.15`).

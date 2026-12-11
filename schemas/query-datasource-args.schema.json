@@ -97,6 +97,11 @@
       "type": "object",
       "description": "Optional field options of the chart: defaults and overrides, as in a Grafana panel JSON. Needs type. get_chart_options lists them."
     },
+    "preset": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional preset of the chart: a named group of option values. Needs type. get_chart_options lists the presets."
+    },
     "dataLines": {
       "type": "boolean",
       "description": "With true, the result also lists each number field of the data: its points, nulls, min, max and last value in row order."
@@ -111,6 +116,9 @@
       "type"
     ],
     "fieldConfig": [
+      "type"
+    ],
+    "preset": [
       "type"
     ]
   },

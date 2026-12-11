@@ -61,9 +61,9 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
   not have. The App then calls again with no `options` and no `fieldConfig` (`refresh.19`). Thus a change of the
   options does not break the refresh of `version.12`.
 - `version.14` `coreVersion` is a version of Semantic Versioning 2.0.0. A new value makes a new minor version
-  (`version.2`). The same pull request makes sure that each preset, each `fieldOptions` and each `fits` of
-  `registry/core-panels.json` is correct for Grafana of the new value (`save.1`, `save.10`, `save.8`), and that
-  `dashboardSchemaVersion` is the dashboard schema version of that Grafana (`save.69`). A higher
+  (`version.2`). The same pull request makes sure that the `options`, the `fieldOptions` and the `fits` of each
+  row of `registry/core-panels.json` are correct for Grafana of the new value (`save.1`, `save.10`, `save.8`),
+  and that `dashboardSchemaVersion` is the dashboard schema version of that Grafana (`save.69`). A higher
   value makes `save.9` refuse a Grafana that could save before. Thus the title of the pull request names the new
   value, and the release notes have it.
 - `version.15` The `chart` of the arguments of `save_chart` holds tool arguments (`save.31`), and the arguments
@@ -90,3 +90,8 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
   The save note of a notebook is the element of `save.82`, and it has the same provisional promise.
   The arguments `notebookUid`, `notebookTitle` and `note` have the promise of the arguments of `save_chart`
   (`version.15`).
+- `version.18` The presets of a chart are data of the Renderer, as the options (`version.13`). A Renderer version
+  can add, rename or remove a preset, and the contract version does not change. The promise of the tool
+  arguments is for the form of `preset` only: a string. A refresh or a save can have a preset that the Renderer
+  version does not have. The App then calls again with no `preset`, no `options` and no `fieldConfig`
+  (`refresh.21`, `save.83`).

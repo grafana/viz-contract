@@ -11,10 +11,17 @@
       },
       "tooltip": {
         "mode": "multi"
+      },
+      "animation": {
+        "enabled": false
       }
     },
     "fieldConfig": {
       "defaults": {
+        "custom": {
+          "spanNulls": true
+        },
+        "decimals": 0,
         "min": 0,
         "unit": "reqps"
       },

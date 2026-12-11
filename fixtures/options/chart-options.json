@@ -26,6 +26,19 @@
       ]
     },
     "timeseries": {
+      "presets": [
+        {
+          "name": "connected",
+          "description": "Thick lines that connect the points across missing values",
+          "options": { "lineWidth": 4, "animation.enabled": false },
+          "fieldConfig": { "custom.spanNulls": true, "decimals": 0 }
+        },
+        {
+          "name": "minimal",
+          "description": "Thin lines with no legend and no tooltip",
+          "options": { "lineWidth": 1, "legend.showLegend": false, "tooltip.mode": "none" }
+        }
+      ],
       "options": [
         {
           "path": "stacking",
