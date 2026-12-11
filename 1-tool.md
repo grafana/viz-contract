@@ -292,7 +292,8 @@ Shape: `schemas/chart-image-args.schema.json` gives the arguments of `get_chart_
   `too-large` tool error of `states.json`. It does not return the structured content.
 - `tool.25` A tool error is an MCP tool result with `isError` set to true and one text item. For a tool error of
   `states.json`, the text is the code, a colon, a space and the message, for example `type-mismatch: sankey needs
-  source, target and value fields. Charts that fit: timeseries, barchart.`
+  source, target and value fields, or number fields with source and target labels. Charts that fit: timeseries,
+  barchart.`
   `render_grafana_app` gives a tool error of the Source to the model in the same turn. With `debug` `true`, the
   tool error has a second text item with the debug lines (`tool.64`).
 - `tool.27` If the Source knows a URL of its Grafana that a browser can open, it writes that URL to `grafanaUrl`.

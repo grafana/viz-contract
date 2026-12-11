@@ -1,0 +1,11 @@
+{
+  "datasourceUid": "testdata",
+  "queries": [
+    {
+      "refId": "A"
+    }
+  ],
+  "from": "now-5m",
+  "to": "now",
+  "type": "nodeGraph"
+}

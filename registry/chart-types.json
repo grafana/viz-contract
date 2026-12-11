@@ -98,25 +98,44 @@
       "name": "nodeGraph",
       "panel": "grafana-relations-panel",
       "options": { "seriesType": "graph" },
-      "fits": [{ "hasPreferredVisualisationType.nodeGraph": true }, { "hasFieldName.source": true, "hasFieldName.target": true }],
+      "fits": [
+        { "hasPreferredVisualisationType.nodeGraph": true },
+        { "hasFieldName.source": true, "hasFieldName.target": true },
+        { "hasLabelName.source": true, "hasLabelName.target": true, "hasFieldType.number": true },
+        { "hasLabelName.client": true, "hasLabelName.server": true, "hasFieldType.number": true },
+        { "hasLabelName.src": true, "hasLabelName.dst": true, "hasFieldType.number": true },
+        { "hasLabelName.from": true, "hasLabelName.to": true, "hasFieldType.number": true }
+      ],
       "description": "Nodes and the links between them",
-      "dataShape": "node graph frames, or source and target fields"
+      "dataShape": "node graph frames, source and target fields, or number fields with source and target labels"
     },
     {
       "name": "sankey",
       "panel": "grafana-relations-panel",
       "options": { "seriesType": "sankey" },
-      "fits": [{ "hasFieldName.source": true, "hasFieldName.target": true, "hasFieldType.number": true }],
+      "fits": [
+        { "hasFieldName.source": true, "hasFieldName.target": true, "hasFieldType.number": true },
+        { "hasLabelName.source": true, "hasLabelName.target": true, "hasFieldType.number": true },
+        { "hasLabelName.client": true, "hasLabelName.server": true, "hasFieldType.number": true },
+        { "hasLabelName.src": true, "hasLabelName.dst": true, "hasFieldType.number": true },
+        { "hasLabelName.from": true, "hasLabelName.to": true, "hasFieldType.number": true }
+      ],
       "description": "Flows between nodes, with a width for each value",
-      "dataShape": "source, target and value fields"
+      "dataShape": "source, target and value fields, or number fields with source and target labels"
     },
     {
       "name": "chord",
       "panel": "grafana-relations-panel",
       "options": { "seriesType": "chord" },
-      "fits": [{ "hasFieldName.source": true, "hasFieldName.target": true, "hasFieldType.number": true }],
+      "fits": [
+        { "hasFieldName.source": true, "hasFieldName.target": true, "hasFieldType.number": true },
+        { "hasLabelName.source": true, "hasLabelName.target": true, "hasFieldType.number": true },
+        { "hasLabelName.client": true, "hasLabelName.server": true, "hasFieldType.number": true },
+        { "hasLabelName.src": true, "hasLabelName.dst": true, "hasFieldType.number": true },
+        { "hasLabelName.from": true, "hasLabelName.to": true, "hasFieldType.number": true }
+      ],
       "description": "Flows between nodes on a circle",
-      "dataShape": "source, target and value fields"
+      "dataShape": "source, target and value fields, or number fields with source and target labels"
     },
     {
       "name": "treemap",
