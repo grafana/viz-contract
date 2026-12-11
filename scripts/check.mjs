@@ -74,8 +74,6 @@ for (const [ok, message] of rel) (ok ? pass : fail)('registry', message);
 const FIX = path.join(CONTRACT, 'fixtures');
 const sets = fs.readdirSync(FIX).filter((d) => fs.statSync(path.join(FIX, d)).isDirectory());
 const fileSchema = {
-  'values-args.json': 'query-datasource-values-args',
-  'values-result.json': 'query-datasource-values-result',
   'args.json': 'query-datasource-args',
   'result.json': 'tool-result',
   'spec.json': 'viz-spec',
@@ -148,13 +146,6 @@ for (const set of sets) {
     if (f === 'spec.json' && SPEC_ERRORS.includes(files['state.json']?.error?.code)) continue;
     const v = ajv.getSchema(`${fileSchema[f]}.schema.json`);
     if (!v(data)) fail('fixtures', `${set}/${f}: ${errorText(v)}`);
-  }
-  if (set === 'partial-error') {
-    const { unit, ...query } = files['args.json'];
-    if (canonical(files['values-args.json']) !== canonical(query) ||
-        canonical(files['values-result.json']?.results) !== canonical(files['response.json'].body.results)) {
-      fail('fixtures', 'partial-error: direct calls must use the same targets and preserve all results');
-    }
   }
   if (files['response.json'] && !(Number.isInteger(files['response.json'].status) && files['response.json'].body?.results)) {
     fail('fixtures', `${set}/response.json: it needs status and body.results`);

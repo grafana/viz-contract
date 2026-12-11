@@ -8,7 +8,7 @@ export const read = (rel) => fs.readFileSync(path.join(CONTRACT, rel), 'utf8');
 export const readJSON = (rel) => JSON.parse(read(rel));
 export const json = (value) => JSON.stringify(value, null, 2) + '\n';
 
-export const SCHEMAS = ['query-datasource-values-args', 'query-datasource-values-result', 'query-datasource-args', 'field-config', 'chart-options-args', 'chart-options', 'chart-image-args', 'tool-result', 'save-chart-args', 'save-chart-result', 'saved-panel', 'viz-spec', 'debug-report', 'registry'];
+export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-args', 'chart-options', 'chart-image-args', 'tool-result', 'save-chart-args', 'save-chart-result', 'saved-panel', 'viz-spec', 'debug-report', 'registry'];
 
 // The summary of the frames and the matcher of the condition rule language (schemas/registry.schema.json).
 const FIELD_TYPES = ['time', 'number', 'string', 'boolean', 'trace', 'geo', 'enum', 'other', 'frame', 'nestedFrames'];

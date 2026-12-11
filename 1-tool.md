@@ -1,7 +1,7 @@
 # 1. The tool
 
 The model calls the `render_grafana_app` tool of mcp-grafana with the `toolName` `query_datasource`. The Source
-runs the query and gives the tool result to the App.
+runs the query and gives the tool result to the App. The rules below cover this chart path. Each Source owns its query interfaces outside the App.
 
 Shapes: `schemas/query-datasource-args.schema.json` gives the tool arguments. `schemas/tool-result.schema.json`
 gives the tool result. [Chart options](#chart-options) gives the shapes of the chart options.
@@ -13,20 +13,6 @@ gives the tool result. [Chart options](#chart-options) gives the shapes of the c
 - `tool.2` The Source passes the queries of the model to the data source with no filter. Thus, if the server runs
   with `--disable-write`, `render_grafana_app` does not list `query_datasource`, except with `--enable-query`. With
   `--disable-query`, it never lists `query_datasource`.
-- `tool.78` The Source registers `query_datasource` for direct calls when datasource queries are enabled under
-  the category, write and query gates of `tool.1` and `tool.2`. The direct tool requires the same datasource
-  permissions as the chart source. It is available independently of the renderer.
-
-## Direct values
-
-- `tool.79` A direct call accepts the query fields in `schemas/query-datasource-values-args.schema.json`.
-  Target preparation, time defaults, and execution use the same rules as the chart source. Chart parameters
-  belong to the source selected through `render_grafana_app`.
-- `tool.80` On success, the direct tool returns one MCP text item whose text is JSON conforming to
-  `schemas/query-datasource-values-result.schema.json`. It returns no structured content and opens no App.
-  It copies the Grafana results object, including per-target errors in partial responses. If present,
-  `suggestions` maps each affected refId to an ordered array of diagnostic actions. The direct tool applies
-  the source result size limit and returns the `too-large` tool error when the budget is exceeded.
 
 ## Arguments
 

@@ -36,8 +36,6 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
 | Arguments of `get_chart_options` | The promise of the tool arguments |
 | Arguments of `save_chart` | Provisional until the first tagged mcp-grafana release that contains `save_chart`. Frozen from that release |
 | Arguments of `get_chart_image` | Provisional until the first tagged mcp-grafana release that contains `get_chart_image`. Frozen from that release |
-| Direct query arguments | The promise of the tool arguments, starting with the release that registers the direct tool |
-| Direct query result | Internal |
 | Tool result | Internal |
 | Result of `save_chart` | Internal |
 | Result of `get_chart_image` | Internal |
