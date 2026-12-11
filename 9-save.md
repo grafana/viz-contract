@@ -172,7 +172,7 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
 `schemas/save-chart-result.schema.json` gives the structured content of its result.
 
 - `save.25` `save_chart` is a tool of mcp-grafana. It is a registered tool with no App, as `get_chart_options` is
-  (`tool.43`). Thus a call does not draw a view, and `tool.3` does not apply to it. The model and the App can call
+  (`tool.43`). A call returns a save result without drawing a view. The model and the App can call
   it. The Source does the save.
 - `save.26` The server lists `save_chart` only if it lists `get_chart_options` (`tool.43`) and it does not run with
   `--disable-write`. Thus a server with `--disable-write` and `--enable-query` draws a chart and cannot save it
