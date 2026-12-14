@@ -1,7 +1,8 @@
 # 1. The tool
 
 The model calls the `render_grafana_app` tool of mcp-grafana with the `toolName` `query_datasource`. The Source
-runs the query and gives the tool result to the App.
+runs the query and gives the tool result to the App. mcp-grafana can also list a registered tool named
+`query_datasource`, which the model calls directly. Only `tool.85` applies to that tool.
 
 Shapes: `schemas/query-datasource-args.schema.json` gives the tool arguments. `schemas/tool-result.schema.json`
 gives the tool result. [Chart options](#chart-options) gives the shapes of the chart options.
@@ -13,7 +14,8 @@ gives the tool result. [Chart options](#chart-options) gives the shapes of the c
 - `tool.2` The Source passes the queries of the model to the data source with no filter. Thus, if the server runs
   with `--disable-write`, `render_grafana_app` does not list `query_datasource`, except with `--enable-query`. With
   `--disable-query`, it never lists `query_datasource`.
-- `tool.3` The Source is not a registered tool. The model can call it only through `render_grafana_app`.
+- `tool.85` With `--disable-query`, mcp-grafana never lists the registered `query_datasource` tool. With
+  `--disable-write`, it does not list that tool unless `--enable-query` is set.
 
 ## Arguments
 
