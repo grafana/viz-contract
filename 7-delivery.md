@@ -104,6 +104,10 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
 
   The check finds only the icons of these states. An icon of a state that the check does not draw can still make a
   request.
+- `delivery.40` A CI check makes sure that the App defines the `localStorage` property of `renderer.112`. It loads
+  `app.html` in the iframe of `renderer.6`, where a read of `localStorage` throws. It fails if the script of the
+  App stops with an error, or if a read of `window.localStorage` throws after the App loads. The check does not
+  find a property that the App defines too late, unless a peer reads `localStorage` when its module loads.
 - `delivery.10` A CI check makes sure that `app.html` has one copy of `react-inlinesvg`. With two copies, the App can
   fill a cache that `Icon` does not read.
 - `delivery.11` A CI check reports the gzip size of `icons.json`, and does not fail. `icons.json` adds to the size

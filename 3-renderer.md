@@ -20,7 +20,8 @@ Shape: `renderer-api.d.ts`.
 - `renderer.6` The Renderer works in an iframe with `sandbox="allow-scripts"` and no `allow-same-origin`, under the
   default content security policy of MCP Apps. The App adds nothing for it.
 - `renderer.7` The Renderer makes no network request. It loads no script, font, map tile or file from the network.
-- `renderer.8` If the browser blocks `localStorage`, the Renderer still works.
+- `renderer.8` If the browser blocks `localStorage`, the Renderer still works. A peer can read `localStorage` when
+  its module loads, before the code of the Renderer runs. `renderer.112` is the rule for that read.
 - `renderer.9` The Renderer takes React, `@grafana/ui`, `@grafana/data` and `@emotion/*` from the App. The
   `peerDependencies` in the `package.json` of the Renderer list them. The Renderer bundle has no copy of them.
 - `renderer.15` This is a rule for the App. Before the App calls `render`, it fills the icon cache with each icon
@@ -31,6 +32,12 @@ Shape: `renderer-api.d.ts`.
 - `renderer.16` This is a rule for the App. The key of each icon cache entry is the URL that `Icon` of the
   `@grafana/ui` of the App requests for the icon. If a key is not correct, `Icon` does not find the entry and makes
   a request. The check of `delivery.7` finds this request.
+- `renderer.112` This is a rule for the App. If a read of `window.localStorage` throws, the App defines a
+  `localStorage` property on `window` before a peer of `renderer.9` loads. The property is a storage that keeps
+  nothing: `getItem` and `key` return `null`, `length` is 0, and `setItem`, `removeItem` and `clear` do nothing.
+  Thus a peer that reads `localStorage` when its module loads does not stop the script of the App (`renderer.8`).
+  The Renderer cannot define the property, because the peers load before the code of the Renderer runs. The
+  property does not change the sandbox or the content security policy of `renderer.6`.
 
 ## The chart
 
