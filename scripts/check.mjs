@@ -758,7 +758,7 @@ else {
     ['a query with its own datasource', (c) => c.chart.queries.some((q) => q.datasource !== undefined)],
     ['an option that the core panel drops', (c) => c.dropped.length > 0],
     ['an override', (c) => c.chart.fieldConfig?.overrides?.length > 0],
-    ['a preset that changes the saved panel (save.83)', (c) => c.chart.preset !== undefined && canonical(c.made) !== canonical(savedPanel({ ...c.chart, preset: undefined }, charts.find((x) => x.name === c.chart.type), coreOf(c.chart.type), chartOptionsFile, constants.coreVersion.value, placeFile.datasourceType).panel)],
+    ['a preset and no options, and the preset changes the saved panel (save.83)', (c) => c.chart.preset !== undefined && !c.chart.options && !c.chart.fieldConfig && canonical(c.made) !== canonical(savedPanel({ ...c.chart, preset: undefined }, charts.find((x) => x.name === c.chart.type), coreOf(c.chart.type), chartOptionsFile, constants.coreVersion.value, placeFile.datasourceType).panel)],
     ['a v2 dashboard whose last row is collapsed', (c) => c.v2 && c.inCollapsedRow],
     ['a v2 dashboard with a row that is not collapsed', (c) => c.v2 && !c.inCollapsedRow && c.dashboard && walk(c.dashboard).includes('RowsLayout')],
     ['a v2 dashboard whose layout is a grid, and whose lowest item is not the last item', (c) => c.v2 && c.dashboard && walk(c.dashboard).join() === 'GridLayout' && lowestIsNotLast(bottoms(c.dashboard.spec.layout.spec.items.map((x) => x.spec), 'height'))],

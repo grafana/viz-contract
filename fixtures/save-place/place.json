@@ -169,7 +169,7 @@
       "inCollapsedRow": true
     },
     {
-      "description": "a dashboard of the v1 schema with no panels list. The chart has no title. It has a preset and no options: the saved panel has the values of the preset",
+      "description": "a dashboard of the v1 schema with no panels list. The chart has no title. It has a preset and no options: the saved panel has the values of the preset, and it does not have the name of the preset",
       "args": {
         "dashboardUid": "save-empty",
         "chart": { "datasourceUid": "lgtm-prometheus", "queries": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}" }], "type": "timeseries", "preset": "connected" }

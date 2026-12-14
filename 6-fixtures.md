@@ -273,7 +273,7 @@ are in `fixtures/`, one directory for each set.
   - The saved panel: in each schema, a chart with a title and a chart with no title. An option that the core
     panel drops, and an override. A query with `hide`, with `maxDataPoints` and with its own `datasource`
     (`save.62` to `save.64`). A chart with a `preset` and no `options`: the saved panel has the values of the
-    preset (`save.83`).
+    preset, and it does not have the name of the preset (`save.83`).
 
   A check makes sure that `saved` and `inCollapsedRow` follow from `args`, `dashboard` and `newDashboard`, that
   the saved panel of each case validates against `schemas/saved-panel.schema.json`, and that the cases cover
