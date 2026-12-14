@@ -91,8 +91,9 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
 - `delivery.7` A CI check makes sure that the App fills the icon cache with each icon of `icons.json`
   (`renderer.15`). Then the check draws the fixtures in `app.html`, in the states of `delivery.8`. It fails on each
   icon request.
-- `delivery.8` A CI check of the Renderer fills the icon cache from `icons.json`, as the App does. Then it draws
-  each fixture in the iframe of `renderer.6` in these states. It fails on each icon request.
+- `delivery.8` A CI check of the Renderer defines the `localStorage` property of `renderer.112` and fills the icon
+  cache from `icons.json`, as the App does. Then it draws each fixture in the iframe of `renderer.6` in these
+  states. It fails on each icon request.
   - With `onRefresh` and with no `onRefresh`.
   - With `toolbarStart` that has a child node, with `onRefresh` and with no `onRefresh`.
   - At a width where the toolbar of `@grafana/ui` shows only icons.
@@ -105,9 +106,15 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
   The check finds only the icons of these states. An icon of a state that the check does not draw can still make a
   request.
 - `delivery.40` A CI check makes sure that the App defines the `localStorage` property of `renderer.112`. It loads
-  `app.html` in the iframe of `renderer.6`, where a read of `localStorage` throws. It fails if the script of the
-  App stops with an error, or if a read of `window.localStorage` throws after the App loads. The check does not
-  find a property that the App defines too late, unless a peer reads `localStorage` when its module loads.
+  `app.html` in the iframe of `renderer.6`, where a read of `localStorage` throws. After the App loads, the check
+  reads a key that no script wrote, and then it writes the key. It fails in these cases:
+  - The script of the App stops with an error.
+  - A read of `window.localStorage` throws.
+  - A read of the key does not give `undefined` as a property, or does not give `null` from `getItem`.
+  - A write of the key throws, as a property or with `setItem`.
+
+  The check does not find a property that the App defines too late, unless a package of `renderer.9` reads
+  `localStorage` when its module loads.
 - `delivery.10` A CI check makes sure that `app.html` has one copy of `react-inlinesvg`. With two copies, the App can
   fill a cache that `Icon` does not read.
 - `delivery.11` A CI check reports the gzip size of `icons.json`, and does not fail. `icons.json` adds to the size
