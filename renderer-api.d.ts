@@ -54,6 +54,11 @@ export interface RenderOptions {
    */
   toolbarStart?: HTMLElement | null;
   /**
+   * An element of the App that the Renderer shows at the end of its toolbar, after the time controls, for example a
+   * Save button. The rules of toolbarStart apply to it (renderer.113 to renderer.115).
+   */
+  toolbarEnd?: HTMLElement | null;
+  /**
    * Called for each entry of the log whose level is logLevel or higher (renderer.96 to renderer.101). With no
    * onLog, the Renderer makes no entry.
    */

@@ -261,8 +261,8 @@ The App sends the message to the conversation. `4-states-and-notices.md` gives i
 ## The toolbar
 
 The toolbar is a row of controls above the chart. The Renderer puts the time controls in it (`refresh.1`). The App
-can put its own controls in it, for example a chart picker, with `toolbarStart`. Thus the controls of the App and the
-time controls of the Renderer are on one row.
+can put its own controls in it, for example a chart picker, with `toolbarStart`, and after the time controls with
+`toolbarEnd`. Thus the controls of the App and the time controls of the Renderer are on one row.
 
 - `renderer.79` The toolbar is a row above the title of `renderer.88` and above the chart. The toolbar, the title and
   the chart together fill `el` (`renderer.10`). The time controls are the controls that the Renderer shows in the
@@ -301,6 +301,17 @@ time controls of the Renderer are on one row.
 - `renderer.87` This is a rule for the App. The App gives an element to one handle at a time. To give it to another
   handle, the App first destroys the handle that has it. If two handles have the element, the handle that put it
   into its toolbar last shows it (`renderer.84`), and the other handle shows its toolbar without it.
+- `renderer.113` The App can give a second element, `toolbarEnd`. The element of `toolbarEnd` is at the end of the
+  toolbar, after the time controls. With no `onRefresh`, it is at the end of the toolbar. The element keeps its
+  width, as the time controls do (`renderer.81`). If the row is too narrow, the element of `toolbarStart` gets less
+  width first.
+- `renderer.114` `renderer.80`, `renderer.82` to `renderer.87` and `renderer.89` apply to the element of `toolbarEnd`
+  as they apply to the element of `toolbarStart`. The Renderer shows the toolbar also when the App gives a
+  `toolbarEnd` element that has a child node. With no `onRefresh`, the Renderer shows no toolbar when neither element
+  has a child node.
+- `renderer.115` If the App gives the same element as `toolbarStart` and `toolbarEnd`, the Renderer uses it as
+  `toolbarStart` only, and writes the error to `console.error` with the prefix `grafana-viz:`. `render` does not
+  throw for it (`renderer.3`).
 
 ## The image
 
