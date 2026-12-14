@@ -444,9 +444,12 @@ tool. The user adds an annotation from the chart (`renderer.49`).
   it. How the App saves the annotation of the user is not in this contract (`renderer.65`), so an App can save
   it with `create_annotation`. The chart then shows that annotation as a saved annotation, because the App
   calls `setAnnotated`.
-- `tool.80` When `render_grafana_app` lists `query_datasource` (`tool.1`, `tool.2`), the result of
-  `create_annotation` has one more text item after its other content: `The charts of this conversation do not
-  show the annotation.` Thus the model does not tell the user that a chart shows the annotation. The result of a
-  call of the App has the sentence too. The App does not read the sentence, and the result of a call of the App
-  does not go to the model (`tool.53`). Thus the sentence changes nothing for a save of the App. This sentence
-  is the one part of the result that the contract gives.
+- `tool.80` When `render_grafana_app` lists `query_datasource` (`tool.1`, `tool.2`), the result of a
+  `create_annotation` call that adds the annotation has one more text item after its other content: `The charts
+  of this conversation do not show the annotation.` Thus the model does not tell the user that a chart shows the
+  annotation. A tool error of `create_annotation` does not have the sentence, and the contract does not change
+  the tool error (`tool.78`). Thus the model does not read from the sentence that Grafana has an annotation
+  when the write failed. The result of a call of the App that adds the annotation has the sentence too. The App
+  does not read the sentence, and the result of a call of the App does not go to the model (`tool.53`). Thus
+  the sentence changes nothing for a save of the App. This sentence is the one part of the result that the
+  contract gives.
