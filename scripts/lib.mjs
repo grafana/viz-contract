@@ -37,7 +37,9 @@ export function summary(results) {
       const type = f.data?.enums?.[i] ? 'string' : field.type || 'other';
       counts[type] = (counts[type] || 0) + 1;
       s[`hasFieldName.${String(field.name).toLowerCase()}`] = true;
-      for (const label of Object.keys(field.labels || {})) s[`hasLabelName.${label}`] = true;
+      // Each two labels of one number field that have a value make a pair.
+      const labels = type === 'number' ? Object.keys(field.labels || {}).filter((name) => field.labels[name] !== '') : [];
+      for (const a of labels) for (const b of labels) s[`hasLabelPair.${a}.${b}`] = true;
       if (type !== 'time') return;
       hasTime = true;
       for (const v of f.data?.values?.[i] || []) {

@@ -642,15 +642,11 @@ const pickRuleOf = (set) => {
 const pickSets = sets.filter((s) => s.startsWith('pick-'));
 for (const r of rules) if (!pickSets.some((s) => pickRuleOf(s) === r.id)) fail('fixtures', `no pick set for the rule ${r.id}`);
 for (const s of ['pick-log-lines', 'pick-strings-only', 'type-mismatch-none']) if (!sets.includes(s)) fail('fixtures', `no set ${s} (fixtures.51)`);
-// The three sets of fixtures.52. Each one has the summary keys that it is for. The checks of result.json above
-// make sure that sankey-labels fits its chart, and that the other two sets give the type-mismatch tool error.
-const labelSets = { 'sankey-labels': ['hasLabelName.client', 'hasLabelName.server'], 'sankey-labels-case': ['hasLabelName.Client', 'hasLabelName.Server'], 'nodeGraph-labels-string': ['hasLabelName.source', 'hasLabelName.target'] };
-for (const [s, keys] of Object.entries(labelSets)) {
+// The five sets of fixtures.52: the frames of sankey-labels fit its chart, and the other four sets give a tool
+// error. The checks of result.json above make sure that this tool error is type-mismatch.
+for (const s of ['sankey-labels', 'sankey-labels-case', 'nodeGraph-labels-string', 'chord-labels-split', 'sankey-labels-empty']) {
   if (!sets.includes(s)) fail('fixtures', `no set ${s} (fixtures.52)`);
-  else {
-    const have = summary(readJSON(`fixtures/${s}/response.json`).body.results);
-    if (have['hasFieldName.source'] || !keys.every((k) => have[k])) fail('fixtures', `${s}: a field has the name source, or the frames do not have the labels of the set (fixtures.52)`);
-  }
+  else if ((readJSON(`fixtures/${s}/result.json`).isError === true) === (s === 'sankey-labels')) fail('fixtures', `${s}: result.json is not the result of fixtures.52`);
 }
 // The cases of the set save-time-range (fixtures.30): the time range of a new dashboard and of the URL of a save.
 if (!sets.includes('save-time-range')) fail('fixtures', 'no set save-time-range (fixtures.30)');

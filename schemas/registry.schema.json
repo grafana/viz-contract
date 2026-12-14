@@ -18,8 +18,12 @@
             "pattern": "^(fieldCountByType|hasFieldType)\\.(time|number|string|boolean|trace|geo|enum|other|frame|nestedFrames)$"
           },
           {
-            "description": "hasDataFrameType.<type> is true when a frame has schema.meta.type <type>. hasPreferredVisualisationType.<type> is true when a frame has schema.meta.preferredVisualisationType <type>. hasFieldName.<name> is true when a frame has a field with the name <name>, in lower case. hasLabelName.<name> is true when a field of a frame has a label (schema.fields[].labels) with the name <name>. The summary does not change the case of a label name.",
-            "pattern": "^(hasDataFrameType|hasPreferredVisualisationType|hasFieldName|hasLabelName)\\..+$"
+            "description": "hasDataFrameType.<type> is true when a frame has schema.meta.type <type>. hasPreferredVisualisationType.<type> is true when a frame has schema.meta.preferredVisualisationType <type>. hasFieldName.<name> is true when a frame has a field with the name <name>, in lower case.",
+            "pattern": "^(hasDataFrameType|hasPreferredVisualisationType|hasFieldName)\\..+$"
+          },
+          {
+            "description": "hasLabelPair.<a>.<b> is true when one number field of a frame has a label (schema.fields[].labels) with the name <a> and a label with the name <b>, and the value of each of the two labels is not empty. The summary does not change the case of a label name.",
+            "pattern": "^hasLabelPair\\.[^.]+\\.[^.]+$"
           }
         ]
       },

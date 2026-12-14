@@ -95,19 +95,24 @@ are in `fixtures/`, one directory for each set.
   One more set, `type-mismatch-none`, has the frames of `pick-strings-only` and a `type`. Its `result.json` is the
   `type-mismatch` tool error with `none` as `<charts>` (`tool.20`). A test makes sure that the three sets are
   present.
-- `fixtures.52` Three sets for edges that have their endpoints in labels (`tool.20`). A test makes sure that the
-  three sets are present:
+- `fixtures.52` Five sets for edges that have their endpoints in labels (`tool.20`). A test makes sure that the
+  five sets are present. In one set, the frames fit the chart:
   - `sankey-labels`: `args.json` has a Prometheus query and the `type` `sankey`. Each frame of `response.json` is
     one series: it has the fields `Time` and `Value`, and the `Value` field has the labels `client` and `server`.
-    No field has the name `source` or `target`. Thus the frames fit the chart only by a `hasLabelName` condition
+    No field has the name `source` or `target`. Thus the frames fit the chart only by a `hasLabelPair` condition
     of its `fits`, and `result.json` is a tool result with the chart `sankey`, not the `type-mismatch` tool
     error. The set also has `spec.json`, and a `state.json` with the state `ready`.
+
+  In the other four sets, no number field has the two labels of a pair with a value, so no `hasLabelPair`
+  condition matches. The `result.json` of each one is the `type-mismatch` tool error:
   - `sankey-labels-case`: the frames of `sankey-labels` with the labels `Client` and `Server`. The summary does
-    not change the case of a label name, so no `hasLabelName` condition matches. `result.json` is the
-    `type-mismatch` tool error.
-  - `nodeGraph-labels-string`: the `type` is `nodeGraph`. Each frame has a `Time` field, and a string `Value`
-    field that has the labels `source` and `target`. The frames have no number field, so no label condition
-    matches. `result.json` is the `type-mismatch` tool error.
+    not change the case of a label name.
+  - `nodeGraph-labels-string`: the `type` is `nodeGraph`. Each frame has a `Time` field, a string `Value` field
+    that has the labels `source` and `target`, and a number field with no labels.
+  - `chord-labels-split`: the `type` is `chord`. The number field of one frame has only the label `source`, and
+    the number field of the other frame has only the label `target`.
+  - `sankey-labels-empty`: the `type` is `sankey`. The number field of each frame has the labels `source` and
+    `target`, and the value of `source` is empty.
 - `fixtures.17` Sets for the chart options. Each one uses the `chart-options.json` of the set `options`. That file
   is an example with a few options of the time series chart and one option of the pie chart. It is not the file
   of a Renderer.

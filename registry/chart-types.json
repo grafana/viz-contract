@@ -101,10 +101,10 @@
       "fits": [
         { "hasPreferredVisualisationType.nodeGraph": true },
         { "hasFieldName.source": true, "hasFieldName.target": true },
-        { "hasLabelName.source": true, "hasLabelName.target": true, "hasFieldType.number": true },
-        { "hasLabelName.client": true, "hasLabelName.server": true, "hasFieldType.number": true },
-        { "hasLabelName.src": true, "hasLabelName.dst": true, "hasFieldType.number": true },
-        { "hasLabelName.from": true, "hasLabelName.to": true, "hasFieldType.number": true }
+        { "hasLabelPair.source.target": true },
+        { "hasLabelPair.client.server": true },
+        { "hasLabelPair.src.dst": true },
+        { "hasLabelPair.from.to": true }
       ],
       "description": "Nodes and the links between them",
       "dataShape": "node graph frames, source and target fields, or number fields with source and target labels"
@@ -115,10 +115,10 @@
       "options": { "seriesType": "sankey" },
       "fits": [
         { "hasFieldName.source": true, "hasFieldName.target": true, "hasFieldType.number": true },
-        { "hasLabelName.source": true, "hasLabelName.target": true, "hasFieldType.number": true },
-        { "hasLabelName.client": true, "hasLabelName.server": true, "hasFieldType.number": true },
-        { "hasLabelName.src": true, "hasLabelName.dst": true, "hasFieldType.number": true },
-        { "hasLabelName.from": true, "hasLabelName.to": true, "hasFieldType.number": true }
+        { "hasLabelPair.source.target": true },
+        { "hasLabelPair.client.server": true },
+        { "hasLabelPair.src.dst": true },
+        { "hasLabelPair.from.to": true }
       ],
       "description": "Flows between nodes, with a width for each value",
       "dataShape": "source, target and value fields, or number fields with source and target labels"
@@ -129,10 +129,10 @@
       "options": { "seriesType": "chord" },
       "fits": [
         { "hasFieldName.source": true, "hasFieldName.target": true, "hasFieldType.number": true },
-        { "hasLabelName.source": true, "hasLabelName.target": true, "hasFieldType.number": true },
-        { "hasLabelName.client": true, "hasLabelName.server": true, "hasFieldType.number": true },
-        { "hasLabelName.src": true, "hasLabelName.dst": true, "hasFieldType.number": true },
-        { "hasLabelName.from": true, "hasLabelName.to": true, "hasFieldType.number": true }
+        { "hasLabelPair.source.target": true },
+        { "hasLabelPair.client.server": true },
+        { "hasLabelPair.src.dst": true },
+        { "hasLabelPair.from.to": true }
       ],
       "description": "Flows between nodes on a circle",
       "dataShape": "source, target and value fields, or number fields with source and target labels"
