@@ -26,10 +26,11 @@ to `save.3` and `save.4`, and `save.5` uses it.
 
 - `save.1` `registry/core-panels.json` has one row for each row of `registry/chart-types.json`, in the same
   order. The `panel` of a row is the type of the core panel of the chart, or `none`. A row with a core panel also
-  has `options`: the options preset that the core panel gets. The preset has each option that the core panel
+  has `options`: the options that the core panel gets. They have each option that the core panel
   needs to draw the data of the chart as the chart draws it. For example, the core `piechart` panel draws one
   part for each row only with `reduceOptions.values`. The core `heatmap` panel reads a panel with no options as
-  a panel of an old version, and then it calculates the buckets from the values. Thus its preset has `calculate`.
+  a panel of an old version, and then it calculates the buckets from the values. Thus its `options` have
+  `calculate`.
 - `save.2` The core panel is made from the panel of the chart (`tool.22`, `tool.41`) and the row of the chart:
   - `type` is the `panel` of the row.
   - `pluginVersion` is `coreVersion`. Grafana then runs the migrations of the core panel from that version.
@@ -46,10 +47,10 @@ to `save.3` and `save.4`, and `save.5` uses it.
   2. Each carried option of the panel of the chart gives its value.
 
   A value is written at the `path` of `core`, as nested objects. With the `root` `options`, the path starts at
-  `options`, and the value can replace a value of the preset. With the `root` `fieldConfig`, the path starts at
-  `fieldConfig.defaults`. A path of the `options` of the chart row is not an option of the chart (`delivery.17`),
-  and it is not a dropped option. The core panel does not get it, because the `type` and the preset of the core
-  panel take its place.
+  `options`, and the value can replace a value of the `options` of the core row. With the `root` `fieldConfig`,
+  the path starts at `fieldConfig.defaults`. A path of the `options` of the chart row is not an option of the
+  chart (`delivery.17`), and it is not a dropped option. The core panel does not get it, because the `type` and
+  the `options` of the core row take its place.
 - `save.4` Each override of the panel of the chart keeps its `matcher` with no change. A property whose `id` is
   the path of an entry of the `fieldConfig` list that has `core` is a carried property: its `id` becomes the
   `path` of `core`, and it keeps its `value`. A property that `save.10` carries is also a carried property. An
@@ -211,6 +212,12 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
   and it does not write.
 - `save.34` The arguments are not a panel JSON, and they have no field for the place of the panel. The Source
   makes the panel and chooses its place.
+- `save.83` `chart` can have a `preset` (`tool.81`). The Source checks it in the check of `save.33` (`tool.82`),
+  and the panel of the chart of `save.62` gets the values of the preset (`tool.83`). Thus the core panel gets a
+  value of the preset as it gets the same option of the arguments (`save.3`), and a value whose entry has no
+  `core` is a dropped option (`save.5`). The saved panel has the values. It does not have the name of the
+  preset. Thus a saved panel does not change when a later Renderer version changes the preset. The App does
+  with `preset` as it does with `options` and `fieldConfig` in `save.48` and `save.51` (`refresh.21`).
 
 ## The write
 

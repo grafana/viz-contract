@@ -12,6 +12,7 @@
   "to": "now",
   "unit": "reqps",
   "type": "timeseries",
+  "preset": "connected",
   "options": {
     "lineWidth": 2,
     "legend": {

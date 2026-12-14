@@ -69,6 +69,42 @@
           "items": {
             "$ref": "#/$defs/option"
           }
+        },
+        "presets": {
+          "type": "array",
+          "description": "The presets of the chart. With no presets, the chart has none.",
+          "items": {
+            "$ref": "#/$defs/preset"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "preset": {
+      "type": "object",
+      "description": "A named group of option values of one chart.",
+      "required": [
+        "name",
+        "description"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]+$",
+          "description": "The value of the preset argument, for example minimal. It is unique in the chart."
+        },
+        "description": {
+          "type": "string",
+          "pattern": "^\\S[^\\n\\r]*$",
+          "description": "What the preset changes in the chart, in one line."
+        },
+        "options": {
+          "type": "object",
+          "description": "The key is the path of an entry of the options list of the chart. The value validates against the schema of that entry."
+        },
+        "fieldConfig": {
+          "type": "object",
+          "description": "The key is the path of an entry of the fieldConfig list of the chart. The value validates against the schema of that entry."
         }
       },
       "additionalProperties": false

@@ -209,7 +209,7 @@
                   },
                   "options": {
                     "type": "object",
-                    "description": "The options preset that the core panel gets"
+                    "description": "The options that the core panel gets"
                   },
                   "fieldOptions": {
                     "type": "array",
@@ -286,7 +286,7 @@
               },
               "options": {
                 "type": "object",
-                "description": "The options preset that the panel gets"
+                "description": "The options that the panel gets"
               },
               "fits": {
                 "type": "array",

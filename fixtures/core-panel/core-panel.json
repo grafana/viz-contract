@@ -46,7 +46,7 @@
       "dropped": []
     },
     {
-      "description": "piechart with no chart option: the default of the entry with core is the value of the preset, and the default of the standard field option decimals, whose entry has no core, is at the same path",
+      "description": "piechart with no chart option: the default of the entry with core is the value of the options of the core row, and the default of the standard field option decimals, whose entry has no core, is at the same path",
       "chart": "piechart",
       "panel": { "type": "grafana-echartsparttowhole-panel", "options": { "seriesType": "pie" } },
       "core": {
@@ -58,7 +58,7 @@
       "dropped": []
     },
     {
-      "description": "heatmap with no chart option: the core panel has the preset",
+      "description": "heatmap with no chart option: the core panel has the options of the core row",
       "chart": "heatmap",
       "panel": { "type": "grafana-echartsheatmap-panel", "options": {} },
       "core": {
@@ -174,7 +174,7 @@
       ]
     },
     {
-      "description": "piechart with a carried option that replaces a value of the preset",
+      "description": "piechart with a carried option that replaces a value of the options of the core row",
       "chart": "piechart",
       "panel": {
         "type": "grafana-echartsparttowhole-panel",

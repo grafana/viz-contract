@@ -207,6 +207,10 @@ export function optionsText(chart, dataShape, entry, advanced) {
     ...shown(entry.fieldConfig).map(line),
     `An override is ${OVERRIDE_FORM}.`,
     ...(hidden ? [`Advanced options not listed: ${hidden}. Set advanced to true to list them.`] : []),
+    // The preset lines (tool.84).
+    ...(entry.presets?.length
+      ? [`Presets of ${chart}. Set one in preset. A value of options or fieldConfig.defaults replaces a value of the preset.`, ...entry.presets.map((p) => `${p.name} // ${p.description}`)]
+      : []),
   ].join('\n');
 }
 
@@ -246,7 +250,10 @@ export function optionProblems(args, entry, valid, overrideSchema) {
       .sort((a, b) => byCodePoint(a[0], b[0]))
       .map(([p, text]) => `${prefix}${p} ${text}`);
   };
-  const problems = check(args.options, entry.options, 'options.');
+  // A preset that is not a preset of the chart is the first problem (tool.82).
+  const names = (entry.presets ?? []).map((p) => JSON.stringify(p.name));
+  const problems = args.preset === undefined || names.includes(JSON.stringify(args.preset)) ? [] : [names.length ? `preset must be ${names.join(' | ')}` : 'preset is not an option'];
+  problems.push(...check(args.options, entry.options, 'options.'));
   if (defaults !== undefined && !isObject(defaults)) problems.push('fieldConfig.defaults must be object');
   else problems.push(...check(defaults, entry.fieldConfig, 'fieldConfig.defaults.', args.unit === undefined ? [] : ['unit']));
   if (overrides !== undefined && !Array.isArray(overrides)) problems.push('fieldConfig.overrides must be array');
@@ -278,10 +285,14 @@ export function panelWithOptions(panel, args, entry) {
     }
     return target;
   };
-  const out = { ...panel, options: write(structuredClone(panel.options), args.options, entry.options) };
-  if (args.fieldConfig) {
-    out.fieldConfig = structuredClone(args.fieldConfig);
-    if (args.fieldConfig.defaults) out.fieldConfig.defaults = write({}, args.fieldConfig.defaults, entry.fieldConfig);
+  // The values of the preset come first, so an option of the arguments replaces them (tool.83).
+  const preset = entry.presets?.find((p) => p.name === args.preset);
+  const out = { ...panel, options: write(write(structuredClone(panel.options), preset?.options, entry.options), args.options, entry.options) };
+  if (args.fieldConfig || preset?.fieldConfig) {
+    out.fieldConfig = structuredClone(args.fieldConfig ?? {});
+    if (args.fieldConfig?.defaults || preset?.fieldConfig) {
+      out.fieldConfig.defaults = write(write({}, preset?.fieldConfig, entry.fieldConfig), args.fieldConfig?.defaults, entry.fieldConfig);
+    }
     if (args.unit) out.fieldConfig.defaults = { ...out.fieldConfig.defaults, unit: args.unit };
   }
   return out;
@@ -306,11 +317,11 @@ export function corePanel(panel, row, core, file, coreVersion) {
   const { type, pluginVersion, options, fieldConfig, ...rest } = panel;
   const out = { ...rest, type: core.panel, pluginVersion: coreVersion, options: structuredClone(core.options), fieldConfig: { defaults: {}, overrides: [] } };
   const dropped = [];
-  // The paths of the options preset of the chart row. The core row takes their place (save.3).
+  // The paths of the options of the chart row. The core row takes their place (save.3).
   const leaves = (node, prefix = '') =>
     Object.entries(node).flatMap(([k, v]) => (v && typeof v === 'object' && !Array.isArray(v) ? leaves(v, `${prefix}${k}.`) : [`${prefix}${k}`]));
-  const preset = leaves(row.options);
-  const inPreset = (p) => preset.some((l) => l === p || l.startsWith(`${p}.`) || p.startsWith(`${l}.`));
+  const rowPaths = leaves(row.options);
+  const inRow = (p) => rowPaths.some((l) => l === p || l.startsWith(`${p}.`) || p.startsWith(`${l}.`));
   const write = (o, value) => {
     const keys = o.core.path.split('.');
     const last = keys.pop();
@@ -329,7 +340,7 @@ export function corePanel(panel, row, core, file, coreVersion) {
     for (const [p, value, o] of found) (o.core ? set.push([o, value]) : lost.push(p));
     dropped.push(...[...new Set(lost)].sort(byCodePoint).map((p) => `${prefix}${p}`));
   };
-  carry(options, entry.options, 'options.', inPreset);
+  carry(options, entry.options, 'options.', inRow);
   carry(fieldConfig?.defaults, entry.fieldConfig, 'fieldConfig.defaults.');
   for (const [o, value] of set) write(o, value);
   (fieldConfig?.overrides ?? []).forEach((override, n) => {
