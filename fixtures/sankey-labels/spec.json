@@ -1,0 +1,221 @@
+{
+  "specVersion": 1,
+  "timeRange": {
+    "from": "now-5m",
+    "to": "now"
+  },
+  "panel": {
+    "type": "grafana-relations-panel",
+    "options": {
+      "seriesType": "sankey"
+    },
+    "datasource": {
+      "uid": "lgtm-prometheus"
+    },
+    "targets": [
+      {
+        "refId": "A",
+        "expr": "sum by (client, server) (rate(traces_service_graph_request_total[5m]))",
+        "format": "time_series"
+      }
+    ]
+  },
+  "data": {
+    "range": {
+      "from": 1790353177294,
+      "to": 1790353477294
+    },
+    "capturedAt": 1790353477806,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi",
+                "typeVersion": [
+                  0,
+                  1
+                ],
+                "custom": {
+                  "calculatedMinStep": 60000,
+                  "resultType": "matrix"
+                },
+                "executedQueryString": "Expr: sum by (client, server) (rate(traces_service_graph_request_total[5m]))\nStep: 1m0s"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time",
+                  "typeInfo": {
+                    "frame": "time.Time"
+                  },
+                  "config": {
+                    "interval": 60000
+                  }
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "typeInfo": {
+                    "frame": "float64"
+                  },
+                  "labels": {
+                    "client": "web",
+                    "server": "api"
+                  },
+                  "config": {
+                    "displayNameFromDS": "{client=\"web\", server=\"api\"}"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790353200000,
+                  1790353260000,
+                  1790353320000,
+                  1790353380000,
+                  1790353440000
+                ],
+                [
+                  4.2167,
+                  4.3021,
+                  4.1875,
+                  4.4012,
+                  4.3554
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi",
+                "typeVersion": [
+                  0,
+                  1
+                ],
+                "custom": {
+                  "calculatedMinStep": 60000,
+                  "resultType": "matrix"
+                },
+                "executedQueryString": "Expr: sum by (client, server) (rate(traces_service_graph_request_total[5m]))\nStep: 1m0s"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time",
+                  "typeInfo": {
+                    "frame": "time.Time"
+                  },
+                  "config": {
+                    "interval": 60000
+                  }
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "typeInfo": {
+                    "frame": "float64"
+                  },
+                  "labels": {
+                    "client": "api",
+                    "server": "db"
+                  },
+                  "config": {
+                    "displayNameFromDS": "{client=\"api\", server=\"db\"}"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790353200000,
+                  1790353260000,
+                  1790353320000,
+                  1790353380000,
+                  1790353440000
+                ],
+                [
+                  2.9333,
+                  3.0142,
+                  2.8791,
+                  3.1208,
+                  3.0667
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi",
+                "typeVersion": [
+                  0,
+                  1
+                ],
+                "custom": {
+                  "calculatedMinStep": 60000,
+                  "resultType": "matrix"
+                },
+                "executedQueryString": "Expr: sum by (client, server) (rate(traces_service_graph_request_total[5m]))\nStep: 1m0s"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time",
+                  "typeInfo": {
+                    "frame": "time.Time"
+                  },
+                  "config": {
+                    "interval": 60000
+                  }
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "typeInfo": {
+                    "frame": "float64"
+                  },
+                  "labels": {
+                    "client": "api",
+                    "server": "cache"
+                  },
+                  "config": {
+                    "displayNameFromDS": "{client=\"api\", server=\"cache\"}"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790353200000,
+                  1790353260000,
+                  1790353320000,
+                  1790353380000,
+                  1790353440000
+                ],
+                [
+                  1.1042,
+                  1.1375,
+                  1.0958,
+                  1.1833,
+                  1.1521
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "grafanaUrl": "http://localhost:3000"
+}
