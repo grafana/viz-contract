@@ -20,7 +20,9 @@ Shape: `renderer-api.d.ts`.
 - `renderer.6` The Renderer works in an iframe with `sandbox="allow-scripts"` and no `allow-same-origin`, under the
   default content security policy of MCP Apps. The App adds nothing for it.
 - `renderer.7` The Renderer makes no network request. It loads no script, font, map tile or file from the network.
-- `renderer.8` If the browser blocks `localStorage`, the Renderer still works.
+- `renderer.8` If the browser blocks `localStorage`, the Renderer still works. A package that the Renderer
+  takes from the App (`renderer.9`) can read `localStorage` when its module loads, before the code of the Renderer
+  runs. `renderer.112` is the rule for that read.
 - `renderer.9` The Renderer takes React, `@grafana/ui`, `@grafana/data` and `@emotion/*` from the App. The
   `peerDependencies` in the `package.json` of the Renderer list them. The Renderer bundle has no copy of them.
 - `renderer.15` This is a rule for the App. Before the App calls `render`, it fills the icon cache with each icon
@@ -31,6 +33,16 @@ Shape: `renderer-api.d.ts`.
 - `renderer.16` This is a rule for the App. The key of each icon cache entry is the URL that `Icon` of the
   `@grafana/ui` of the App requests for the icon. If a key is not correct, `Icon` does not find the entry and makes
   a request. The check of `delivery.7` finds this request.
+- `renderer.112` This is a rule for the App. If a read of `window.localStorage` throws, the App defines a
+  `localStorage` property on `window` before a package of `renderer.9` loads. The property is an object in memory
+  that starts with no keys. It has `length` and the methods of the `Storage` interface of the browser, and a call
+  of a method does not throw. A package can also read and write a key as a property of the object, for example
+  `localStorage[key]`. A read of a key that the object does not have gives `undefined` as a property, and `null`
+  from `getItem`. A write of a key does not throw, as a property or with `setItem`. The object can keep a written
+  value in memory, or drop it. Thus a package that reads or writes `localStorage` does not stop the script of the
+  App (`renderer.8`). The Renderer cannot define the property, because the packages of `renderer.9` load before
+  the code of the Renderer runs. The property does not change the sandbox or the content security policy of
+  `renderer.6`.
 
 ## The chart
 
