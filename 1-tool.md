@@ -1,7 +1,7 @@
 # 1. The tool
 
 The model calls the `render_grafana_app` tool of mcp-grafana with the `toolName` `query_datasource`. The Source
-runs the query and gives the tool result to the App. The rules below cover this call. The Source owns its query interfaces outside the App.
+runs the query and gives the tool result to the App. This contract also covers the chart tools described below. For the direct query_datasource tool, only the availability rule in `tool.2` applies.
 
 Shapes: `schemas/query-datasource-args.schema.json` gives the tool arguments. `schemas/tool-result.schema.json`
 gives the tool result. [Chart options](#chart-options) gives the shapes of the chart options.
@@ -10,9 +10,9 @@ gives the tool result. [Chart options](#chart-options) gives the shapes of the c
 
 - `tool.1` The Source is in the opt-in category `dsquery` of mcp-grafana. If the server does not enable `dsquery`,
   `render_grafana_app` does not list `query_datasource`.
-- `tool.2` The Source passes the queries of the model to the data source with no filter. Thus, if the server runs
-  with `--disable-write`, `render_grafana_app` does not list `query_datasource`, except with `--enable-query`. With
-  `--disable-query`, it never lists `query_datasource`.
+- `tool.2` With `--disable-query`, the server exposes neither the `query_datasource` source of `render_grafana_app`
+  nor the direct `query_datasource` tool. The same restriction applies with `--disable-write` unless
+  `--enable-query` is set.
 
 ## Arguments
 
