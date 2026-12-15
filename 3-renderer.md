@@ -465,3 +465,21 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   the data, and no token, header or password. The Renderer does not do the steps of `state.23`, and it does not
   write logfmt. The App does both (`state.43`). The text of `message` and the keys of `fields` are not a part of
   this contract (`tool.61`).
+
+## Cumulative heatmap buckets
+
+- `renderer.116` For a heatmap panel, the Renderer checks each target with format `heatmap` separately.
+  It converts a result when its series form one classic histogram: each series has one time field and one
+  number field in a `timeseries-multi` frame. The number fields have the same labels except for `le`.
+  The upper bounds in `le` are distinct, with at least one finite bound and a final `+Inf` bound.
+  A result that already has heatmap rows keeps its values.
+- `renderer.117` The Renderer sorts the buckets by upper bound and aligns their samples by timestamp.
+  The first row keeps its count. Each later row gets its count minus the count at the next lower bound.
+  If either count needed for a cell is missing or not finite, the cell is null.
+- `renderer.118` For converted buckets, the Renderer hides nonpositive values by default. It uses seconds
+  for a bucket metric ending in `_seconds_bucket` and bytes for one ending in `_bytes_bucket` when the
+  converted results identify a common unit. An explicit lower filter threshold or axis unit in the spec
+  takes precedence over the corresponding default.
+
+The cumulative counts in `fixtures/prometheus-heatmap-buckets` draw the same row counts as
+`fixtures/smoke-heatmap`. For example, the second row at the first timestamp has count 12 in both.
