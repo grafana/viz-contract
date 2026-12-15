@@ -269,15 +269,16 @@ can put its own controls in it, for example a chart picker, with `toolbarStart`,
   toolbar only with `onRefresh`: the time picker and Refresh (`refresh.1`), and Reset with `onRefresh` if the
   Renderer offers it (`renderer.71`). No other control of the Renderer is in the toolbar. For example, Reset with no
   `onRefresh` is not in the toolbar. The Renderer shows the toolbar when the App gives `onRefresh`, or gives a
-  `toolbarStart` element that has a child node (`renderer.82`). Otherwise, it shows no toolbar.
+  `toolbarStart` element that has a child node (`renderer.82`), or a `toolbarEnd` element that has a child node
+  (`renderer.114`). Otherwise, it shows no toolbar.
 - `renderer.80` When the Renderer shows the toolbar (`renderer.79`), it shows it in each state: `rendering`, `ready`,
   `no-data` and `error`. The element of `toolbarStart` shows in each state. With `onRefresh`, Refresh shows in each
   state. The time picker shows only when the Renderer can read the time range of the viz spec. Thus it does not
   show with `invalid-spec` and `unsupported-spec-version`. It shows with each other error. A toolbar with
   `onRefresh` always has Refresh, so it is never empty. Thus the user can use the controls of the App after a chart fails, for example to pick another
   chart.
-- `renderer.81` The element of `toolbarStart` is at the start of the toolbar. The time controls are at the end. The
-  toolbar is one row. If the row is too narrow, the element gets less width first, and the time controls keep their
+- `renderer.81` The element of `toolbarStart` is at the start of the toolbar. The time controls are at the end, or
+  before the element of `toolbarEnd` if the App gives one (`renderer.113`). The toolbar is one row. If the row is too narrow, the element gets less width first, and the time controls keep their
   width. The toolbar cuts the part of the element that does not fit.
 - `renderer.89` This is a rule for the App. The App makes its controls fit the width that the element gets
   (`renderer.81`), so that the toolbar does not cut them.
@@ -302,15 +303,17 @@ can put its own controls in it, for example a chart picker, with `toolbarStart`,
   handle, the App first destroys the handle that has it. If two handles have the element, the handle that put it
   into its toolbar last shows it (`renderer.84`), and the other handle shows its toolbar without it.
 - `renderer.113` The App can give a second element, `toolbarEnd`. The element of `toolbarEnd` is at the end of the
-  toolbar, after the time controls. With no `onRefresh`, it is at the end of the toolbar. The element keeps its
-  width, as the time controls do (`renderer.81`). If the row is too narrow, the element of `toolbarStart` gets less
-  width first.
+  toolbar, after each time control, also after Reset. With no `onRefresh`, it is at the end of the toolbar. If the
+  row is too narrow, the element of `toolbarStart` gets less width first, then the element of `toolbarEnd`. The time
+  controls keep their width (`renderer.81`). The toolbar cuts the part of each element that does not fit. Thus with
+  `onRefresh`, the time controls show in full also when the element of `toolbarEnd` is wider than `el`.
 - `renderer.114` `renderer.80`, `renderer.82` to `renderer.87` and `renderer.89` apply to the element of `toolbarEnd`
   as they apply to the element of `toolbarStart`. The Renderer shows the toolbar also when the App gives a
   `toolbarEnd` element that has a child node. With no `onRefresh`, the Renderer shows no toolbar when neither element
   has a child node.
-- `renderer.115` If the App gives the same element as `toolbarStart` and `toolbarEnd`, the Renderer uses it as
-  `toolbarStart` only, and writes the error to `console.error` with the prefix `grafana-viz:`. `render` does not
+- `renderer.115` If the App gives the same element as `toolbarStart` and `toolbarEnd`, or one of the two elements
+  contains the other, the Renderer uses the element of `toolbarStart` only. It does not use the element of
+  `toolbarEnd`, so it does not change the children of the element of `toolbarStart` (`renderer.84`). It writes the error to `console.error` with the prefix `grafana-viz:`. `render` does not
   throw for it (`renderer.3`).
 
 ## The image
