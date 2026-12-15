@@ -191,6 +191,19 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     toolbar of the second handle (`renderer.86`, `renderer.87`).
   - A `toolbarStart` that is `null` writes an error, or a `toolbarStart` that is a string or that contains `el`
     makes `render` throw (`renderer.85`).
+- `delivery.41` A CI check of the Renderer runs the check of `delivery.31` with `toolbarEnd` in place of
+  `toolbarStart`. It also draws the `prometheus-line` fixture with `onRefresh`, `toolbarStart` and `toolbarEnd`. It
+  fails in these cases:
+  - The element of `toolbarEnd` is not after each time control, also Reset if the Renderer offers it, or the
+    element of `toolbarStart` is not before the time picker (`renderer.113`).
+  - With `onRefresh` and a `toolbarEnd` element that is wider than `el`, the toolbar is not one row, or a time
+    control does not show in full (`renderer.113`).
+  - With no `onRefresh`, the toolbar has a height when neither element has a child node, or shows no toolbar when
+    only the element of `toolbarEnd` has one (`renderer.114`).
+  - The same element as `toolbarStart` and `toolbarEnd` is not in the toolbar once, at the start, or writes no
+    error, or makes `render` throw (`renderer.115`).
+  - A `toolbarEnd` element that is a child of the element of `toolbarStart`, or the reverse, is moved, writes no
+    error, or makes `render` throw (`renderer.115`).
 - `delivery.13` A CI check of the App runs the test of `fixtures.15` for each set that has `message.json`. It also
   checks each answer of `state.27` with a Host that the test makes:
   - With `isError` `true`, and with a JSON-RPC error, the text box has exactly the text that the App sent.

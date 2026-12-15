@@ -75,7 +75,7 @@ flowchart TB
 | Time axis | An x axis that the panel draws from a field of type `time`. For example, a `timeseries` chart has a time axis. A `barchart` has one only if its categories are a `time` field. A `histogram` has none |
 | Saved annotations | The annotations that the user adds from the chart and that the App saves. Only the Renderer keeps them (`renderer.63`) |
 | Reset range | The time range that Reset asks for: the `timeRange` of the viz spec of `render`, or the last pick of the time picker (`renderer.76`). Reset is an optional control (`renderer.71`) |
-| Toolbar | The row above the title and the chart. It has the element of `toolbarStart` at the start and the time controls at the end (`renderer.79`) |
+| Toolbar | The row above the title and the chart. It has the element of `toolbarStart` at the start, then the time controls, then the element of `toolbarEnd` (`renderer.81`, `renderer.113`) |
 | Time controls | The controls that the Renderer shows in the toolbar only with `onRefresh`: the time picker, Refresh, and Reset with `onRefresh` (`renderer.79`) |
 | Target | The dashboard or the notebook that gets the panel of a save: one that exists, or a new one (`save.30`, `save.70`) |
 | Notebook | A Grafana resource with text, code and panels. A save can add the chart to it as a new panel (`save.70`) |
