@@ -555,3 +555,7 @@ are in `fixtures/`, one directory for each set.
   - The other sets: the tool result must equal `image-result.json`. In `image-unavailable`, the Source of the
     test has no way to draw an image, and the fake must get no request. In `image-timeout`, the draw of the test
     does not end. The test can move its clock by `chartImageTimeoutMs`.
+- `fixtures.53` The Renderer test draws `prometheus-heatmap-buckets/spec.json`. For each upper bound in
+  `rows.json`, the cell counts supplied to the panel must equal the listed counts in timestamp order
+  (`renderer.117`). The panel must hide the zero cells and use y-axis unit `s`. The test repeats the draw
+  with `panel.fieldConfig.defaults.unit` set to `reqps`. The y-axis unit must then be `reqps` (`renderer.118`).

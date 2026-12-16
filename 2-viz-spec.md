@@ -36,7 +36,8 @@ Shape: `schemas/viz-spec.schema.json`.
 - `spec.10` The Renderer draws the panel of `panel.type` with `panel.options` and `panel.fieldConfig`, as Grafana
   does with a panel JSON.
 - `spec.11` The Renderer gives the frames of all entries of `data.results` to the panel, in the order of
-  `panel.targets`. Each frame keeps its `refId`.
+  `panel.targets`. Each frame keeps its `refId`. For a matching heatmap target, the Renderer supplies the rows of
+  `renderer.116` and `renderer.117` in place of its input frames.
 - `spec.12` A frame with `schema.meta.dataTopic` `annotations` is an annotation, not a series. The Renderer gives it
   to the panel in `data.annotations`, as Grafana does.
 - `spec.13` The frames follow the [dataplane contract](https://grafana.com/developers/dataplane/).

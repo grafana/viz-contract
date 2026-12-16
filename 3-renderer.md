@@ -472,14 +472,14 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   It converts a result when its series form one classic histogram: each series has one time field and one
   number field in a `timeseries-multi` frame. The number fields have the same labels except for `le`.
   The upper bounds in `le` are distinct, with at least one finite bound and a final `+Inf` bound.
-  A result that already has heatmap rows keeps its values.
+  If a target does not match these conditions, the panel receives its original frames (`spec.11`).
 - `renderer.117` The Renderer sorts the buckets by upper bound and aligns their samples by timestamp.
   The first row keeps its count. Each later row gets its count minus the count at the next lower bound.
   If either count needed for a cell is missing or not finite, the cell is null.
-- `renderer.118` For converted buckets, the Renderer hides nonpositive values by default. It uses seconds
-  for a bucket metric ending in `_seconds_bucket` and bytes for one ending in `_bytes_bucket` when the
-  converted results identify a common unit. An explicit lower filter threshold or axis unit in the spec
-  takes precedence over the corresponding default.
-
-The cumulative counts in `fixtures/prometheus-heatmap-buckets` draw the same row counts as
-`fixtures/smoke-heatmap`. For example, the second row at the first timestamp has count 12 in both.
+- `renderer.118` For converted buckets, the Renderer hides nonpositive values by default. An explicit lower threshold in
+  `panel.options.filterValues.le` takes precedence. For the y-axis unit, use the first unit supplied by
+  `panel.options.yAxis.unit`, then `panel.fieldConfig.defaults.unit` (`tool.22`), then the converted targets.
+  For each converted target, read the metric name from the first number field's `__name__` label. If absent,
+  read the bucket metric name from the first line of that frame's `schema.meta.executedQueryString`.
+  A metric ending in `_seconds_bucket` gives unit ID `s`. A metric ending in `_bytes_bucket` gives `bytes`.
+  Infer a unit only if every converted target identifies one unambiguous unit and all agree.
