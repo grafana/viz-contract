@@ -129,6 +129,30 @@ const isSpecPoint = (spec, { series, point }) =>
 const numberTexts = (results) =>
   Object.values(results).flatMap((r) => r.frames ?? []).flatMap((f) => f.schema.fields.flatMap((x, i) => (x.type === 'number' ? f.data.values[i] : [])))
     .filter((v) => v !== null).map((v) => JSON.stringify(v));
+// The cell counts of the first target of a heatmap spec with one classic histogram, by upper bound (renderer.117).
+// sorted is true when the frames are already in the order of the bounds.
+const bucketRows = (spec) => {
+  const frames = Object.values(spec.data.results)[0]?.frames ?? [];
+  const series = frames.map((f) => {
+    const t = f.schema.fields.findIndex((x) => x.type === 'time');
+    const v = f.schema.fields.findIndex((x) => x.type === 'number');
+    return t < 0 || v < 0 ? undefined : { le: f.schema.fields[v].labels?.le, times: f.data.values[t], values: f.data.values[v] };
+  });
+  if (series.length < 2 || series.some((s) => s?.le === undefined) || !series.some((s) => s.le === '+Inf')) return undefined;
+  const bound = (le) => (le === '+Inf' ? Infinity : Number(le));
+  const order = [...series].sort((a, b) => bound(a.le) - bound(b.le));
+  const times = [...new Set(order.flatMap((s) => s.times))].sort((a, b) => a - b);
+  const at = (s, t) => { const v = s.values[s.times.indexOf(t)]; return Number.isFinite(v) ? v : null; };
+  const rows = Object.fromEntries(order.map((s, i) => [s.le, times.map((t) => {
+    const v = at(s, t);
+    if (i === 0) return v;
+    const lower = at(order[i - 1], t);
+    return v === null || lower === null ? null : v - lower;
+  })]));
+  const first = frames[0].schema;
+  const named = first.fields.find((x) => x.type === 'number').labels?.__name__ !== undefined || first.meta?.executedQueryString !== undefined;
+  return { rows, sorted: series.every((s, i) => s === order[i]), named };
+};
 for (const set of sets) {
   const files = Object.fromEntries(fs.readdirSync(path.join(FIX, set)).filter((f) => f.endsWith('.json')).map((f) => [f, readJSON(`fixtures/${set}/${f}`)]));
   for (const [f, data] of Object.entries(files)) {
@@ -218,6 +242,13 @@ for (const set of sets) {
     const want = files['spec.json'] && reportLines(files['spec.json'], constants);
     if (!want) fail('fixtures', `${set}/report.json: it needs a spec.json with a min, a max, and a name and a fixed color for each number field (fixtures.48)`);
     else if (JSON.stringify(files['report.json']) !== JSON.stringify(want)) fail('fixtures', `${set}/report.json is not the axis lines, the series lines and the legend line of spec.json (fixtures.48)`);
+  }
+  if (files['rows.json']) {
+    const want = files['spec.json'] && bucketRows(files['spec.json']);
+    if (!want) fail('fixtures', `${set}/rows.json: it needs a spec.json with one classic histogram (renderer.116)`);
+    else if (JSON.stringify(files['rows.json']) !== JSON.stringify(want.rows)) fail('fixtures', `${set}/rows.json is not the converted buckets of spec.json (renderer.117)`);
+    else if (!want.named) fail('fixtures', `${set}/spec.json: the first frame has no __name__ and no executedQueryString, so the Renderer finds no unit (renderer.118)`);
+    else if (want.sorted) fail('fixtures', `${set}/spec.json: the frames are sorted by upper bound, so a Renderer with no sort passes (fixtures.53)`);
   }
   const args = files['args.json'];
   // A set has data-lines.json only with dataLines true, and the file follows from the response (fixtures.42).

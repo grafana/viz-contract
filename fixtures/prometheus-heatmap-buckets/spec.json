@@ -1,0 +1,197 @@
+{
+  "specVersion": 1,
+  "panel": {
+    "type": "grafana-echartsheatmap-panel",
+    "options": {},
+    "datasource": {
+      "uid": "prometheus",
+      "type": "prometheus"
+    },
+    "targets": [
+      {
+        "refId": "A",
+        "format": "heatmap",
+        "expr": "sum(increase(request_duration_seconds_bucket{job=\"api\"}[5m])) by (le)"
+      }
+    ]
+  },
+  "data": {
+    "range": {
+      "from": 1790349877294,
+      "to": 1790353477294
+    },
+    "capturedAt": 1790353477806,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi",
+                "executedQueryString": "Expr: sum(increase(request_duration_seconds_bucket{job=\"api\"}[5m])) by (le)"
+              },
+              "fields": [
+                {
+                  "name": "time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "le": "+Inf"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352817294,
+                  1790352877294,
+                  1790352937294,
+                  1790352997294,
+                  1790353057294,
+                  1790353117294
+                ],
+                [
+                  21,
+                  25,
+                  22,
+                  30,
+                  32,
+                  23
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "le": "0.1"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352817294,
+                  1790352877294,
+                  1790352937294,
+                  1790352997294,
+                  1790353057294,
+                  1790353117294
+                ],
+                [
+                  5,
+                  7,
+                  6,
+                  8,
+                  9,
+                  7
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "le": "0.5"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352817294,
+                  1790352877294,
+                  1790352937294,
+                  1790352997294,
+                  1790353057294,
+                  1790353117294
+                ],
+                [
+                  17,
+                  21,
+                  19,
+                  23,
+                  25,
+                  19
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "le": "1"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352817294,
+                  1790352877294,
+                  1790352937294,
+                  1790352997294,
+                  1790353057294,
+                  1790353117294
+                ],
+                [
+                  20,
+                  25,
+                  21,
+                  28,
+                  31,
+                  23
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

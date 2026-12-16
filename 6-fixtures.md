@@ -19,6 +19,7 @@ are in `fixtures/`, one directory for each set.
 | `message.json` | `cases`: a list. Each case has a `description`, a `request` (a `MessageRequest`), the expected `text` of the message or `null`, and `renderer`. With `renderer` `true`, the Renderer must give the `request` for a point of `spec.json` | App, Renderer |
 | `image.json` | The expected values of the image controls for the chart of `spec.json`: `fileName` (the name of the downloaded file), `uri` (the `uri` of `ui/download-file`) and `text` (the text of the message) | App |
 | `query-message.json` | The expected `text` of the message of Explain query of `spec.json` (`state.39`) | App |
+| `rows.json` | The expected cell counts of the converted buckets of `spec.json`: for each upper bound, the counts in timestamp order (`renderer.117`) | Renderer |
 | `report.json` | The expected lines of the chart report of `spec.json`: a list of text lines, with no options line, no plot line and no pixels line (`fixtures.48`) | Renderer |
 | `chart-options.json` | A `chart-options.json`, as the Renderer build writes it | Source |
 | `options-args.json` | The arguments of `get_chart_options` | Source |
@@ -555,3 +556,8 @@ are in `fixtures/`, one directory for each set.
   - The other sets: the tool result must equal `image-result.json`. In `image-unavailable`, the Source of the
     test has no way to draw an image, and the fake must get no request. In `image-timeout`, the draw of the test
     does not end. The test can move its clock by `chartImageTimeoutMs`.
+- `fixtures.53` The Renderer test draws `prometheus-heatmap-buckets/spec.json`. Its frames are in the order of
+  the label text, as Prometheus gives them, so `+Inf` comes first. For each upper bound in `rows.json`, the cell
+  counts supplied to the panel must equal the listed counts in timestamp order (`renderer.117`). The panel must
+  hide the zero cells and use y-axis unit `s`. The test repeats the draw with `panel.fieldConfig.defaults.unit`
+  set to `reqps`. The y-axis unit must still be `s` (`renderer.118`).

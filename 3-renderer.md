@@ -465,3 +465,24 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   the data, and no token, header or password. The Renderer does not do the steps of `state.23`, and it does not
   write logfmt. The App does both (`state.43`). The text of `message` and the keys of `fields` are not a part of
   this contract (`tool.61`).
+
+## Cumulative heatmap buckets
+
+- `renderer.116` For a heatmap panel, the Renderer checks each target with format `heatmap` separately.
+  It converts a result when its series form one classic histogram: each series has one time field and one
+  number field in a `timeseries-multi` frame. The number fields have the same labels except for `le`.
+  The upper bounds in `le` are distinct, with at least one finite bound and a final `+Inf` bound.
+  If a target does not match these conditions, the panel receives its original frames (`spec.11`).
+- `renderer.117` The Renderer sorts the buckets by upper bound and aligns their samples by timestamp.
+  The first row keeps its count. Each later row gets its count minus the count at the next lower bound.
+  If either count needed for a cell is missing or not finite, the cell is null.
+- `renderer.118` For converted buckets, the Renderer hides nonpositive values by default. An explicit lower
+  filter of values in the chart options of the Renderer takes precedence (`version.13`). The y axis shows the
+  upper bounds of the buckets, and the cells show the counts. An explicit y-axis unit in the chart options of
+  the Renderer sets the unit of the y axis. `panel.fieldConfig.defaults.unit` is the unit of the cells
+  (`tool.22`), and it does not set the y axis, as in the heatmap of Grafana (`spec.10`). With no explicit
+  y-axis unit, the Renderer infers it from the converted targets. For each converted target, read the metric
+  name from the first number field's `__name__` label. If absent, read the bucket metric name from the first
+  line of that frame's `schema.meta.executedQueryString`. A metric ending in `_seconds_bucket` gives unit ID
+  `s`. A metric ending in `_bytes_bucket` gives `bytes`. Infer a unit only if every converted target
+  identifies one unambiguous unit and all agree.
