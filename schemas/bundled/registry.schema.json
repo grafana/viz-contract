@@ -10,14 +10,15 @@
       "propertyNames": {
         "anyOf": [
           {
-            "description": "frameCount, rowCountTotal, rowCountMax, fieldCount and fieldCountMax are numbers. isInstant is true when the frames have a time field with one or more values, and each time value is the same.",
+            "description": "frameCount, rowCountTotal, rowCountMax, fieldCount and fieldCountMax are numbers. isInstant is true when the frames have a time field with one or more values, and each time value is the same. isClassicHistogram is true when the frames are the buckets of one classic histogram, in the shape that renderer.116 converts: the frames of one entry of the results, each a timeseries-multi frame with one time field and one number field. The number fields have the same labels except le, the le values are distinct, at least one le value is a decimal number, and one is +Inf.",
             "enum": [
               "frameCount",
               "rowCountTotal",
               "rowCountMax",
               "fieldCount",
               "fieldCountMax",
-              "isInstant"
+              "isInstant",
+              "isClassicHistogram"
             ]
           },
           {
@@ -31,10 +32,6 @@
           {
             "description": "hasLabelPair.<a>.<b> is true when one number field of a frame has a label (schema.fields[].labels) with the name <a> and a label with the name <b>, and the value of each of the two labels is not empty. The summary does not change the case of a label name. The summary needs this key only for the pairs that a condition of a registry file names. Thus the work for a field does not grow with the number of its labels.",
             "pattern": "^hasLabelPair\\.[^.]+\\.[^.]+$"
-          },
-          {
-            "description": "hasLabelName.<name> is true when one number field of a frame has a label (schema.fields[].labels) with the name <name>, and the value of the label is not empty. The summary does not change the case of a label name. The summary needs this key only for the names that a condition of a registry file names.",
-            "pattern": "^hasLabelName\\.[^.]+$"
           }
         ]
       },

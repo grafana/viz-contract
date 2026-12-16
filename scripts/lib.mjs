@@ -12,16 +12,43 @@ export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-
 
 // The summary of the frames and the matcher of the condition rule language (schemas/registry.schema.json).
 const FIELD_TYPES = ['time', 'number', 'string', 'boolean', 'trace', 'geo', 'enum', 'other', 'frame', 'nestedFrames'];
-// The label pairs and label names that the conditions of the registry files name. The summary reads only these, so
+// The label pairs that the conditions of the registry files name. The summary reads only these, so
 // its work does not grow with the number of labels of a field.
 const conditionKeys = (pattern) => [...new Set(fs.readdirSync(path.join(CONTRACT, 'registry')).flatMap((file) => read(`registry/${file}`).match(pattern) || []))].map((key) => key.split('.').slice(1));
 const LABEL_PAIRS = conditionKeys(/hasLabelPair\.[^."]+\.[^."]+/g);
-const LABEL_NAMES = conditionKeys(/hasLabelName\.[^."]+/g).map(([name]) => name);
 
 // hasLabel reports whether the labels of a field give the name, as an own property, with a string value that is not
 // empty. A consumer that reads the labels as a string map sees the same, so an inherited name such as constructor
 // is absent.
 export const hasLabel = (labels, name) => labels != null && Object.hasOwn(labels, name) && typeof labels[name] === 'string' && labels[name] !== '';
+
+// isClassicHistogram reports whether the frames are the buckets of one classic histogram, in the shape that
+// renderer.116 converts: the frames of one entry, each a timeseries-multi frame with one time field and one number
+// field. The number fields have the same labels except le. The le values are distinct, at least one is a decimal
+// number, and one is +Inf.
+const FINITE_BOUND = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+
+export function isClassicHistogram(results) {
+  const entries = Object.values(results)
+    .map((r) => (r.frames || []).filter((f) => f.schema?.meta?.dataTopic !== 'annotations'))
+    .filter((frames) => frames.length > 0);
+  if (entries.length !== 1) return false;
+  let others;
+  const bounds = new Set();
+  for (const f of entries[0]) {
+    const fields = f.schema?.fields || [];
+    const number = fields.find((field) => field.type === 'number');
+    if (f.schema?.meta?.type !== 'timeseries-multi' || fields.length !== 2 || !fields.some((field) => field.type === 'time') || !number) return false;
+    if (!hasLabel(number.labels, 'le')) return false;
+    const { le, ...rest } = number.labels;
+    const key = JSON.stringify(Object.entries(rest).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+    if (others !== undefined && key !== others) return false;
+    others = key;
+    if (bounds.has(le) || (le !== '+Inf' && !FINITE_BOUND.test(le))) return false;
+    bounds.add(le);
+  }
+  return bounds.has('+Inf') && bounds.size > 1;
+}
 
 export function summary(results) {
   const frames = Object.values(results)
@@ -47,10 +74,7 @@ export function summary(results) {
       const type = f.data?.enums?.[i] ? 'string' : field.type || 'other';
       counts[type] = (counts[type] || 0) + 1;
       s[`hasFieldName.${String(field.name).toLowerCase()}`] = true;
-      if (type === 'number') {
-        for (const [a, b] of LABEL_PAIRS) if (hasLabel(field.labels, a) && hasLabel(field.labels, b)) s[`hasLabelPair.${a}.${b}`] = true;
-        for (const name of LABEL_NAMES) if (hasLabel(field.labels, name)) s[`hasLabelName.${name}`] = true;
-      }
+      if (type === 'number') for (const [a, b] of LABEL_PAIRS) if (hasLabel(field.labels, a) && hasLabel(field.labels, b)) s[`hasLabelPair.${a}.${b}`] = true;
       if (type !== 'time') return;
       hasTime = true;
       for (const v of f.data?.values?.[i] || []) {
@@ -61,6 +85,7 @@ export function summary(results) {
     });
   }
   s.isInstant = hasTime && first !== undefined && instant;
+  s.isClassicHistogram = isClassicHistogram(results);
   for (const t of FIELD_TYPES) {
     s[`fieldCountByType.${t}`] = counts[t] || 0;
     s[`hasFieldType.${t}`] = (counts[t] || 0) > 0;

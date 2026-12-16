@@ -15,8 +15,8 @@
     },
     {
       "id": "histogram-buckets",
-      "reason": "A number field has the le label of Prometheus histogram buckets, and the frames have a time field with more than one instant.",
-      "when": { "hasLabelName.le": true, "hasFieldType.time": true, "isInstant": false },
+      "reason": "The frames are the buckets of one classic histogram, with more than one instant.",
+      "when": { "isClassicHistogram": true, "isInstant": false },
       "chart": "heatmap"
     },
     {

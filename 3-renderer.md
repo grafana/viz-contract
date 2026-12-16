@@ -486,3 +486,7 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   line of that frame's `schema.meta.executedQueryString`. A metric ending in `_seconds_bucket` gives unit ID
   `s`. A metric ending in `_bytes_bucket` gives `bytes`. Infer a unit only if every converted target
   identifies one unambiguous unit and all agree.
+- `renderer.119` For a heatmap panel, the Renderer also converts the result of a target with no format, when the
+  result matches the conditions of `renderer.116`. Thus the cells are correct when the Source picks `heatmap` for
+  such a result (rule `histogram-buckets` of `pick.json`). The Renderer does not convert the result of a target with
+  a format that is not `heatmap`.

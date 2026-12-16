@@ -561,3 +561,14 @@ are in `fixtures/`, one directory for each set.
   counts supplied to the panel must equal the listed counts in timestamp order (`renderer.117`). The panel must
   hide the zero cells and use y-axis unit `s`. The test repeats the draw with `panel.fieldConfig.defaults.unit`
   set to `reqps`. The y-axis unit must still be `s` (`renderer.118`).
+- `fixtures.54` The Renderer test draws `prometheus-heatmap-buckets-no-format/spec.json`. It has the frames of
+  `pick-histogram-buckets`, and its target has no format. For each upper bound in `rows.json`, the cell counts
+  supplied to the panel must equal the listed counts in timestamp order (`renderer.119`, `renderer.117`).
+- `fixtures.55` Four pick sets have the buckets of Prometheus histograms:
+  - `pick-histogram-buckets`: the buckets of one histogram, over three instants. The chart is `heatmap`.
+  - `pick-histogram-buckets-instant`: the same buckets at one instant. The rule `histogram-buckets` does not
+    match, and the chart is `stat`.
+  - `pick-histogram-buckets-two-groups`: the buckets of two values of `job`, as `sum by (le, job)` gives. The
+    labels other than `le` are not the same, so the frames are not one histogram. The chart is `timeseries`.
+  - `pick-histogram-buckets-mixed`: the buckets of one histogram in `A`, and a series with no `le` label in `B`.
+    The frames are in two entries, so they are not one histogram. The chart is `timeseries`.

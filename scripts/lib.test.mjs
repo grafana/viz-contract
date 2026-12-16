@@ -1,7 +1,7 @@
 // Tests of lib.mjs. Usage: npm test, in scripts/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hasLabel } from './lib.mjs';
+import { hasLabel, isClassicHistogram } from './lib.mjs';
 
 test('a label with a value is present', () => {
   assert.equal(hasLabel({ le: '0.5' }, 'le'), true);
@@ -21,4 +21,30 @@ test('an inherited name is absent', () => {
   }
   assert.equal(hasLabel(JSON.parse('{"__proto__":"x"}'), '__proto__'), true);
   assert.equal(hasLabel(JSON.parse('{"constructor":"x"}'), 'constructor'), true);
+});
+
+const bucket = (le, labels = {}) => ({
+  schema: { meta: { type: 'timeseries-multi' }, fields: [{ name: 'Time', type: 'time' }, { name: 'Value', type: 'number', labels: { ...labels, le } }] },
+  data: { values: [[1], [1]] },
+});
+
+test('the buckets of one histogram are a classic histogram', () => {
+  assert.equal(isClassicHistogram({ A: { frames: [bucket('0.1'), bucket('+Inf')] } }), true);
+});
+
+test('frames that are not one histogram are not a classic histogram', () => {
+  const cases = {
+    'no +Inf': { A: { frames: [bucket('0.1'), bucket('0.5')] } },
+    'only +Inf': { A: { frames: [bucket('+Inf')] } },
+    'a bound two times': { A: { frames: [bucket('0.1'), bucket('0.1'), bucket('+Inf')] } },
+    'a bound that is not a number': { A: { frames: [bucket('x'), bucket('+Inf')] } },
+    'a hex bound': { A: { frames: [bucket('0x10'), bucket('+Inf')] } },
+    'a bound with a space': { A: { frames: [bucket(' 0.1'), bucket('+Inf')] } },
+    'two groups': { A: { frames: [bucket('0.1', { job: 'a' }), bucket('+Inf', { job: 'a' }), bucket('0.1', { job: 'b' }), bucket('+Inf', { job: 'b' })] } },
+    'two entries': { A: { frames: [bucket('0.1'), bucket('+Inf')] }, B: { frames: [bucket('0.1'), bucket('+Inf')] } },
+    'a field with no le': { A: { frames: [bucket('0.1'), bucket('+Inf'), { ...bucket(''), schema: { ...bucket('').schema, fields: [{ name: 'Time', type: 'time' }, { name: 'Value', type: 'number' }] } }] } },
+    'not timeseries-multi': { A: { frames: [bucket('0.1'), { ...bucket('+Inf'), schema: { ...bucket('+Inf').schema, meta: { type: 'timeseries-wide' } } }] } },
+    'no frames': { A: { frames: [] } },
+  };
+  for (const [name, results] of Object.entries(cases)) assert.equal(isClassicHistogram(results), false, name);
 });

@@ -1,0 +1,157 @@
+{
+  "status": 200,
+  "body": {
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "http_request_duration_seconds_bucket",
+                    "le": "0.1"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1700000000000,
+                  1700000060000,
+                  1700000120000
+                ],
+                [
+                  3,
+                  4,
+                  6
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "http_request_duration_seconds_bucket",
+                    "le": "0.5"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1700000000000,
+                  1700000060000,
+                  1700000120000
+                ],
+                [
+                  7,
+                  9,
+                  12
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "http_request_duration_seconds_bucket",
+                    "le": "+Inf"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1700000000000,
+                  1700000060000,
+                  1700000120000
+                ],
+                [
+                  8,
+                  11,
+                  15
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "B": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "up",
+                    "job": "api"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1700000000000,
+                  1700000060000,
+                  1700000120000
+                ],
+                [
+                  1,
+                  1,
+                  1
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
