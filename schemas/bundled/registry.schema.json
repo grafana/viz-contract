@@ -31,6 +31,10 @@
           {
             "description": "hasLabelPair.<a>.<b> is true when one number field of a frame has a label (schema.fields[].labels) with the name <a> and a label with the name <b>, and the value of each of the two labels is not empty. The summary does not change the case of a label name. The summary needs this key only for the pairs that a condition of a registry file names. Thus the work for a field does not grow with the number of its labels.",
             "pattern": "^hasLabelPair\\.[^.]+\\.[^.]+$"
+          },
+          {
+            "description": "hasLabelName.<name> is true when one number field of a frame has a label (schema.fields[].labels) with the name <name>, and the value of the label is not empty. The summary does not change the case of a label name. The summary needs this key only for the names that a condition of a registry file names.",
+            "pattern": "^hasLabelName\\.[^.]+$"
           }
         ]
       },

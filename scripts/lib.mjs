@@ -12,9 +12,11 @@ export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-
 
 // The summary of the frames and the matcher of the condition rule language (schemas/registry.schema.json).
 const FIELD_TYPES = ['time', 'number', 'string', 'boolean', 'trace', 'geo', 'enum', 'other', 'frame', 'nestedFrames'];
-// The label pairs that the conditions of the registry files name. The summary reads only these pairs, so its
-// work does not grow with the number of labels of a field.
-const LABEL_PAIRS = [...new Set(fs.readdirSync(path.join(CONTRACT, 'registry')).flatMap((file) => read(`registry/${file}`).match(/hasLabelPair\.[^."]+\.[^."]+/g) || []))].map((key) => key.split('.').slice(1));
+// The label pairs and label names that the conditions of the registry files name. The summary reads only these, so
+// its work does not grow with the number of labels of a field.
+const conditionKeys = (pattern) => [...new Set(fs.readdirSync(path.join(CONTRACT, 'registry')).flatMap((file) => read(`registry/${file}`).match(pattern) || []))].map((key) => key.split('.').slice(1));
+const LABEL_PAIRS = conditionKeys(/hasLabelPair\.[^."]+\.[^."]+/g);
+const LABEL_NAMES = conditionKeys(/hasLabelName\.[^."]+/g).map(([name]) => name);
 
 export function summary(results) {
   const frames = Object.values(results)
@@ -40,7 +42,10 @@ export function summary(results) {
       const type = f.data?.enums?.[i] ? 'string' : field.type || 'other';
       counts[type] = (counts[type] || 0) + 1;
       s[`hasFieldName.${String(field.name).toLowerCase()}`] = true;
-      if (type === 'number') for (const [a, b] of LABEL_PAIRS) if (field.labels?.[a] && field.labels?.[b]) s[`hasLabelPair.${a}.${b}`] = true;
+      if (type === 'number') {
+        for (const [a, b] of LABEL_PAIRS) if (field.labels?.[a] && field.labels?.[b]) s[`hasLabelPair.${a}.${b}`] = true;
+        for (const name of LABEL_NAMES) if (field.labels?.[name]) s[`hasLabelName.${name}`] = true;
+      }
       if (type !== 'time') return;
       hasTime = true;
       for (const v of f.data?.values?.[i] || []) {

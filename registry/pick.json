@@ -14,6 +14,12 @@
       "chart": "heatmap"
     },
     {
+      "id": "histogram-buckets",
+      "reason": "A number field has the le label of Prometheus histogram buckets, and the frames have a time field with more than one instant.",
+      "when": { "hasLabelName.le": true, "hasFieldType.time": true, "isInstant": false },
+      "chart": "heatmap"
+    },
+    {
       "id": "time-series",
       "reason": "The frames have a time field with more than one instant and a number field.",
       "when": { "hasFieldType.time": true, "hasFieldType.number": true, "isInstant": false },
