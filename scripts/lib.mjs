@@ -12,8 +12,8 @@ export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-
 
 // The summary of the frames and the matcher of the condition rule language (schemas/registry.schema.json).
 const FIELD_TYPES = ['time', 'number', 'string', 'boolean', 'trace', 'geo', 'enum', 'other', 'frame', 'nestedFrames'];
-// The label pairs that the conditions of the registry files name. The summary reads only these, so
-// its work does not grow with the number of labels of a field.
+// The label pairs that the conditions of the registry files name. The summary reads only these pairs, so its
+// work does not grow with the number of labels of a field.
 const LABEL_PAIRS = [...new Set(fs.readdirSync(path.join(CONTRACT, 'registry')).flatMap((file) => read(`registry/${file}`).match(/hasLabelPair\.[^."]+\.[^."]+/g) || []))].map((key) => key.split('.').slice(1));
 
 // hasLabel reports whether the labels of a field give the name, as an own property, with a string value that is not
