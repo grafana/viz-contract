@@ -566,7 +566,7 @@ are in `fixtures/`, one directory for each set.
   supplied to the panel must equal the listed counts in timestamp order (`renderer.119`, `renderer.117`). The
   test then draws the `spec.json` of `pick-histogram-buckets-time-series` and of `pick-histogram-buckets-type`,
   and the counts must again equal `rows.json` (`tool.86`, `renderer.116`).
-- `fixtures.55` Six sets have the buckets of Prometheus histograms:
+- `fixtures.55` Seven sets have the buckets of Prometheus histograms:
   - `pick-histogram-buckets`: the buckets of one histogram, over three instants. The chart is `heatmap`.
   - `pick-histogram-buckets-instant`: the same buckets at one instant. The rule `histogram-buckets` does not
     match, and the chart is `stat`.
@@ -581,6 +581,9 @@ are in `fixtures/`, one directory for each set.
   - `pick-histogram-buckets-type`: the set `pick-histogram-buckets-time-series` with the `type` `heatmap`. The
     result, its `queries` and `spec.json` are the same (`tool.86`). A refresh of a heatmap that the user chose
     sends these arguments (`refresh.9`).
+  - `pick-histogram-buckets-two-queries`: the set `pick-histogram-buckets-type` with two queries, `A` and `B`,
+    each with no format. The result of each is one histogram, so each of `queries` has the format `heatmap`
+    (`tool.86`). Thus the saved panel converts the same targets as the Renderer (`renderer.119`).
 
   In `pick-histogram-buckets-instant`, the alternative `heatmap` has `queries` with the format `heatmap`, and
   no other entry has `queries` (`tool.86`).

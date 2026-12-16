@@ -488,6 +488,6 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   identifies one unambiguous unit and all agree.
 - `renderer.119` For a heatmap panel, the Renderer also converts the result of a target with no format, when the
   result matches the conditions of `renderer.116`. Thus the cells are correct when the Source picks `heatmap` for
-  such a result. The Source gives the format `heatmap` to the targets of a heatmap of such a result (`tool.86`),
-  so a target with another format does not reach the Renderer for it. The Renderer does not
-  convert the result of a target with a format that is not `heatmap`.
+  such a result. When the result of each target is one classic histogram, the Source gives the format `heatmap` to
+  each target (`tool.86`), for one target or more. So the saved panel converts the same targets. The Renderer does not
+convert the result of a target with a format that is not `heatmap`.

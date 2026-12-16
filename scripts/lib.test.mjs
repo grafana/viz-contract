@@ -1,7 +1,7 @@
 // Tests of lib.mjs. Usage: npm test, in scripts/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hasLabel, isClassicHistogram } from './lib.mjs';
+import { hasLabel, isClassicHistogram, isClassicHistograms } from './lib.mjs';
 
 test('a label with a value is present', () => {
   assert.equal(hasLabel({ le: '0.5' }, 'le'), true);
@@ -48,4 +48,12 @@ test('frames that are not one histogram are not a classic histogram', () => {
     'no frames': { A: { frames: [] } },
   };
   for (const [name, results] of Object.entries(cases)) assert.equal(isClassicHistogram(results), false, name);
+});
+
+test('each entry is one histogram', () => {
+  const one = { frames: [bucket('0.1'), bucket('+Inf')] };
+  assert.equal(isClassicHistograms({ A: one }), true);
+  assert.equal(isClassicHistograms({ A: one, B: one, C: { frames: [] } }), true);
+  assert.equal(isClassicHistograms({ A: one, B: { frames: [bucket('0.1')] } }), false);
+  assert.equal(isClassicHistograms({ A: { frames: [] } }), false);
 });

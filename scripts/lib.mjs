@@ -27,14 +27,26 @@ export const hasLabel = (labels, name) => labels != null && Object.hasOwn(labels
 // decimal number, and one is +Inf.
 const FINITE_BOUND = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 
-export function isClassicHistogram(results) {
-  const entries = Object.values(results)
+const entriesOf = (results) =>
+  Object.values(results)
     .map((r) => (r.frames || []).filter((f) => f.schema?.meta?.dataTopic !== 'annotations'))
     .filter((frames) => frames.length > 0);
-  if (entries.length !== 1) return false;
+
+export function isClassicHistogram(results) {
+  const entries = entriesOf(results);
+  return entries.length === 1 && isOneHistogram(entries[0]);
+}
+
+// isClassicHistograms reports whether each entry with frames is one classic histogram, and one entry has frames.
+export function isClassicHistograms(results) {
+  const entries = entriesOf(results);
+  return entries.length > 0 && entries.every(isOneHistogram);
+}
+
+function isOneHistogram(frames) {
   let others;
   const bounds = new Set();
-  for (const f of entries[0]) {
+  for (const f of frames) {
     const fields = f.schema?.fields || [];
     const number = fields.find((field) => field.type === 'number');
     if (f.schema?.meta?.type !== 'timeseries-multi' || fields.length !== 2 || !fields.some((field) => field.type === 'time') || !number) return false;
@@ -87,6 +99,7 @@ export function summary(results) {
   }
   s.isInstant = hasTime && first !== undefined && instant;
   s.isClassicHistogram = isClassicHistogram(results);
+  s.isClassicHistograms = isClassicHistograms(results);
   for (const t of FIELD_TYPES) {
     s[`fieldCountByType.${t}`] = counts[t] || 0;
     s[`hasFieldType.${t}`] = (counts[t] || 0) > 0;
