@@ -590,8 +590,8 @@ Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the 
   `fieldConfig` of the last tool arguments only if the chart that the user sees is the chart of their `type`
   (`refresh.20`). If the entry of the last tool result for the chart that the user sees, the result or an
   alternative, has `queries` (`tool.86`), `chart` has those `queries`. Thus the save has the chart and the
-  options that the user sees, and the time range of the last tool arguments (`save.20`). The chart on screen can show another time
-  range: after a refresh that failed (`refresh.5`), and after a zoom or a pan without `onRefresh`
+  options that the user sees, and the time range of the last tool arguments (`save.20`). The chart on screen can
+  show another time range: after a refresh that failed (`refresh.5`), and after a zoom or a pan without `onRefresh`
   (`renderer.73`). The save then still has the time range of the last tool arguments. After a refresh that
   failed, that is the time range that the user asked for. After a zoom or a pan without `onRefresh`, the App does
   not know the time range on screen, because the Renderer does not give it to the App. The App makes one call
