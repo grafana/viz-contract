@@ -29,6 +29,47 @@
             "schema": {
               "refId": "A",
               "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "le": "+Inf"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352817294,
+                  1790352877294,
+                  1790352937294,
+                  1790352997294,
+                  1790353057294,
+                  1790353117294
+                ],
+                [
+                  21,
+                  25,
+                  22,
+                  30,
+                  32,
+                  23
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
                 "type": "timeseries-multi",
                 "executedQueryString": "Expr: sum(increase(request_duration_seconds_bucket{job=\"api\"}[5m])) by (le)"
               },
@@ -144,47 +185,6 @@
                   21,
                   28,
                   31,
-                  23
-                ]
-              ]
-            }
-          },
-          {
-            "schema": {
-              "refId": "A",
-              "meta": {
-                "type": "timeseries-multi"
-              },
-              "fields": [
-                {
-                  "name": "time",
-                  "type": "time"
-                },
-                {
-                  "name": "Value",
-                  "type": "number",
-                  "labels": {
-                    "le": "+Inf"
-                  }
-                }
-              ]
-            },
-            "data": {
-              "values": [
-                [
-                  1790352817294,
-                  1790352877294,
-                  1790352937294,
-                  1790352997294,
-                  1790353057294,
-                  1790353117294
-                ],
-                [
-                  21,
-                  25,
-                  22,
-                  30,
-                  32,
                   23
                 ]
               ]
