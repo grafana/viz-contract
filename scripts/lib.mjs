@@ -16,6 +16,54 @@ const FIELD_TYPES = ['time', 'number', 'string', 'boolean', 'trace', 'geo', 'enu
 // work does not grow with the number of labels of a field.
 const LABEL_PAIRS = [...new Set(fs.readdirSync(path.join(CONTRACT, 'registry')).flatMap((file) => read(`registry/${file}`).match(/hasLabelPair\.[^."]+\.[^."]+/g) || []))].map((key) => key.split('.').slice(1));
 
+// hasLabel reports whether the labels of a field give the name, as an own property, with a string value that is not
+// empty. A consumer that reads the labels as a string map sees the same, so an inherited name such as constructor
+// is absent.
+export const hasLabel = (labels, name) => labels != null && Object.hasOwn(labels, name) && typeof labels[name] === 'string' && labels[name] !== '';
+
+// isClassicHistogram reports whether the frames are the buckets of one classic histogram, in the shape that
+// renderer.116 converts: the frames of one entry, each a timeseries-multi frame with one time field and one number
+// field. The number fields have the same labels except le. The le values are distinct numbers, at least one is a finite
+// decimal number, and one is the literal +Inf. A decimal text that overflows, such as 1e309, is not a bound.
+const FINITE_BOUND = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+
+const entriesOf = (results) =>
+  Object.values(results)
+    .map((r) => (r.frames || []).filter((f) => f.schema?.meta?.dataTopic !== 'annotations'))
+    .filter((frames) => frames.length > 0);
+
+export function isClassicHistogram(results) {
+  const entries = entriesOf(results);
+  return entries.length === 1 && isOneHistogram(entries[0]);
+}
+
+// isClassicHistograms reports whether each entry with frames is one classic histogram, and one entry has frames.
+export function isClassicHistograms(results) {
+  const entries = entriesOf(results);
+  return entries.length > 0 && entries.every(isOneHistogram);
+}
+
+function isOneHistogram(frames) {
+  let others;
+  const bounds = new Set();
+  for (const f of frames) {
+    const fields = f.schema?.fields || [];
+    const number = fields.find((field) => field.type === 'number');
+    if (f.schema?.meta?.type !== 'timeseries-multi' || fields.length !== 2 || !fields.some((field) => field.type === 'time') || !number) return false;
+    if (!hasLabel(number.labels, 'le')) return false;
+    const { le, ...rest } = number.labels;
+    const key = JSON.stringify(Object.entries(rest).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+    if (others !== undefined && key !== others) return false;
+    others = key;
+    if (le !== '+Inf' && !FINITE_BOUND.test(le)) return false;
+    const bound = le === '+Inf' ? Infinity : Number(le);
+    if (le !== '+Inf' && !Number.isFinite(bound)) return false;
+    if (bounds.has(bound)) return false;
+    bounds.add(bound);
+  }
+  return bounds.has(Infinity) && bounds.size > 1;
+}
+
 export function summary(results) {
   const frames = Object.values(results)
     .flatMap((r) => r.frames || [])
@@ -40,7 +88,7 @@ export function summary(results) {
       const type = f.data?.enums?.[i] ? 'string' : field.type || 'other';
       counts[type] = (counts[type] || 0) + 1;
       s[`hasFieldName.${String(field.name).toLowerCase()}`] = true;
-      if (type === 'number') for (const [a, b] of LABEL_PAIRS) if (field.labels?.[a] && field.labels?.[b]) s[`hasLabelPair.${a}.${b}`] = true;
+      if (type === 'number') for (const [a, b] of LABEL_PAIRS) if (hasLabel(field.labels, a) && hasLabel(field.labels, b)) s[`hasLabelPair.${a}.${b}`] = true;
       if (type !== 'time') return;
       hasTime = true;
       for (const v of f.data?.values?.[i] || []) {
@@ -51,6 +99,8 @@ export function summary(results) {
     });
   }
   s.isInstant = hasTime && first !== undefined && instant;
+  s.isClassicHistogram = isClassicHistogram(results);
+  s.isClassicHistograms = isClassicHistograms(results);
   for (const t of FIELD_TYPES) {
     s[`fieldCountByType.${t}`] = counts[t] || 0;
     s[`hasFieldType.${t}`] = (counts[t] || 0) > 0;

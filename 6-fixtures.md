@@ -561,3 +561,48 @@ are in `fixtures/`, one directory for each set.
   counts supplied to the panel must equal the listed counts in timestamp order (`renderer.117`). The panel must
   hide the zero cells and use y-axis unit `s`. The test repeats the draw with `panel.fieldConfig.defaults.unit`
   set to `reqps`. The y-axis unit must still be `s` (`renderer.118`).
+- `fixtures.54` The Renderer test draws `prometheus-heatmap-buckets-no-format/spec.json`. It has the frames of
+  `pick-histogram-buckets` in the order of the label text, and its target has no format. For each upper bound in `rows.json`, the cell counts
+  supplied to the panel must equal the listed counts in timestamp order (`renderer.119`, `renderer.117`). The
+  test then draws the `spec.json` of `pick-histogram-buckets-time-series` and of `pick-histogram-buckets-type`,
+  and the counts must again equal `rows.json` (`tool.86`, `renderer.116`).
+- `fixtures.55` Eight sets have the buckets of Prometheus histograms:
+  - `pick-histogram-buckets`: the buckets of one histogram, over three instants. The chart is `heatmap`.
+  - `pick-histogram-buckets-instant`: the same buckets at one instant. The rule `histogram-buckets` does not
+    match, and the chart is `stat`.
+  - `pick-histogram-buckets-two-groups`: the buckets of two values of `job`, as `sum by (le, job)` gives. The
+    labels other than `le` are not the same, so the frames are not one histogram. The chart is `timeseries`.
+  - `pick-histogram-buckets-mixed`: the buckets of one histogram in `A`, and a series with no `le` label in `B`.
+    The frames are in two entries, so they are not one histogram. The chart is `timeseries`.
+  - `pick-histogram-buckets-time-series`: the set `pick-histogram-buckets` with the format `time_series` on its
+    query, as a query of a Grafana dashboard often has. The chart is `heatmap`, and `queries` of `result.json`
+    has the format `heatmap` (`tool.86`). The `targets` of `spec.json` are those `queries` (`spec.3`).
+    `result.json` has a `save` whose `available` is `true`, for the test of `fixtures.56`.
+  - `pick-histogram-buckets-type`: the set `pick-histogram-buckets-time-series` with the `type` `heatmap`. The
+    result, its `queries` and `spec.json` are the same (`tool.86`). A refresh of a heatmap that the user chose
+    sends these arguments (`refresh.9`).
+  - `pick-histogram-buckets-two-queries`: the set `pick-histogram-buckets-type` with two queries, `A` and `B`,
+    each with no format. The result of each is one histogram, so each of `queries` has the format `heatmap`
+    (`tool.86`). Thus the saved panel converts the same targets as the Renderer (`renderer.119`).
+  - `pick-histogram-buckets-mixed-type`: the set `pick-histogram-buckets-mixed` with the `type` `heatmap`. The
+    result of `B` is not one histogram, so the result has no `queries` (`tool.86`). The Renderer test draws its
+    `spec.json`, and the panel must receive the original frames of `A` and `B` (`renderer.119`). A save gives the
+    same targets with no format, so the saved panel also draws the original counts.
+
+  In `pick-histogram-buckets-instant`, the alternative `heatmap` has `queries` with the format `heatmap`, and
+  no other entry has `queries` (`tool.86`).
+- `fixtures.56` This test is for an App that can show the Save control, as the test of `fixtures.33`. The App
+  test gives the `args.json` and the `result.json` of the set `pick-histogram-buckets-time-series` to the App,
+  and the user saves the chart. The `chart` of the call of `save_chart` must equal `args.json` with the `type`
+  `heatmap` and the `queries` of `result.json`. Thus Grafana converts the buckets of the saved panel as the
+  Renderer does (`save.48`). The test answers the call with a tool error of `save.52`, so the form stays open.
+  Then the user picks the alternative `timeseries` and saves the chart. The `chart` of that call must equal
+  `args.json` with the `type` `timeseries`, with the queries of `args.json`. Then the user picks `heatmap` again,
+  and the `targets` of the viz spec must be the `queries` of `result.json` (`spec.3`).
+- `fixtures.57` The App test gives the `args.json` and the `result.json` of the set
+  `pick-histogram-buckets-instant` to the App, and the user picks the alternative `heatmap`. The `targets` of the
+  viz spec must be the `queries` of that alternative (`spec.3`).
+- `fixtures.58` For the sets `pick-histogram-buckets-time-series` and `pick-histogram-buckets-type`, the Source
+  test lists `save_chart`. The chart line must be `Chart: heatmap. get_chart_options lists its options.
+  save_chart saves it to a dashboard. Save it with format heatmap on each query.` (`save.29`). For the set
+  `pick-histogram-buckets-two-groups`, it must have no format sentence.

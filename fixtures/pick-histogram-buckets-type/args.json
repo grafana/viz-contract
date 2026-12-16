@@ -1,0 +1,12 @@
+{
+  "datasourceUid": "testdata",
+  "queries": [
+    {
+      "refId": "A",
+      "format": "time_series"
+    }
+  ],
+  "from": "now-1h",
+  "to": "now",
+  "type": "heatmap"
+}

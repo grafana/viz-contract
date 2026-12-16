@@ -178,6 +178,12 @@ for (const set of sets) {
   if (files['request.json'] && JSON.stringify(files['request.json']) !== JSON.stringify(sourceRequest(files['args.json'], files['meta.json'].now, constants))) {
     fail('fixtures', `${set}/request.json is not the request of tool.5, tool.6 and tool.12`);
   }
+  // The targets are the queries of the entry of the chart on screen, else the queries of the arguments (spec.3, tool.86).
+  const specEntry = files['result.json'] && !files['result.json'].isError && files['spec.json'] && [files['result.json'], ...files['result.json'].alternatives].find((e) => e.panel?.type === files['spec.json'].panel?.type && canonical(e.panel.options) === canonical(files['spec.json'].panel.options));
+  if (files['args.json'] && specEntry) {
+    const want = specEntry.queries ?? files['args.json'].queries;
+    if (canonical(files['spec.json'].panel.targets) !== canonical(want)) fail('fixtures', `${set}/spec.json: targets are not the queries of spec.3`);
+  }
   if (files['args.json'] && files['spec.json']) {
     const want = { from: files['args.json'].from ?? constants.defaultFrom.value, to: files['args.json'].to ?? constants.defaultTo.value };
     if (JSON.stringify(files['spec.json'].timeRange) !== JSON.stringify(want)) {
@@ -235,6 +241,12 @@ for (const set of sets) {
       const alternatives = fitting.filter((name) => name !== result.chart);
       if (JSON.stringify(result.alternatives.map((a) => a.chart)) !== JSON.stringify(alternatives)) {
         fail('fixtures', `${set}: alternatives are not the charts that fit (${alternatives.join(', ')})`);
+      }
+      // Each entry has the queries of the queryFormat of its chart, when it matches the frames (tool.86).
+      for (const entry of [result, ...result.alternatives]) {
+        const format = charts.find((c) => c.name === entry.chart)?.queryFormat;
+        const queries = format && matches(s, format.when) ? files['args.json'].queries.map((q) => ({ ...q, format: format.format })) : undefined;
+        if (JSON.stringify(entry.queries) !== JSON.stringify(queries)) fail('fixtures', `${set}: queries of ${entry.chart} are not the queries of tool.86`);
       }
     }
   }

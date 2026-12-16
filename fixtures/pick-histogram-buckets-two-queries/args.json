@@ -1,0 +1,14 @@
+{
+  "datasourceUid": "testdata",
+  "queries": [
+    {
+      "refId": "A"
+    },
+    {
+      "refId": "B"
+    }
+  ],
+  "from": "now-1h",
+  "to": "now",
+  "type": "heatmap"
+}

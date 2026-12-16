@@ -14,6 +14,12 @@
       "chart": "heatmap"
     },
     {
+      "id": "histogram-buckets",
+      "reason": "The frames are the buckets of one classic histogram, with more than one instant.",
+      "when": { "isClassicHistogram": true, "isInstant": false },
+      "chart": "heatmap"
+    },
+    {
       "id": "time-series",
       "reason": "The frames have a time field with more than one instant and a number field.",
       "when": { "hasFieldType.time": true, "hasFieldType.number": true, "isInstant": false },

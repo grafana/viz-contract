@@ -62,7 +62,8 @@
       "options": {},
       "fits": [{ "hasDataFrameType.heatmap-cells": true }, { "hasFieldType.time": true, "hasFieldType.number": true }],
       "description": "Colored cells of values over time and buckets",
-      "dataShape": "heatmap cells, or a time field and number fields for the buckets"
+      "dataShape": "heatmap cells, or a time field and number fields for the buckets",
+      "queryFormat": { "when": { "isClassicHistograms": true }, "format": "heatmap" }
     },
     {
       "name": "geomap",

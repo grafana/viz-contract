@@ -10,7 +10,8 @@ Shape: `schemas/viz-spec.schema.json`.
 - `spec.2` `panel.type`, `panel.options` and `panel.fieldConfig` are a copy of the `panel` of the tool result, or of
   the alternative that the user picked.
 - `spec.3` `panel.datasource` has the `uid` `datasourceUid` of the tool arguments. `panel.targets` is a copy of the
-  `queries` of the tool arguments.
+  `queries` of the entry of the tool result for the chart that the user sees, the result or an alternative, when
+  that entry has them (`tool.86`). Else it is a copy of the `queries` of the tool arguments.
 - `spec.4` `data` is a copy of the `data` of the tool result, with no change.
 - `spec.5` `theme` is the theme of the MCP Apps host context. When the Host changes the theme, the App calls
   `update` with a new viz spec that has the new `theme`.
