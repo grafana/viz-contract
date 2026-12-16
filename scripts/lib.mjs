@@ -14,8 +14,7 @@ export const SCHEMAS = ['query-datasource-args', 'field-config', 'chart-options-
 const FIELD_TYPES = ['time', 'number', 'string', 'boolean', 'trace', 'geo', 'enum', 'other', 'frame', 'nestedFrames'];
 // The label pairs that the conditions of the registry files name. The summary reads only these, so
 // its work does not grow with the number of labels of a field.
-const conditionKeys = (pattern) => [...new Set(fs.readdirSync(path.join(CONTRACT, 'registry')).flatMap((file) => read(`registry/${file}`).match(pattern) || []))].map((key) => key.split('.').slice(1));
-const LABEL_PAIRS = conditionKeys(/hasLabelPair\.[^."]+\.[^."]+/g);
+const LABEL_PAIRS = [...new Set(fs.readdirSync(path.join(CONTRACT, 'registry')).flatMap((file) => read(`registry/${file}`).match(/hasLabelPair\.[^."]+\.[^."]+/g) || []))].map((key) => key.split('.').slice(1));
 
 // hasLabel reports whether the labels of a field give the name, as an own property, with a string value that is not
 // empty. A consumer that reads the labels as a string map sees the same, so an inherited name such as constructor
@@ -24,8 +23,8 @@ export const hasLabel = (labels, name) => labels != null && Object.hasOwn(labels
 
 // isClassicHistogram reports whether the frames are the buckets of one classic histogram, in the shape that
 // renderer.116 converts: the frames of one entry, each a timeseries-multi frame with one time field and one number
-// field. The number fields have the same labels except le. The le values are distinct, at least one is a decimal
-// number, and one is +Inf.
+// field. The number fields have the same labels except le. The le values are distinct numbers, at least one is a
+// decimal number, and one is +Inf.
 const FINITE_BOUND = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 
 export function isClassicHistogram(results) {
@@ -44,10 +43,12 @@ export function isClassicHistogram(results) {
     const key = JSON.stringify(Object.entries(rest).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
     if (others !== undefined && key !== others) return false;
     others = key;
-    if (bounds.has(le) || (le !== '+Inf' && !FINITE_BOUND.test(le))) return false;
-    bounds.add(le);
+    if (le !== '+Inf' && !FINITE_BOUND.test(le)) return false;
+    const bound = le === '+Inf' ? Infinity : Number(le);
+    if (bounds.has(bound)) return false;
+    bounds.add(bound);
   }
-  return bounds.has('+Inf') && bounds.size > 1;
+  return bounds.has(Infinity) && bounds.size > 1;
 }
 
 export function summary(results) {
