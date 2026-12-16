@@ -29,7 +29,8 @@
             "schema": {
               "refId": "A",
               "meta": {
-                "type": "timeseries-multi"
+                "type": "timeseries-multi",
+                "executedQueryString": "Expr: sum(increase(request_duration_seconds_bucket{job=\"api\"}[5m])) by (le)"
               },
               "fields": [
                 {
@@ -70,8 +71,7 @@
             "schema": {
               "refId": "A",
               "meta": {
-                "type": "timeseries-multi",
-                "executedQueryString": "Expr: sum(increase(request_duration_seconds_bucket{job=\"api\"}[5m])) by (le)"
+                "type": "timeseries-multi"
               },
               "fields": [
                 {

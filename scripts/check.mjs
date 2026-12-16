@@ -149,7 +149,9 @@ const bucketRows = (spec) => {
     const lower = at(order[i - 1], t);
     return v === null || lower === null ? null : v - lower;
   })]));
-  return { rows, sorted: series.every((s, i) => s === order[i]) };
+  const first = frames[0].schema;
+  const named = first.fields.find((x) => x.type === 'number').labels?.__name__ !== undefined || first.meta?.executedQueryString !== undefined;
+  return { rows, sorted: series.every((s, i) => s === order[i]), named };
 };
 for (const set of sets) {
   const files = Object.fromEntries(fs.readdirSync(path.join(FIX, set)).filter((f) => f.endsWith('.json')).map((f) => [f, readJSON(`fixtures/${set}/${f}`)]));
@@ -245,6 +247,7 @@ for (const set of sets) {
     const want = files['spec.json'] && bucketRows(files['spec.json']);
     if (!want) fail('fixtures', `${set}/rows.json: it needs a spec.json with one classic histogram (renderer.116)`);
     else if (JSON.stringify(files['rows.json']) !== JSON.stringify(want.rows)) fail('fixtures', `${set}/rows.json is not the converted buckets of spec.json (renderer.117)`);
+    else if (!want.named) fail('fixtures', `${set}/spec.json: the first frame has no __name__ and no executedQueryString, so the Renderer finds no unit (renderer.118)`);
     else if (want.sorted) fail('fixtures', `${set}/spec.json: the frames are sorted by upper bound, so a Renderer with no sort passes (fixtures.53)`);
   }
   const args = files['args.json'];
