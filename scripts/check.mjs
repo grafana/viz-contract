@@ -178,6 +178,11 @@ for (const set of sets) {
   if (files['request.json'] && JSON.stringify(files['request.json']) !== JSON.stringify(sourceRequest(files['args.json'], files['meta.json'].now, constants))) {
     fail('fixtures', `${set}/request.json is not the request of tool.5, tool.6 and tool.12`);
   }
+  // The targets are the queries of the result for its chart, else the queries of the arguments (spec.3, tool.86).
+  if (files['args.json'] && files['result.json'] && files['spec.json'] && !files['result.json'].isError && files['spec.json'].panel?.type === files['result.json'].panel?.type) {
+    const want = files['result.json'].queries ?? files['args.json'].queries;
+    if (canonical(files['spec.json'].panel.targets) !== canonical(want)) fail('fixtures', `${set}/spec.json: targets are not the queries of spec.3`);
+  }
   if (files['args.json'] && files['spec.json']) {
     const want = { from: files['args.json'].from ?? constants.defaultFrom.value, to: files['args.json'].to ?? constants.defaultTo.value };
     if (JSON.stringify(files['spec.json'].timeRange) !== JSON.stringify(want)) {
