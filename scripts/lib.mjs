@@ -23,8 +23,8 @@ export const hasLabel = (labels, name) => labels != null && Object.hasOwn(labels
 
 // isClassicHistogram reports whether the frames are the buckets of one classic histogram, in the shape that
 // renderer.116 converts: the frames of one entry, each a timeseries-multi frame with one time field and one number
-// field. The number fields have the same labels except le. The le values are distinct numbers, at least one is a
-// decimal number, and one is +Inf.
+// field. The number fields have the same labels except le. The le values are distinct numbers, at least one is a finite
+// decimal number, and one is the literal +Inf. A decimal text that overflows, such as 1e309, is not a bound.
 const FINITE_BOUND = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 
 const entriesOf = (results) =>
@@ -57,6 +57,7 @@ function isOneHistogram(frames) {
     others = key;
     if (le !== '+Inf' && !FINITE_BOUND.test(le)) return false;
     const bound = le === '+Inf' ? Infinity : Number(le);
+    if (le !== '+Inf' && !Number.isFinite(bound)) return false;
     if (bounds.has(bound)) return false;
     bounds.add(bound);
   }

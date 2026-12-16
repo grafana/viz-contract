@@ -39,6 +39,7 @@ test('frames that are not one histogram are not a classic histogram', () => {
     'a bound two times': { A: { frames: [bucket('0.1'), bucket('0.1'), bucket('+Inf')] } },
     'one bound in two texts': { A: { frames: [bucket('1'), bucket('1.0'), bucket('+Inf')] } },
     'a bound that is not a number': { A: { frames: [bucket('x'), bucket('+Inf')] } },
+    'a bound that overflows to Infinity': { A: { frames: [bucket('1'), bucket('1e309')] } },
     'a hex bound': { A: { frames: [bucket('0x10'), bucket('+Inf')] } },
     'a bound with a space': { A: { frames: [bucket(' 0.1'), bucket('+Inf')] } },
     'two groups': { A: { frames: [bucket('0.1', { job: 'a' }), bucket('+Inf', { job: 'a' }), bucket('0.1', { job: 'b' }), bucket('+Inf', { job: 'b' })] } },

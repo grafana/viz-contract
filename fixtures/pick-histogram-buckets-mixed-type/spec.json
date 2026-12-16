@@ -1,0 +1,181 @@
+{
+  "specVersion": 1,
+  "timeRange": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panel": {
+    "type": "grafana-echartsheatmap-panel",
+    "options": {},
+    "datasource": {
+      "uid": "testdata"
+    },
+    "targets": [
+      {
+        "refId": "A"
+      },
+      {
+        "refId": "B"
+      }
+    ]
+  },
+  "data": {
+    "range": {
+      "from": 1790349877294,
+      "to": 1790353477294
+    },
+    "capturedAt": 1790353477806,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "http_request_duration_seconds_bucket",
+                    "le": "0.1"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352000000,
+                  1790352060000,
+                  1790352120000
+                ],
+                [
+                  3,
+                  4,
+                  6
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "http_request_duration_seconds_bucket",
+                    "le": "0.5"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352000000,
+                  1790352060000,
+                  1790352120000
+                ],
+                [
+                  7,
+                  9,
+                  12
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "http_request_duration_seconds_bucket",
+                    "le": "+Inf"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352000000,
+                  1790352060000,
+                  1790352120000
+                ],
+                [
+                  8,
+                  11,
+                  15
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "B": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "up",
+                    "job": "api"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352000000,
+                  1790352060000,
+                  1790352120000
+                ],
+                [
+                  1,
+                  1,
+                  1
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
