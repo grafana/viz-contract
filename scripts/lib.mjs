@@ -18,6 +18,11 @@ const conditionKeys = (pattern) => [...new Set(fs.readdirSync(path.join(CONTRACT
 const LABEL_PAIRS = conditionKeys(/hasLabelPair\.[^."]+\.[^."]+/g);
 const LABEL_NAMES = conditionKeys(/hasLabelName\.[^."]+/g).map(([name]) => name);
 
+// hasLabel reports whether the labels of a field give the name, as an own property, with a string value that is not
+// empty. A consumer that reads the labels as a string map sees the same, so an inherited name such as constructor
+// is absent.
+export const hasLabel = (labels, name) => labels != null && Object.hasOwn(labels, name) && typeof labels[name] === 'string' && labels[name] !== '';
+
 export function summary(results) {
   const frames = Object.values(results)
     .flatMap((r) => r.frames || [])
@@ -43,8 +48,8 @@ export function summary(results) {
       counts[type] = (counts[type] || 0) + 1;
       s[`hasFieldName.${String(field.name).toLowerCase()}`] = true;
       if (type === 'number') {
-        for (const [a, b] of LABEL_PAIRS) if (field.labels?.[a] && field.labels?.[b]) s[`hasLabelPair.${a}.${b}`] = true;
-        for (const name of LABEL_NAMES) if (field.labels?.[name]) s[`hasLabelName.${name}`] = true;
+        for (const [a, b] of LABEL_PAIRS) if (hasLabel(field.labels, a) && hasLabel(field.labels, b)) s[`hasLabelPair.${a}.${b}`] = true;
+        for (const name of LABEL_NAMES) if (hasLabel(field.labels, name)) s[`hasLabelName.${name}`] = true;
       }
       if (type !== 'time') return;
       hasTime = true;
