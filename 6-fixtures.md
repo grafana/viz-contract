@@ -564,9 +564,9 @@ are in `fixtures/`, one directory for each set.
 - `fixtures.54` The Renderer test draws `prometheus-heatmap-buckets-no-format/spec.json`. It has the frames of
   `pick-histogram-buckets`, and its target has no format. For each upper bound in `rows.json`, the cell counts
   supplied to the panel must equal the listed counts in timestamp order (`renderer.119`, `renderer.117`). The
-  test then draws `pick-histogram-buckets-time-series/spec.json`, and the counts must again equal `rows.json`
-  (`tool.86`, `renderer.116`).
-- `fixtures.55` Five pick sets have the buckets of Prometheus histograms:
+  test then draws the `spec.json` of `pick-histogram-buckets-time-series` and of `pick-histogram-buckets-type`,
+  and the counts must again equal `rows.json` (`tool.86`, `renderer.116`).
+- `fixtures.55` Six sets have the buckets of Prometheus histograms:
   - `pick-histogram-buckets`: the buckets of one histogram, over three instants. The chart is `heatmap`.
   - `pick-histogram-buckets-instant`: the same buckets at one instant. The rule `histogram-buckets` does not
     match, and the chart is `stat`.
@@ -578,10 +578,24 @@ are in `fixtures/`, one directory for each set.
     query, as a query of a Grafana dashboard often has. The chart is `heatmap`, and `queries` of `result.json`
     has the format `heatmap` (`tool.86`). The `targets` of `spec.json` are those `queries` (`spec.3`).
     `result.json` has a `save` whose `available` is `true`, for the test of `fixtures.56`.
+  - `pick-histogram-buckets-type`: the set `pick-histogram-buckets-time-series` with the `type` `heatmap`. The
+    result, its `queries` and `spec.json` are the same (`tool.86`). A refresh of a heatmap that the user chose
+    sends these arguments (`refresh.9`).
+
+  In `pick-histogram-buckets-instant`, the alternative `heatmap` has `queries` with the format `heatmap`, and
+  no other entry has `queries` (`tool.86`).
 - `fixtures.56` This test is for an App that can show the Save control, as the test of `fixtures.33`. The App
   test gives the `args.json` and the `result.json` of the set `pick-histogram-buckets-time-series` to the App,
   and the user saves the chart. The `chart` of the call of `save_chart` must equal `args.json` with the `type`
   `heatmap` and the `queries` of `result.json`. Thus Grafana converts the buckets of the saved panel as the
   Renderer does (`save.48`). The test answers the call with a tool error of `save.52`, so the form stays open.
   Then the user picks the alternative `timeseries` and saves the chart. The `chart` of that call must equal
-  `args.json` with the `type` `timeseries`, with the queries of `args.json`.
+  `args.json` with the `type` `timeseries`, with the queries of `args.json`. Then the user picks `heatmap` again,
+  and the `targets` of the viz spec must be the `queries` of `result.json` (`spec.3`).
+- `fixtures.57` The App test gives the `args.json` and the `result.json` of the set
+  `pick-histogram-buckets-instant` to the App, and the user picks the alternative `heatmap`. The `targets` of the
+  viz spec must be the `queries` of that alternative (`spec.3`).
+- `fixtures.58` For the sets `pick-histogram-buckets-time-series` and `pick-histogram-buckets-type`, the Source
+  test lists `save_chart`. The chart line must be `Chart: heatmap. get_chart_options lists its options.
+  save_chart saves it to a dashboard. Save it with format heatmap on each query.` (`save.29`). For the set
+  `pick-histogram-buckets-two-groups`, it must have no format sentence.

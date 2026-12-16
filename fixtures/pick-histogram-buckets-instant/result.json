@@ -55,7 +55,13 @@
       "panel": {
         "type": "grafana-echartsheatmap-panel",
         "options": {}
-      }
+      },
+      "queries": [
+        {
+          "refId": "A",
+          "format": "heatmap"
+        }
+      ]
     },
     {
       "chart": "state-timeline",

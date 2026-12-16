@@ -178,9 +178,10 @@ for (const set of sets) {
   if (files['request.json'] && JSON.stringify(files['request.json']) !== JSON.stringify(sourceRequest(files['args.json'], files['meta.json'].now, constants))) {
     fail('fixtures', `${set}/request.json is not the request of tool.5, tool.6 and tool.12`);
   }
-  // The targets are the queries of the result for its chart, else the queries of the arguments (spec.3, tool.86).
-  if (files['args.json'] && files['result.json'] && files['spec.json'] && !files['result.json'].isError && files['spec.json'].panel?.type === files['result.json'].panel?.type) {
-    const want = files['result.json'].queries ?? files['args.json'].queries;
+  // The targets are the queries of the entry of the chart on screen, else the queries of the arguments (spec.3, tool.86).
+  const specEntry = files['result.json'] && !files['result.json'].isError && files['spec.json'] && [files['result.json'], ...files['result.json'].alternatives].find((e) => e.panel?.type === files['spec.json'].panel?.type && canonical(e.panel.options) === canonical(files['spec.json'].panel.options));
+  if (files['args.json'] && specEntry) {
+    const want = specEntry.queries ?? files['args.json'].queries;
     if (canonical(files['spec.json'].panel.targets) !== canonical(want)) fail('fixtures', `${set}/spec.json: targets are not the queries of spec.3`);
   }
   if (files['args.json'] && files['spec.json']) {
@@ -223,8 +224,7 @@ for (const set of sets) {
     const s = summary(files['response.json'].body.results);
     const type = files['args.json']?.type;
     const fitting = charts.filter((c) => fits(s, c)).map((c) => c.name);
-    const rule = rules.find((r) => matches(s, r.when));
-    const ruleChart = rule.chart;
+    const ruleChart = rules.find((r) => matches(s, r.when)).chart;
     // With rows, a chart of the rule that does not fit gives way to the first chart that fits (tool.68).
     const pick = s.rowCountTotal > 0 && !fitting.includes(ruleChart) && fitting.length ? fitting[0] : ruleChart;
     const chart = type ?? pick;
@@ -242,9 +242,12 @@ for (const set of sets) {
       if (JSON.stringify(result.alternatives.map((a) => a.chart)) !== JSON.stringify(alternatives)) {
         fail('fixtures', `${set}: alternatives are not the charts that fit (${alternatives.join(', ')})`);
       }
-      // The queries of the rule format, only when the rule gives the chart (tool.86).
-      const queries = !type && pick === ruleChart && rule.format ? files['args.json'].queries.map((q) => ({ ...q, format: rule.format })) : undefined;
-      if (JSON.stringify(result.queries) !== JSON.stringify(queries)) fail('fixtures', `${set}: queries are not the queries of tool.86`);
+      // Each entry has the queries of the queryFormat of its chart, when it matches the frames (tool.86).
+      for (const entry of [result, ...result.alternatives]) {
+        const format = charts.find((c) => c.name === entry.chart)?.queryFormat;
+        const queries = format && matches(s, format.when) ? files['args.json'].queries.map((q) => ({ ...q, format: format.format })) : undefined;
+        if (JSON.stringify(entry.queries) !== JSON.stringify(queries)) fail('fixtures', `${set}: queries of ${entry.chart} are not the queries of tool.86`);
+      }
     }
   }
   if (files['report.json']) {

@@ -308,6 +308,24 @@
               "dataShape": {
                 "type": "string",
                 "minLength": 1
+              },
+              "queryFormat": {
+                "type": "object",
+                "description": "The format that the queries of the chart need when the condition matches the frames (tool.86)",
+                "required": [
+                  "when",
+                  "format"
+                ],
+                "properties": {
+                  "when": {
+                    "$ref": "#/$defs/condition"
+                  },
+                  "format": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
               }
             },
             "additionalProperties": false
@@ -354,11 +372,6 @@
               "chart": {
                 "type": "string",
                 "description": "A name of registry/chart-types.json"
-              },
-              "format": {
-                "type": "string",
-                "minLength": 1,
-                "description": "The format that the queries of the chart need (tool.86)"
               }
             },
             "additionalProperties": false

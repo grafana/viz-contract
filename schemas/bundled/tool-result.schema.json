@@ -31,6 +31,9 @@
           },
           "panel": {
             "$ref": "#/$defs/panel"
+          },
+          "queries": {
+            "$ref": "#/$defs/queries"
           }
         }
       }
@@ -57,26 +60,7 @@
       }
     },
     "queries": {
-      "type": "array",
-      "minItems": 1,
-      "description": "The queries of the arguments, each with the format of the pick rule (tool.86). Only when that rule gives the chart.",
-      "items": {
-        "type": "object",
-        "required": [
-          "refId",
-          "format"
-        ],
-        "properties": {
-          "refId": {
-            "type": "string",
-            "minLength": 1
-          },
-          "format": {
-            "type": "string",
-            "minLength": 1
-          }
-        }
-      }
+      "$ref": "#/$defs/queries"
     }
   },
   "$defs": {
@@ -300,6 +284,28 @@
                 "type": "array"
               }
             }
+          }
+        }
+      }
+    },
+    "queries": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The queries of the arguments, each with the format of the queryFormat of the chart (tool.86). Only when that queryFormat matches the frames.",
+      "items": {
+        "type": "object",
+        "required": [
+          "refId",
+          "format"
+        ],
+        "properties": {
+          "refId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }

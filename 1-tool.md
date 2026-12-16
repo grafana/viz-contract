@@ -99,11 +99,14 @@ Renderer build reads `chart-types.json` (`delivery.16`).
   have a `unit`, `panel.fieldConfig.defaults.unit` is that unit.
 - `tool.23` `alternatives` lists each other chart whose `fits` matches the frames, in the order of
   `chart-types.json`. Each entry has its own `panel`, made as in `tool.22`.
-- `tool.86` If the rule of `pick.json` that gives the chart has a `format`, the result has `queries`: the
-  `queries` of the arguments, each with its `format` set to that value. Grafana then draws the saved chart as the
-  Renderer does. For example, Grafana converts the buckets of a Prometheus histogram only for a query with format
-  `heatmap`. With a `type`, or with the chart of `tool.68`, the result has no `queries`. The Source sends the
-  queries of the arguments to `/api/ds/query`, and a refresh sends them again (`refresh.8`).
+- `tool.86` If the row of a chart in `chart-types.json` has a `queryFormat` whose `when` matches the frames, the
+  entry of that chart has `queries`: the `queries` of the arguments, each with its `format` set to the `format`
+  of `queryFormat`. The entry is the result for its `chart`, or the entry of `alternatives`. This is the same for
+  a chart of `type`, of the pick, of `tool.68` and of a refresh (`refresh.9`). Grafana then draws the chart as
+  the Renderer does. For example, Grafana converts the buckets of a Prometheus histogram only for a query with
+  format `heatmap`. The Source sends the queries of the arguments to `/api/ds/query`, and a refresh sends them
+  again (`refresh.8`). When the result has `queries` and the server lists `save_chart`, the chart line
+  has one more sentence (`save.29`).
 - `tool.31` If the arguments have a `title`, the `panel.title` of the chart and of each alternative is that title,
   with no change. With no `title`, no panel has a `title`. A `title` of only white space does not validate
   (`tool.4`).

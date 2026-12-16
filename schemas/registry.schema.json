@@ -177,7 +177,14 @@
                 "items": { "$ref": "#/$defs/condition" }
               },
               "description": { "type": "string", "minLength": 1 },
-              "dataShape": { "type": "string", "minLength": 1 }
+              "dataShape": { "type": "string", "minLength": 1 },
+              "queryFormat": {
+                "type": "object",
+                "description": "The format that the queries of the chart need when the condition matches the frames (tool.86)",
+                "required": ["when", "format"],
+                "properties": { "when": { "$ref": "#/$defs/condition" }, "format": { "type": "string", "minLength": 1 } },
+                "additionalProperties": false
+              }
             },
             "additionalProperties": false
           }
@@ -202,8 +209,7 @@
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "reason": { "type": "string", "minLength": 1 },
               "when": { "$ref": "#/$defs/condition" },
-              "chart": { "type": "string", "description": "A name of registry/chart-types.json" },
-              "format": { "type": "string", "minLength": 1, "description": "The format that the queries of the chart need (tool.86)" }
+              "chart": { "type": "string", "description": "A name of registry/chart-types.json" }
             },
             "additionalProperties": false
           }
