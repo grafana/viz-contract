@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up"}]}, "requests": 1, "modes": [false, true]},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up", "instant": true}]}, "requests": 1, "modes": [true, false]},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up", "range": true}]}, "requests": 1, "modes": [false, true]},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up"}, {"refId": "B", "expr": "up", "instant": true, "range": true}]}, "requests": 0, "error": "tool.89 mode"},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up"}, {"refId": "B", "expr": "up", "range": false}]}, "requests": 0, "error": "tool.89 mode"},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up"}, {"refId": "B", "expr": "up("}]}, "requests": 0, "error": "tool.89 PromQL"},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up"}, {"refId": "B", "expr": "up", "exemplar": false}]}, "requests": 0, "error": "tool.89 exemplar"},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up"}, {"refId": "B", "expr": "up", "editorMode": "code"}]}, "requests": 0, "error": "tool.89 editorMode"},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up"}, {"refId": "B", "expr": "up", "intervalMs": "1"}]}, "requests": 0, "error": "tool.89 intervalMs"},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up"}, {"refId": "B", "expr": "up", "datasource": {"uid": "other"}, "editorMode": "code"}]}, "requests": 0, "error": "tool.10 UID"},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up"}, {"refId": "", "expr": "up", "datasource": {"uid": "other"}}]}, "requests": 0, "error": "argument validation"},
+    {"flags": ["--disable-write"], "plugin": "grafana-amazonprometheus-datasource", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up"}]}, "requests": 0, "error": "tool.89 plugin"},
+    {"flags": ["--disable-write", "--enable-query"], "plugin": "postgres", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up", "rawSql": "SELECT 1"}]}, "requests": 1},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up", "datasource": {"uid": "metrics", "type": "prometheus"}, "interval": "5s", "intervalMs": 5000, "intervalFactor": 1, "maxDataPoints": 100, "legendFormat": "requests", "format": "time_series"}]}, "requests": 1, "modes": [false, true]},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": "up", "datasource": {"uid": "metrics", "type": "loki"}}]}, "requests": 0, "error": "tool.89 datasource"},
+    {"flags": ["--disable-write"], "plugin": "prometheus", "args": {"datasourceUid": "metrics", "queries": [{"refId": "A", "expr": " "}]}, "requests": 0, "error": "tool.89 PromQL"}
+  ]
+}
