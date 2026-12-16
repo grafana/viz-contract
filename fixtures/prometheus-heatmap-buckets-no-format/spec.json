@@ -37,6 +37,41 @@
                   "type": "number",
                   "labels": {
                     "__name__": "http_request_duration_seconds_bucket",
+                    "le": "+Inf"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352000000,
+                  1790352060000,
+                  1790352120000
+                ],
+                [
+                  8,
+                  11,
+                  15
+                ]
+              ]
+            }
+          },
+          {
+            "schema": {
+              "meta": {
+                "type": "timeseries-multi"
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "labels": {
+                    "__name__": "http_request_duration_seconds_bucket",
                     "le": "0.1"
                   }
                 }
@@ -88,41 +123,6 @@
                   7,
                   9,
                   12
-                ]
-              ]
-            }
-          },
-          {
-            "schema": {
-              "meta": {
-                "type": "timeseries-multi"
-              },
-              "fields": [
-                {
-                  "name": "Time",
-                  "type": "time"
-                },
-                {
-                  "name": "Value",
-                  "type": "number",
-                  "labels": {
-                    "__name__": "http_request_duration_seconds_bucket",
-                    "le": "+Inf"
-                  }
-                }
-              ]
-            },
-            "data": {
-              "values": [
-                [
-                  1790352000000,
-                  1790352060000,
-                  1790352120000
-                ],
-                [
-                  8,
-                  11,
-                  15
                 ]
               ]
             }

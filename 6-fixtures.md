@@ -562,7 +562,7 @@ are in `fixtures/`, one directory for each set.
   hide the zero cells and use y-axis unit `s`. The test repeats the draw with `panel.fieldConfig.defaults.unit`
   set to `reqps`. The y-axis unit must still be `s` (`renderer.118`).
 - `fixtures.54` The Renderer test draws `prometheus-heatmap-buckets-no-format/spec.json`. It has the frames of
-  `pick-histogram-buckets`, and its target has no format. For each upper bound in `rows.json`, the cell counts
+  `pick-histogram-buckets` in the order of the label text, and its target has no format. For each upper bound in `rows.json`, the cell counts
   supplied to the panel must equal the listed counts in timestamp order (`renderer.119`, `renderer.117`). The
   test then draws the `spec.json` of `pick-histogram-buckets-time-series` and of `pick-histogram-buckets-type`,
   and the counts must again equal `rows.json` (`tool.86`, `renderer.116`).
