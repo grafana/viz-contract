@@ -218,7 +218,8 @@ for (const set of sets) {
     const s = summary(files['response.json'].body.results);
     const type = files['args.json']?.type;
     const fitting = charts.filter((c) => fits(s, c)).map((c) => c.name);
-    const ruleChart = rules.find((r) => matches(s, r.when)).chart;
+    const rule = rules.find((r) => matches(s, r.when));
+    const ruleChart = rule.chart;
     // With rows, a chart of the rule that does not fit gives way to the first chart that fits (tool.68).
     const pick = s.rowCountTotal > 0 && !fitting.includes(ruleChart) && fitting.length ? fitting[0] : ruleChart;
     const chart = type ?? pick;
@@ -236,6 +237,9 @@ for (const set of sets) {
       if (JSON.stringify(result.alternatives.map((a) => a.chart)) !== JSON.stringify(alternatives)) {
         fail('fixtures', `${set}: alternatives are not the charts that fit (${alternatives.join(', ')})`);
       }
+      // The queries of the rule format, only when the rule gives the chart (tool.86).
+      const queries = !type && pick === ruleChart && rule.format ? files['args.json'].queries.map((q) => ({ ...q, format: rule.format })) : undefined;
+      if (JSON.stringify(result.queries) !== JSON.stringify(queries)) fail('fixtures', `${set}: queries are not the queries of tool.86`);
     }
   }
   if (files['report.json']) {

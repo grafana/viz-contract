@@ -202,7 +202,8 @@
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "reason": { "type": "string", "minLength": 1 },
               "when": { "$ref": "#/$defs/condition" },
-              "chart": { "type": "string", "description": "A name of registry/chart-types.json" }
+              "chart": { "type": "string", "description": "A name of registry/chart-types.json" },
+              "format": { "type": "string", "minLength": 1, "description": "The format that the queries of the chart need (tool.86)" }
             },
             "additionalProperties": false
           }

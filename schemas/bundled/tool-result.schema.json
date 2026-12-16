@@ -55,6 +55,28 @@
           "description": "True only if the server lists save_chart and the user can write a dashboard or create one. It can be older than the save."
         }
       }
+    },
+    "queries": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The queries of the arguments, each with the format of the pick rule (tool.86). Only when that rule gives the chart.",
+      "items": {
+        "type": "object",
+        "required": [
+          "refId",
+          "format"
+        ],
+        "properties": {
+          "refId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "format": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     }
   },
   "$defs": {

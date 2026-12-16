@@ -586,7 +586,8 @@ Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the 
 - `save.48` The App calls `save_chart` through the Host with the target and `chart`. `chart` is the last tool
   arguments (`refresh.8`), with the chart that the user sees as `type`. `chart` has the `options` and the
   `fieldConfig` of the last tool arguments only if the chart that the user sees is the chart of their `type`
-  (`refresh.20`). Thus the save has the chart and the options that the user sees, and the time range of the last
+  (`refresh.20`). If the chart that the user sees is the chart of a tool result with `queries` (`tool.86`), `chart`
+  has those `queries`. Thus the save has the chart and the options that the user sees, and the time range of the last
   tool arguments (`save.20`). The chart on screen can show another time
   range: after a refresh that failed (`refresh.5`), and after a zoom or a pan without `onRefresh`
   (`renderer.73`). The save then still has the time range of the last tool arguments. After a refresh that
@@ -641,5 +642,6 @@ Shape: the `notebook` definition of `schemas/saved-panel.schema.json` gives the 
 ## The model
 
 - `save.57` The model calls `save_chart` with a target and with the tool arguments that it wrote for the chart as
-  `chart`. If those arguments have no `type`, the model adds the chart of the chart line (`tool.46`). After a
+  `chart`. If those arguments have no `type`, the model adds the chart of the chart line (`tool.46`). If the tool result has
+  `queries` (`tool.86`) and the chart is the chart of the result, the model uses those `queries`. After a
   message of `save.54`, the model uses the arguments of the message.

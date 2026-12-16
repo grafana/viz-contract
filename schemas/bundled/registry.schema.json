@@ -354,6 +354,11 @@
               "chart": {
                 "type": "string",
                 "description": "A name of registry/chart-types.json"
+              },
+              "format": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The format that the queries of the chart need (tool.86)"
               }
             },
             "additionalProperties": false

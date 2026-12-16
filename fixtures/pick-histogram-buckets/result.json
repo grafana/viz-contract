@@ -97,6 +97,12 @@
       }
     }
   ],
+  "queries": [
+    {
+      "refId": "A",
+      "format": "heatmap"
+    }
+  ],
   "data": {
     "range": {
       "from": 1790349877294,

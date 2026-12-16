@@ -488,5 +488,6 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   identifies one unambiguous unit and all agree.
 - `renderer.119` For a heatmap panel, the Renderer also converts the result of a target with no format, when the
   result matches the conditions of `renderer.116`. Thus the cells are correct when the Source picks `heatmap` for
-  such a result (rule `histogram-buckets` of `pick.json`). The Renderer does not convert the result of a target with
+  such a result. The Source gives the format `heatmap` to the targets of rule `histogram-buckets` of `pick.json`
+  (`tool.86`), so a target with another format does not reach the Renderer from that pick. The Renderer does not convert the result of a target with
   a format that is not `heatmap`.

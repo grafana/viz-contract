@@ -99,6 +99,11 @@ Renderer build reads `chart-types.json` (`delivery.16`).
   have a `unit`, `panel.fieldConfig.defaults.unit` is that unit.
 - `tool.23` `alternatives` lists each other chart whose `fits` matches the frames, in the order of
   `chart-types.json`. Each entry has its own `panel`, made as in `tool.22`.
+- `tool.86` If the rule of `pick.json` that gives the chart has a `format`, the result has `queries`: the
+  `queries` of the arguments, each with its `format` set to that value. Grafana then draws the saved chart as the
+  Renderer does. For example, Grafana converts the buckets of a Prometheus histogram only for a query with format
+  `heatmap`. With a `type`, or with the chart of `tool.68`, the result has no `queries`. The Source sends the
+  queries of the arguments to `/api/ds/query`, and a refresh sends them again (`refresh.8`).
 - `tool.31` If the arguments have a `title`, the `panel.title` of the chart and of each alternative is that title,
   with no change. With no `title`, no panel has a `title`. A `title` of only white space does not validate
   (`tool.4`).
