@@ -606,3 +606,15 @@ are in `fixtures/`, one directory for each set.
   test lists `save_chart`. The chart line must be `Chart: heatmap. get_chart_options lists its options.
   save_chart saves it to a dashboard. Save it with format heatmap on each query.` (`save.29`). For the set
   `pick-histogram-buckets-two-groups`, it must have no format sentence.
+
+- `fixtures.60` In the `query-policy` set, start a server with the flags and enabled categories
+  in each case of `available.json`. Check the chart source, direct tool, options tool and image tool
+  against the listed names. In `execution.json`, run each case through the direct tool, the chart
+  source and the image tool with the arguments inside `chart` for the image. Enable both categories
+  and resolve the requested UID to the case's plugin type. Count requests to `/api/ds/query`.
+  Use a test datasource implementation for `fixture-reader`. Its read-only policy accepts a target
+  with `operation: read` and prepares it by adding `prepared: true`. It rejects other operations
+  with the reason `unsupported operation`. The test implementation for `fixture-other` has no
+  read-only policy. These plugin types and operations exist only in the fixture.
+  Check the request count. For each dispatched target compare the fields in `expectedTargets` in
+  order. For failures check the tool error against the indicated rule or reason.

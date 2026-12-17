@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {"flags": ["--disable-write"], "plugin": "fixture-reader", "args": {"datasourceUid": "source", "queries": [{"refId": "A", "operation": "read"}, {"refId": "B", "operation": "read"}]}, "requests": 1, "expectedTargets": [{"refId": "A", "operation": "read", "prepared": true, "datasource": {"uid": "source", "type": "fixture-reader"}}, {"refId": "B", "operation": "read", "prepared": true, "datasource": {"uid": "source", "type": "fixture-reader"}}]},
+    {"flags": ["--disable-write"], "plugin": "fixture-reader", "args": {"datasourceUid": "source", "queries": [{"refId": "A", "operation": "read"}, {"refId": "B", "operation": "write"}]}, "requests": 0, "error": "unsupported operation"},
+    {"flags": ["--disable-write"], "plugin": "fixture-other", "args": {"datasourceUid": "source", "queries": [{"refId": "A", "operation": "read", "datasource": {"uid": "source", "type": "fixture-reader"}}]}, "requests": 0, "error": "no read-only policy"},
+    {"flags": ["--disable-write"], "plugin": "fixture-other", "args": {"datasourceUid": "source", "queries": [{"refId": "A", "operation": "read", "datasource": {"uid": "other"}}]}, "requests": 0, "error": "tool.10 UID"},
+    {"flags": ["--disable-write"], "plugin": "fixture-other", "args": {"datasourceUid": "source", "queries": [{"refId": "", "operation": "read", "datasource": {"uid": "other"}}]}, "requests": 0, "error": "argument validation"},
+    {"flags": ["--disable-write", "--enable-query"], "plugin": "fixture-other", "args": {"datasourceUid": "source", "queries": [{"refId": "A", "operation": "write"}]}, "requests": 1, "expectedTargets": [{"refId": "A", "operation": "write"}]}
+  ]
+}

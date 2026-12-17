@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {"flags": [], "categories": ["dsquery", "rendering"], "listed": ["query_datasource", "render_grafana_app/query_datasource", "get_chart_options", "get_chart_image"]},
+    {"flags": [], "categories": ["dsquery"], "listed": ["query_datasource"]},
+    {"flags": [], "categories": ["rendering"], "listed": []},
+    {"flags": ["--disable-query"], "categories": ["dsquery", "rendering"], "listed": []},
+    {"flags": ["--disable-query"], "categories": ["dsquery"], "listed": []},
+    {"flags": ["--disable-query"], "categories": ["rendering"], "listed": []},
+    {"flags": ["--enable-query"], "categories": ["dsquery", "rendering"], "listed": ["query_datasource", "render_grafana_app/query_datasource", "get_chart_options", "get_chart_image"]},
+    {"flags": ["--enable-query"], "categories": ["dsquery"], "listed": ["query_datasource"]},
+    {"flags": ["--enable-query"], "categories": ["rendering"], "listed": []},
+    {"flags": ["--enable-query", "--disable-query"], "categories": ["dsquery", "rendering"], "listed": []},
+    {"flags": ["--enable-query", "--disable-query"], "categories": ["dsquery"], "listed": []},
+    {"flags": ["--enable-query", "--disable-query"], "categories": ["rendering"], "listed": []},
+    {"flags": ["--disable-write"], "categories": ["dsquery", "rendering"], "listed": ["query_datasource", "render_grafana_app/query_datasource", "get_chart_options", "get_chart_image"]},
+    {"flags": ["--disable-write"], "categories": ["dsquery"], "listed": ["query_datasource"]},
+    {"flags": ["--disable-write"], "categories": ["rendering"], "listed": []},
+    {"flags": ["--disable-write", "--disable-query"], "categories": ["dsquery", "rendering"], "listed": []},
+    {"flags": ["--disable-write", "--disable-query"], "categories": ["dsquery"], "listed": []},
+    {"flags": ["--disable-write", "--disable-query"], "categories": ["rendering"], "listed": []},
+    {"flags": ["--disable-write", "--enable-query"], "categories": ["dsquery", "rendering"], "listed": ["query_datasource", "render_grafana_app/query_datasource", "get_chart_options", "get_chart_image"]},
+    {"flags": ["--disable-write", "--enable-query"], "categories": ["dsquery"], "listed": ["query_datasource"]},
+    {"flags": ["--disable-write", "--enable-query"], "categories": ["rendering"], "listed": []},
+    {"flags": ["--disable-write", "--enable-query", "--disable-query"], "categories": ["dsquery", "rendering"], "listed": []},
+    {"flags": ["--disable-write", "--enable-query", "--disable-query"], "categories": ["dsquery"], "listed": []},
+    {"flags": ["--disable-write", "--enable-query", "--disable-query"], "categories": ["rendering"], "listed": []}
+  ]
+}
