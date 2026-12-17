@@ -2,7 +2,7 @@
 
 The model calls the `render_grafana_app` tool of mcp-grafana with the `toolName` `query_datasource`. The Source
 runs the query and gives the tool result to the App. mcp-grafana can also list a registered tool named
-`query_datasource`, which the model calls directly. Rules `tool.88` and `tool.89` apply to that tool.
+`query_datasource`, which the model calls directly. Rules `tool.88` and `tool.91` apply to that tool.
 
 Shapes: `schemas/query-datasource-args.schema.json` gives the tool arguments. `schemas/tool-result.schema.json`
 gives the tool result. [Chart options](#chart-options) gives the shapes of the chart options.
@@ -12,24 +12,19 @@ gives the tool result. [Chart options](#chart-options) gives the shapes of the c
 - `tool.1` The Source is in the opt-in category `dsquery` of mcp-grafana. If the server does not enable `dsquery`,
   `render_grafana_app` does not list `query_datasource`.
 - `tool.87` With rendering and dsquery enabled, the server lists the chart source unless it runs with
-  `--disable-query`. With `--disable-write` alone the source applies `tool.89`. With `--enable-query`
+  `--disable-query`. With `--disable-write` alone the source applies `tool.91`. With `--enable-query`
   it accepts unrestricted queries. `--disable-query` takes precedence over `--enable-query`.
 - `tool.88` The server lists the direct tool when dsquery is enabled and `--disable-query` is absent,
-  even with rendering disabled. It applies `tool.89` under the same flags as the chart source.
-- `tool.89` With `--disable-write` and without `--enable-query`, validate the call arguments first
+  even with rendering disabled. It applies `tool.91` under the same flags as the chart source.
+- `tool.91` With `--disable-write` and without `--enable-query`, validate the call arguments first
   (including the embedded chart for an image), then check each target UID as in `tool.10`. Return
-  the existing error for either failure. Resolve `datasourceUid` and require its plugin type to be
-  `prometheus`. Check every target before sending any query:
-  - Require a nonblank string `expr` that parses as PromQL. Accept strings `refId`, `interval`,
-    `legendFormat`, and `format`; numbers `intervalMs`, `intervalFactor`, and `maxDataPoints`;
-    and booleans `instant` and `range`.
-  - An optional `datasource` object must have the resolved UID. Its `type` may be absent, null, or
-    `prometheus`. Send the resolved UID and plugin type with each target.
-  - Default an absent `instant` to false and an absent `range` to the inverse of `instant`.
-    Require exactly one true flag. Send both effective flags.
-  - Reject any other target field. On a restricted check failure, send no query and return a tool
-    error explaining the reason and that read-only mode accepts only built-in Prometheus instant
-    or range queries. For unsupported or mistyped fields, name those fields and list all supported fields.
+  the existing error for either failure. Resolve `datasourceUid`. Use the resolved plugin type to
+  select the datasource implementation's read-only policy. If resolution fails or that implementation
+  has no read-only policy, return a tool error explaining the reason and send no query.
+  The implementation defines which operations it can execute without modifying data or resources.
+  It validates and prepares each target for the resolved datasource and rejects any target it cannot
+  establish is read-only. If any target is rejected, return a tool error with the reason and send no
+  query. Only after all targets pass, dispatch the prepared targets against the resolved datasource.
 
 ## Arguments
 
@@ -308,7 +303,7 @@ Shape: `schemas/chart-image-args.schema.json` gives the arguments of `get_chart_
   the validation message, as in `tool.4`. For example, a `detail` that is not `low` or `high`, or a `width`. This
   check comes before each tool error of `tool.75`, and the Source does not query. Then the Source makes the tool
   result of `chart` as for a call of `query_datasource`: it checks `chart` (`tool.4`, `tool.10`, `tool.38` to
-  `tool.40`, and `tool.89` in read-only mode), it queries, and it picks the chart. If this gives a tool error, the tool returns that tool error.
+  `tool.40`, and `tool.91` in read-only mode), it queries, and it picks the chart. If this gives a tool error, the tool returns that tool error.
   The Source queries in each call. Thus the image is a new query. It can show other data than an earlier chart of
   the same arguments, for example with a relative time range.
 - `tool.72` The result of the tool is one text item and then one image item, with no structured content. The
