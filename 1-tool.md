@@ -23,8 +23,10 @@ gives the tool result. [Chart options](#chart-options) gives the shapes of the c
   has no read-only policy, return a tool error explaining the reason and send no query.
   The implementation defines which operations it can execute without modifying data or resources.
   It validates and prepares each target for the resolved datasource and rejects any target it cannot
-  establish is read-only. If any target is rejected, return a tool error with the reason and send no
-  query. Only after all targets pass, dispatch the prepared targets against the resolved datasource.
+  establish is read-only. This check covers the operation the datasource will execute, including
+  the query mode, defaults, and any expansion or rewrite that can change the operation.
+  If any target is rejected, return a tool error with the reason and send no query. Only after all targets pass,
+  dispatch the prepared targets against the resolved datasource.
 
 ## Arguments
 
