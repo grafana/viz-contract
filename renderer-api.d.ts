@@ -16,7 +16,7 @@ export declare const version: string;
 export declare const specVersions: readonly number[];
 
 /** The name of an optional control (renderer.71). It is also the value of data-viz-control (renderer.72). */
-export type OptionalControl = 'reset-with-refresh' | 'reset-without-refresh' | 'picker-zoom-out';
+export type OptionalControl = 'reset-with-refresh' | 'reset-without-refresh' | 'picker-zoom-out' | 'preset-picker';
 
 /** The optional controls that the Renderer offers (renderer.71). A Renderer that offers none exports an empty list. */
 export declare const optionalControls: readonly OptionalControl[];
@@ -31,7 +31,7 @@ export interface RenderOptions {
   /** Called when the Renderer shows a new final state or new notices. */
   onState?: (state: RenderState) => void;
   /**
-   * Called when the user clicks Refresh or picks a time range, and for each zoom, zoom out and pan of the chart
+   * Called when the user clicks Refresh, picks a preset, or picks a time range, and for each zoom, zoom out and pan of the chart
    * (renderer.74). Also called for each Reset, if the Renderer offers Reset with onRefresh (renderer.71). The
    * Renderer shows Refresh and the time picker only when the App gives this option.
    */
@@ -153,6 +153,7 @@ export interface Notice {
  */
 export type RefreshRequest = { id: string } & (
   | { cause: 'refresh' }
+  | { cause: 'preset'; preset: string | null }
   | { cause: 'timeRange'; from: string; to: string }
 );
 
