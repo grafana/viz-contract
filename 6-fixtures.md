@@ -606,3 +606,8 @@ are in `fixtures/`, one directory for each set.
   test lists `save_chart`. The chart line must be `Chart: heatmap. get_chart_options lists its options.
   save_chart saves it to a dashboard. Save it with format heatmap on each query.` (`save.29`). For the set
   `pick-histogram-buckets-two-groups`, it must have no format sentence.
+- `fixtures.59` Run the mark-interval, mark-dumbbell, mark-pareto and mark-label specs in both consumers.
+  Check the level endpoints after resize, the endpoints and service identity of each dumbbell, the formatted
+  cutoff in category order and the series label after appending a sample. For mark-fallback advertise point
+  support only. Check the fallback point and notice on screen and in the image. Repeat with label support
+  and an injected drawing failure. No partial label may survive.

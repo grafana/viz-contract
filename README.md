@@ -170,6 +170,7 @@ Renderer, pin a tagged version.
 <!-- constants:start. A script makes this table from registry/constants.json. Do not edit it. -->
 | Name | Value | Unit | Changeable | Meaning |
 | ---- | ----- | ---- | ---------- | ------- |
+| `maxMarkInstructions` | 1024 | instructions | yes | Most drawing instructions in a portable mark |
 | `maxResultBytes` | 1048576 | bytes | yes | Largest structuredContent of the tool result |
 | `refreshTimeoutMs` | 60000 | ms | no | Time before a refresh with no result fails |
 | `annotateTimeoutMs` | 60000 | ms | no | Time before an annotation save with no result stops being busy |
