@@ -41,6 +41,8 @@ export interface RenderOptions {
    * gives this option.
    */
   onMessage?: (request: MessageRequest) => void;
+  /** Called when the user activates an absolute HTTPS link from a frame field. */
+  onOpenLink?: (url: string) => void;
   /**
    * Called when the user saves a new annotation. The Renderer shows the Add annotation UI only when the App gives
    * this option, and only on a chart with a time axis. The user opens the form with the Add annotation button of

@@ -49,9 +49,18 @@ Shape: `renderer-api.d.ts`.
 - `renderer.10` The chart fills the width and the height of `el`. If the height of `el` is 0, the Renderer sets it
   to `defaultHeightPx`.
 - `renderer.11` The Renderer uses the Grafana theme of `theme`.
-- `renderer.12` The chart has no data links and no ad-hoc filter buttons, because the chart is not in a Grafana
-  dashboard. The one exception is the Ask in chat link (`renderer.30`), which shows only when the App gives
-  `onMessage`.
+- `renderer.120` The chart has no ad-hoc filter buttons. It shows only the frame links of `renderer.121`
+  and the Ask in chat link of `renderer.30`.
+- `renderer.121` With `onOpenLink`, the Renderer shows eligible links from the frame field's `config.links`
+  where the panel shows links for that field. It skips entries with an `internal` target. It replaces Grafana
+  data link variables using the current viz spec and the selected point, for example `${__from}` and
+  `${__to}` from `data.range` and `${__value.raw}` from the field value. It skips links with unresolved
+  variables. The resulting URL must parse without a base URL and have the HTTPS scheme and a host.
+  Without `onOpenLink`, the Renderer shows no frame links.
+- `renderer.122` The Renderer shows the link title as text. Activating the link calls `onOpenLink(url)`
+  once with the resolved URL. The App asks the host to open that URL with `ui/open-link`, as for its
+  Open in Grafana link (`spec.7`). The Renderer does not navigate or open a window. It ignores `oneClick`
+  so clicking a point can still pin the tooltip.
 - `renderer.13` The Renderer shows no panel editor.
 - `renderer.88` If the viz spec has `panel.title`, the Renderer shows it above the chart, as the panel header of
   Grafana does. It shows the title as text, not as HTML. If the title is wider than `el`, the Renderer cuts it with
@@ -246,7 +255,7 @@ The App sends the message to the conversation. `4-states-and-notices.md` gives i
   one series only. The Ask in chat link follows it, so it does not show on each row. The link shows as Grafana
   shows data links, for example in a pinned tooltip. It does not navigate, and it does not use `oneClick`. Thus a
   click on the chart still pins the tooltip. A panel type whose tooltip shows no data links gets no link. Without
-  `onMessage`, the chart has no link (`renderer.12`).
+  `onMessage`, the chart has no Ask in chat link.
 - `renderer.31` A click on the link calls `onMessage` with a `MessageRequest`. `target` is `point`. `series` is the
   field of the link: its display name as the tooltip shows it, its labels, and the `refId` of its frame, if the
   frame has one. `point` is the point of that field at the x of the tooltip.
