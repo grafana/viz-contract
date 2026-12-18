@@ -1,0 +1,107 @@
+{
+  "specVersion": 1,
+  "panel": {
+    "type": "grafana-echartscartesian-panel",
+    "options": {
+      "seriesType": "line"
+    },
+    "fieldConfig": {
+      "defaults": {
+        "unit": "reqps"
+      }
+    },
+    "datasource": {
+      "uid": "testdata"
+    },
+    "targets": [
+      {
+        "refId": "A"
+      }
+    ]
+  },
+  "timeZone": "America/Los_Angeles",
+  "data": {
+    "range": {
+      "from": 1790352600000,
+      "to": 1790352780000
+    },
+    "capturedAt": 1790352780500,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "config": {
+                    "links": [
+                      {
+                        "title": "View query",
+                        "url": "https://example.org/query?from=${__from}&value=${__value.raw}",
+                        "oneClick": true
+                      },
+                      {
+                        "title": "Skip",
+                        "url": "/explore"
+                      },
+                      {
+                        "title": "Skip",
+                        "url": "//example.org"
+                      },
+                      {
+                        "title": "Skip",
+                        "url": "http://example.org"
+                      },
+                      {
+                        "title": "Skip",
+                        "url": "https://example.org/${missing}"
+                      },
+                      {
+                        "title": "Skip",
+                        "url": "https://"
+                      },
+                      {
+                        "title": "Explore",
+                        "url": "https://example.org/explore",
+                        "internal": {
+                          "datasourceUid": "testdata",
+                          "query": {
+                            "refId": "A"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352600000,
+                  1790352660000,
+                  1790352720000,
+                  1790352780000
+                ],
+                [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}
