@@ -58,9 +58,8 @@ to `save.3` and `save.4`, and `save.5` uses it.
 - `save.10` A standard field option is a field option that Grafana gives to each panel, for example `unit` or
   `color`. Its id and its meaning are the same in each panel that registers it. A row with a core panel has
   `fieldOptions`: the id of each standard field option that the core panel registers in Grafana of
-  `coreVersion`. The list does not have `links`, `actions` and `filterable`, because the chart has no data links
-  and no filter buttons (`renderer.12`). An id is one key of `fieldConfig.defaults`. The core panel gets a
-  standard field option of the list at the same place, and the chart needs no entry for it in
+  `coreVersion`. The list does not have `links`, `actions` and `filterable`. An id is one key of
+  `fieldConfig.defaults`. The core panel gets a standard field option of the list at the same place, and the chart needs no entry for it in
   `chart-options.json`:
   - A key of `fieldConfig.defaults` of the panel of the chart that is in `fieldOptions` is a carried option. Its
     value goes to the same key of `fieldConfig.defaults` of the core panel. The Source does not read the keys

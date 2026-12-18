@@ -26,7 +26,8 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
 - `delivery.17` The file leaves out these options:
   - An option whose path is in the `options` of the chart row. The `type` argument sets it.
   - An option that only a panel editor reads.
-  - An option that the Renderer does not apply, for example data links (`renderer.12`).
+  - The data links option. The App can enable links already present in the viz spec (`renderer.121`).
+  - An option that the Renderer does not apply, for example ad-hoc filter buttons (`renderer.120`).
   - An option that a panel reads but does not register. The check of `delivery.19` cannot find it, and the model
     cannot set it (`tool.39`). It becomes a chart option when the panel registers it.
 

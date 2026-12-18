@@ -1,0 +1,86 @@
+{
+  "specVersion": 1,
+  "panel": {
+    "type": "grafana-echartscartesian-panel",
+    "options": {
+      "seriesType": "line"
+    },
+    "fieldConfig": {
+      "defaults": {
+        "unit": "reqps",
+        "links": [
+          {
+            "title": "Explore",
+            "url": "/explore"
+          },
+          {
+            "title": "Service",
+            "url": "/d/services/overview?var-service=${__data.fields[\"Service\"]}"
+          },
+          {
+            "title": "Portal",
+            "url": "https://example.org/"
+          }
+        ]
+      }
+    },
+    "datasource": {
+      "uid": "testdata"
+    },
+    "targets": [
+      {
+        "refId": "A"
+      }
+    ]
+  },
+  "timeZone": "America/Los_Angeles",
+  "data": {
+    "range": {
+      "from": 1790352600000,
+      "to": 1790352780000
+    },
+    "capturedAt": 1790352780500,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Requests",
+                  "type": "number"
+                },
+                {
+                  "name": "Service",
+                  "type": "string"
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352600000,
+                  1790352660000
+                ],
+                [
+                  5,
+                  5
+                ],
+                [
+                  "frontend",
+                  "api & db"
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

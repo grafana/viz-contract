@@ -41,6 +41,8 @@ export interface RenderOptions {
    * gives this option.
    */
   onMessage?: (request: MessageRequest) => void;
+  /** Dispatches a tooltip link in the host's Grafana instance (renderer.121 to renderer.123). */
+  onNavigate?: (request: NavigationRequest) => void;
   /**
    * Called when the user saves a new annotation. The Renderer shows the Add annotation UI only when the App gives
    * this option, and only on a chart with a time axis. The user opens the form with the Add annotation button of
@@ -178,6 +180,11 @@ export interface MessageRequest {
   series: SeriesRef;
   point: PointRef;
 }
+
+/** Dashboard variable values are raw strings. The host encodes them when building the URL. */
+export type NavigationRequest =
+  | { target: 'explore' }
+  | { target: 'dashboard'; uid: string; slug: string; variables: Record<string, string> };
 
 export interface SeriesRef {
   /** The display name, as the tooltip shows it. */
