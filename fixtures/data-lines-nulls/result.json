@@ -26,6 +26,15 @@
       }
     },
     {
+      "chart": "boxplot",
+      "panel": {
+        "type": "grafana-echartscartesian-panel",
+        "options": {
+          "seriesType": "boxplot"
+        }
+      }
+    },
+    {
       "chart": "piechart",
       "panel": {
         "type": "grafana-echartsparttowhole-panel",
@@ -211,7 +220,7 @@
                   1790353440000
                 ],
                 [
-                  1e-7,
+                  1e-07,
                   0.5,
                   0.25,
                   null,

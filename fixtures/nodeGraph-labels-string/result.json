@@ -3,7 +3,7 @@
   "content": [
     {
       "type": "text",
-      "text": "type-mismatch: nodeGraph needs node graph frames, source and target fields, or number fields with source and target labels. Charts that fit: timeseries, barchart, histogram, piechart, funnel, heatmap, state-timeline, status-history, treemap, sunburst, streamgraph, bubble, gauge, stat."
+      "text": "type-mismatch: nodeGraph needs node graph frames, source and target fields, or number fields with source and target labels. Charts that fit: timeseries, barchart, histogram, boxplot, piechart, funnel, heatmap, state-timeline, status-history, treemap, sunburst, streamgraph, bubble, gauge, stat."
     }
   ]
 }

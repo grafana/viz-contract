@@ -36,9 +36,9 @@
       "name": "boxplot",
       "panel": "grafana-echartscartesian-panel",
       "options": { "seriesType": "boxplot" },
-      "fits": [{ "hasFieldName.min": true, "hasFieldName.q1": true, "hasFieldName.median": true, "hasFieldName.q3": true, "hasFieldName.max": true }],
+      "fits": [{ "hasFieldType.number": true }],
       "description": "Five-number summary for each category",
-      "dataShape": "number fields named min, q1, median, q3 and max"
+      "dataShape": "number fields named min, q1, median, q3 and max, or raw samples in one or more number fields"
     },
     {
       "name": "piechart",
