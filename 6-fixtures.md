@@ -606,3 +606,12 @@ are in `fixtures/`, one directory for each set.
   test lists `save_chart`. The chart line must be `Chart: heatmap. get_chart_options lists its options.
   save_chart saves it to a dashboard. Save it with format heatmap on each query.` (`save.29`). For the set
   `pick-histogram-buckets-two-groups`, it must have no format sentence.
+- `fixtures.59` Draw `internal-navigation/spec.json` with an App mounted at `/grafana` and with
+  `onNavigate`. Pin the second Requests point. Clicking Explore gives only `{ target: 'explore' }` and
+  opens `/grafana/explore`. Clicking Service gives a dashboard request with uid `services`, slug `overview`
+  and variables `{ service: 'api & db' }`. Its destination has path `/grafana/d/services/overview` and one
+  query parameter, `var-service`, with that raw value. Portal stays hidden.
+  Refresh with the Service and Requests columns swapped in both schema and values, reverse the rows of
+  every column, and change the service at the later timestamp to `worker`. After update the old tooltip
+  cannot dispatch. Click Service at the later timestamp again. Its variable must now be `worker`.
+  Repeat without `onNavigate`. All three fixture links stay hidden and clicking a point only pins it.
