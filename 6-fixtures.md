@@ -418,6 +418,17 @@ are in `fixtures/`, one directory for each set.
   the chart of that set. Thus the test answers the second call with the `result.json` of the set
   `prometheus-line`. The viz spec of the `update` must equal the `spec.json` of that set with one more field: a
   `notices` list that has only the `options-dropped` notice (`refresh.19`).
+- `fixtures.59` Use the arguments, result and chart options of the set `options`, with a Renderer that offers
+  `preset-picker`. The picker shows connected and minimal, with connected selected. Switch to the barchart:
+  the picker disappears. Switch back and pick minimal. The callback has cause `preset` and preset `minimal`.
+  The tool call must match `preset-args.json`. Answer with a tool error and check that connected stays selected.
+  Repeat with a successful result. A refresh and the chart arguments of a save must now match `preset-args.json`.
+  Choose no preset: the callback has preset null and the call omits only `preset` from `preset-args.json`.
+  In a separate run, pick connected after minimal succeeds. The call sets `preset` to `connected`. Its
+  `options` contain only stacking normal, legend.showLegend false and tooltip.mode none, as nested objects.
+  Its field defaults contain only min 0. It keeps the original unit and overrides. This checks that
+  successive picks act on the displayed settings and that legend.placement stays removed.
+  Without `onRefresh` the picker is absent.
 - `fixtures.47` The App test gives the `args.json` and the `result.json` of the set `options` to the App. The user
   picks the alternative `barchart`, and the Renderer asks for a refresh with the cause `refresh`. The tool
   arguments of the call must equal `args.json` with the `type` `barchart`, with no `preset`, with no `options`

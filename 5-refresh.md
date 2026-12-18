@@ -31,12 +31,19 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
   Thus a late result after `refreshTimeoutMs` draws the new viz spec and removes `refresh-timeout`. A late
   `setRefreshed` does nothing (`refresh.6`), because the user already sees `refresh-timeout`.
 
+- `refresh.22` A Renderer that offers `preset-picker` shows it outside the toolbar in the ready state
+  when it has both `onRefresh` and `presetPicker` (`spec.18`). It shows the names in order and a choice
+  for no preset. It shows the selection of the displayed spec. Choosing a different entry calls `onRefresh`
+  with a new `id`, cause `preset`, and `preset` equal to the name or null for no preset. The picker is disabled
+  while busy. Only an updated spec changes the displayed selection. The chart report describes the resulting
+  panel values and omits the preset name. The pick sends no message to the model.
+
 ## The App
 
 - `refresh.8` The App keeps the last tool arguments. The first ones come from the tool input that the Host gives to
   the App. A switch to an alternative does not change the last tool arguments, and a refresh for that alternative
   does not change their `type`. Thus, if the last tool arguments have a `type`, it stays the `type` of the model
-  (`refresh.20`). The App also keeps who chose the chart on screen: the model (the arguments have `type`), the
+  (`refresh.20`). A preset pick sets a new type under `refresh.23`. The App also keeps who chose the chart on screen: the model (the arguments have `type`), the
   user (a switch to an alternative), or the pick of the Source.
 - `refresh.9` For a refresh, the App calls `render_grafana_app` through the Host with `toolName` `query_datasource`
   and the last tool arguments, with these changes:
@@ -83,3 +90,19 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
 - `refresh.14` The App answers the last `RefreshRequest` only. If the call of an older `RefreshRequest` ends, the
   App does not call `update` for it. `update` has no `id`, so the Renderer cannot ignore an old result. A result of
   the last `RefreshRequest` after `refreshTimeoutMs` is not old. The App calls `update` for it (`refresh.15`).
+- `refresh.23` For cause `preset`, the App copies the last arguments and sets `type` to the displayed chart,
+  including a Source pick or an alternative. For a named pick, the resulting options and field configuration
+  must match applying that preset to the displayed settings in the Grafana panel editor. Use the preset
+  definition for that chart (`delivery.39`). Each subsequent pick applies to the current settings.
+
+  The App sends the picked name in `preset`. It sends the settings that must survive the pick in `options`,
+  `fieldConfig` and `unit`, so applying the normal tool precedence (`tool.83`) reproduces the edit. Only
+  settings of the displayed chart carry over. Chart-row and Renderer defaults stay out of the arguments.
+  For a pick of no preset, omit `preset` and keep the explicit settings of the displayed chart.
+  Clearing removes values supplied solely by the active preset. It does not undo earlier edits.
+
+  The App calls the same tool as in `refresh.9`.
+  Apply `refresh.10` and `refresh.19` to this copy, dropping the preset on either retry. Only when the App
+  draws the result of the latest request does it keep the arguments of the successful call for refresh and save.
+  A successful call with a type makes that chart a user choice. A retry without a type leaves the Source
+  to choose. A failed or superseded pick leaves the previous arguments in place.

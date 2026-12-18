@@ -1,0 +1,47 @@
+{
+  "datasourceUid": "lgtm-prometheus",
+  "queries": [
+    {
+      "refId": "A",
+      "expr": "sum by (handler) (rate(grafana_http_request_duration_seconds_count[5m]))",
+      "legendFormat": "{{handler}}",
+      "format": "time_series"
+    }
+  ],
+  "from": "now-15m",
+  "to": "now",
+  "unit": "reqps",
+  "type": "timeseries",
+  "preset": "minimal",
+  "options": {
+    "stacking": "normal",
+    "animation": {
+      "enabled": false
+    }
+  },
+  "fieldConfig": {
+    "defaults": {
+      "min": 0,
+      "decimals": 2,
+      "custom": {
+        "spanNulls": true
+      }
+    },
+    "overrides": [
+      {
+        "matcher": {
+          "id": "byName",
+          "options": "/api/health"
+        },
+        "properties": [
+          {
+            "id": "custom.lineStyle",
+            "value": {
+              "fill": "dash"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

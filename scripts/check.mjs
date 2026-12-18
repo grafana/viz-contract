@@ -80,6 +80,7 @@ const fileSchema = {
   'chart-options.json': 'chart-options',
   'options-args.json': 'chart-options-args',
   'image-args.json': 'chart-image-args',
+  'preset-args.json': 'query-datasource-args',
   'retry-args.json': 'query-datasource-args',
   'save-args.json': 'save-chart-args',
   'save-retry-args.json': 'save-chart-args',
@@ -630,6 +631,19 @@ if (coreOf(drawn.chart)?.panel === 'none' || !drawn.alternatives?.some((a) => co
 }
 // The App test saves the set options with barchart on screen, and with its own chart (fixtures.46, refresh.20).
 const switchArgs = readJSON('fixtures/options/args.json');
+const pickedArgs = readJSON('fixtures/options/preset-args.json');
+const expectedPick = {
+  ...switchArgs,
+  preset: 'minimal',
+  options: { stacking: switchArgs.options.stacking, animation: { enabled: false } },
+  fieldConfig: {
+    ...switchArgs.fieldConfig,
+    defaults: { ...switchArgs.fieldConfig.defaults, custom: { spanNulls: true } },
+  },
+};
+if (canonical(pickedArgs) !== canonical(expectedPick)) {
+  fail('fixtures', 'preset-args.json must retain settings outside the keys replaced by minimal (fixtures.59)');
+}
 const switchResult = readJSON('fixtures/options/result.json');
 if (
   switchArgs.type !== switchResult.chart || !switchArgs.preset || !switchArgs.options || !switchArgs.fieldConfig ||
