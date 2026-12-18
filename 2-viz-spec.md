@@ -43,3 +43,22 @@ Shape: `schemas/viz-spec.schema.json`.
   to the panel in `data.annotations`, as Grafana does.
 - `spec.13` The frames follow the [dataplane contract](https://grafana.com/developers/dataplane/).
 - `spec.14` With no `theme`, the Renderer uses the dark theme.
+
+## Existing Grafana annotations
+
+- `spec.21` Each entry of optional `data.annotations` contains the built-in annotation query of
+  `tool.92` and one Grafana JSON frame. The frame name is the query name. Set
+  `schema.meta.dataTopic` to `annotations`. Each row is one event. The named `time` field holds the
+  start in epoch milliseconds. For a region, `timeEnd` holds the end in the same unit and `isRegion`
+  is true. For a point, `isRegion` is false and `timeEnd` may be absent, null or equal to the start.
+  From an API item, set `isRegion` when the end is present and differs from the start. Copy its
+  `text`, `title`, `id` and string-array `tags` when present. Set `color` to the query's `iconColor`
+  or `annotationQueryColor`. Keep the first row for each Grafana event ID within a query. Keep every
+  row without an ID. As in other Grafana frames, each field has one column in `data.values`.
+- `spec.22` Append these frames after the annotation frames from `data.results` in panel
+  `data.annotations`. On a time series, draw a point at its start and a region from start to end.
+  Hover shows the event text. This works without `onAnnotate`. At each `update`, replace the previous
+  query frames, including when the new list is empty or absent. A saved annotation of this handle
+  (`renderer.63`) draws only once when a query row has the same time, end, text and tags. Compare
+  points by start alone for the time bounds and compare tags independent of order. Match rows to
+  saves one to one, so distinct events with identical content keep their multiplicity.

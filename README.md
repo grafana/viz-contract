@@ -207,6 +207,8 @@ Renderer, pin a tagged version.
 | `chartImageTimeoutMs` | 30000 | ms | yes | Time that the Source waits for the draw of the image of get_chart_image |
 | `maxReportSeries` | 10 | series | yes | Most items that have a line in the chart report |
 | `deprecationDays` | 30 | days | yes | Shortest deprecation period of a change to a frozen interface |
+| `annotationQueryLimit` | 100 | events | yes | Default result limit for one built-in Grafana annotation query |
+| `annotationQueryColor` | red | color | yes | Default color of a built-in Grafana annotation query |
 | `specVersion` | 1 | version | no | The viz spec version that this contract gives |
 | `coreVersion` | 12.3.0 | version | yes | The version of Grafana whose core panels the core panel map is written for. It is the pluginVersion of a core panel |
 | `dashboardSchemaVersion` | 42 | schema version | yes | The schemaVersion of a new dashboard of the v1 schema. It is the dashboard schema version of Grafana of coreVersion |

@@ -1,0 +1,10 @@
+{
+  "path": "/api/annotations",
+  "params": {
+    "from": "1790352577294",
+    "to": "1790353477294",
+    "dashboardUID": "operations",
+    "matchAny": "false",
+    "limit": "100"
+  }
+}

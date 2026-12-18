@@ -492,18 +492,23 @@ tool. The user adds an annotation from the chart (`renderer.49`).
   description, its arguments, its tool errors and the other parts of its result are not in this contract. Thus
   the contract has no schema, no row of `states.json` and no fixture set for it, and the chart line (`tool.46`)
   does not name it.
-- `tool.79` A call of `create_annotation` by the model adds no annotation to a chart, also after a refresh. The
-  Source does not query the annotations of Grafana (`future.md`), so `data.annotations` (`spec.12`) does not have
-  the annotation. It is not a saved annotation (`renderer.63`), because the App did not call `setAnnotated` for
-  it. How the App saves the annotation of the user is not in this contract (`renderer.65`), so an App can save
-  it with `create_annotation`. The chart then shows that annotation as a saved annotation, because the App
-  calls `setAnnotated`.
-- `tool.80` When `render_grafana_app` lists `query_datasource` (`tool.1`, `tool.2`), the result of a
-  `create_annotation` call that adds the annotation has one more text item after its other content: `The charts
-  of this conversation do not show the annotation.` Thus the model does not tell the user that a chart shows the
-  annotation. A tool error of `create_annotation` does not have the sentence, and the contract does not change
-  the tool error (`tool.78`). Thus the model does not read from the sentence that Grafana has an annotation
-  when the write failed. The result of a call of the App that adds the annotation has the sentence too. The App
-  does not read the sentence, and the result of a call of the App does not go to the model (`tool.53`). Thus
-  the sentence changes nothing for a save of the App. This sentence is the one part of the result that the
-  contract gives.
+- `tool.91` A successful `create_annotation` call does not update an open chart. When the server lists
+  `query_datasource` through `render_grafana_app`, it appends this text item to a successful create result:
+  `Refresh a chart with a matching annotation query to show the annotation.`
+
+## Read existing Grafana annotations
+
+- `tool.92` For each entry of the optional `annotations` argument, the Source calls `GET /api/annotations`
+  on the same Grafana with the caller's permissions. It sends the absolute bounds of `data.range` as
+  `from` and `to`. A tags query (the default type) sends one `tags` parameter per tag. A dashboard query
+  sends `dashboardUID`. Both send `limit` (default `annotationQueryLimit`) and `matchAny` (default false).
+  It URL-encodes the parameters. With no entries it makes no annotation request. A refresh runs each query
+  again for the refreshed range.
+- `tool.93` The Source writes the query and its annotation frame to `data.annotations` in argument order
+  (`spec.21`). For a failed request it omits that entry and gives a Source note naming the query and the
+  error. When the response reaches the requested limit, it gives a note that more annotations may exist.
+  Neither case prevents the panel queries from drawing.
+- `tool.94` For a dashboard query where any row has a `panelId` field, keep only rows
+  whose panel ID is zero or equals the query's `panelId` (default zero). For either query type, apply its
+  optional Show in filter to the chart panel ID: include the query when the ID belongs to `filter.ids`
+  plus zero, reversing the test for `exclude: true`. A filtered-out query contributes no rows.

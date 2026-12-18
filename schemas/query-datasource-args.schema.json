@@ -109,6 +109,13 @@
     "debug": {
       "type": "boolean",
       "description": "With true, the result also has log lines that say what the tool did with the arguments, to find the cause of a problem."
+    },
+    "annotations": {
+      "description": "Built-in Grafana annotation queries for the chart range.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/annotationQuery"
+      }
     }
   },
   "dependentRequired": {
@@ -122,5 +129,99 @@
       "type"
     ]
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "$defs": {
+    "annotationQuery": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "tags",
+            "dashboard"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "dashboardUID": {
+          "type": "string",
+          "minLength": 1
+        },
+        "matchAny": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "iconColor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "panelId": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "filter": {
+          "type": "object",
+          "required": [
+            "ids"
+          ],
+          "properties": {
+            "ids": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "exclude": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "tags"
+          ],
+          "properties": {
+            "type": {
+              "const": "tags"
+            },
+            "dashboardUID": false,
+            "tags": true
+          }
+        },
+        {
+          "required": [
+            "type",
+            "dashboardUID"
+          ],
+          "properties": {
+            "type": {
+              "const": "dashboard"
+            },
+            "tags": false,
+            "dashboardUID": true
+          }
+        }
+      ],
+      "additionalProperties": false
+    }
+  }
 }

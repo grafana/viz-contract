@@ -253,6 +253,81 @@
         },
         "results": {
           "$ref": "#/$defs/tool-result.$defs.results"
+        },
+        "annotations": {
+          "type": "array",
+          "description": "Dashboard annotation query snapshots in request order. Each frame contains the events for its query.",
+          "items": {
+            "type": "object",
+            "required": [
+              "query",
+              "frame"
+            ],
+            "properties": {
+              "query": {
+                "$ref": "#/$defs/query-datasource-args.$defs.annotationQuery"
+              },
+              "frame": {
+                "$ref": "#/$defs/tool-result.$defs.frame",
+                "type": "object",
+                "required": [
+                  "data",
+                  "schema"
+                ],
+                "properties": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "fields",
+                      "meta"
+                    ],
+                    "properties": {
+                      "meta": {
+                        "type": "object",
+                        "required": [
+                          "dataTopic"
+                        ],
+                        "properties": {
+                          "dataTopic": {
+                            "const": "annotations"
+                          }
+                        }
+                      },
+                      "fields": {
+                        "type": "array",
+                        "contains": {
+                          "type": "object",
+                          "required": [
+                            "name",
+                            "type"
+                          ],
+                          "properties": {
+                            "name": {
+                              "const": "time"
+                            },
+                            "type": {
+                              "const": "time"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "required": [
+                      "values"
+                    ],
+                    "properties": {
+                      "values": {
+                        "type": "array"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -337,6 +412,98 @@
           }
         }
       }
+    },
+    "query-datasource-args.$defs.annotationQuery": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": [
+            "tags",
+            "dashboard"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "dashboardUID": {
+          "type": "string",
+          "minLength": 1
+        },
+        "matchAny": {
+          "type": "boolean"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "iconColor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "panelId": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "filter": {
+          "type": "object",
+          "required": [
+            "ids"
+          ],
+          "properties": {
+            "ids": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "exclude": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "tags"
+          ],
+          "properties": {
+            "type": {
+              "const": "tags"
+            },
+            "dashboardUID": false,
+            "tags": true
+          }
+        },
+        {
+          "required": [
+            "type",
+            "dashboardUID"
+          ],
+          "properties": {
+            "type": {
+              "const": "dashboard"
+            },
+            "tags": false,
+            "dashboardUID": true
+          }
+        }
+      ],
+      "additionalProperties": false
     }
   },
   "$comment": "Generated from schemas/viz-spec.schema.json. Do not edit."

@@ -203,6 +203,81 @@
         },
         "results": {
           "$ref": "#/$defs/results"
+        },
+        "annotations": {
+          "type": "array",
+          "description": "Dashboard annotation query snapshots in request order. Each frame contains the events for its query.",
+          "items": {
+            "type": "object",
+            "required": [
+              "query",
+              "frame"
+            ],
+            "properties": {
+              "query": {
+                "$ref": "query-datasource-args.schema.json#/$defs/annotationQuery"
+              },
+              "frame": {
+                "$ref": "#/$defs/frame",
+                "type": "object",
+                "required": [
+                  "data",
+                  "schema"
+                ],
+                "properties": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "fields",
+                      "meta"
+                    ],
+                    "properties": {
+                      "meta": {
+                        "type": "object",
+                        "required": [
+                          "dataTopic"
+                        ],
+                        "properties": {
+                          "dataTopic": {
+                            "const": "annotations"
+                          }
+                        }
+                      },
+                      "fields": {
+                        "type": "array",
+                        "contains": {
+                          "type": "object",
+                          "required": [
+                            "name",
+                            "type"
+                          ],
+                          "properties": {
+                            "name": {
+                              "const": "time"
+                            },
+                            "type": {
+                              "const": "time"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "data": {
+                    "type": "object",
+                    "required": [
+                      "values"
+                    ],
+                    "properties": {
+                      "values": {
+                        "type": "array"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
