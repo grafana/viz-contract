@@ -77,6 +77,7 @@ const fileSchema = {
   'args.json': 'query-datasource-args',
   'result.json': 'tool-result',
   'spec.json': 'viz-spec',
+  'updated-spec.json': 'viz-spec',
   'chart-options.json': 'chart-options',
   'options-args.json': 'chart-options-args',
   'image-args.json': 'chart-image-args',

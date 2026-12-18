@@ -64,7 +64,7 @@ Shape: `renderer-api.d.ts`.
 ## Add an annotation
 
 The user can add an annotation to a chart with a time axis. The App saves it. The annotation query and the annotation
-frames are in `2-viz-spec.md` (`spec.12`).
+frames are in `2-viz-spec.md` (`spec.12`, `spec.21`, `spec.22`).
 
 Shape: `onAnnotate`, `AnnotateRequest` and `setAnnotated` in `renderer-api.d.ts`.
 

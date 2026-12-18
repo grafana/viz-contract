@@ -15,6 +15,9 @@ are in `fixtures/`, one directory for each set.
 | `data-lines.json` | The expected data lines: a list of text lines | Source |
 | `debug-report.json` | The expected debug report, with no values of the fields. A test does not compare `renderer` and `entries` | App |
 | `spec.json` | The expected viz spec | App, Renderer |
+| `updated-spec.json` | The viz spec after refreshing dashboard annotations | Renderer |
+| `annotation-request.json` | Expected annotation GET path and query parameters | Source |
+| `annotation-response.json` | Grafana events returned for that request | Source |
 | `state.json` | The expected state, error and notices of `onState` | Renderer |
 | `message.json` | `cases`: a list. Each case has a `description`, a `request` (a `MessageRequest`), the expected `text` of the message or `null`, and `renderer`. With `renderer` `true`, the Renderer must give the `request` for a point of `spec.json` | App, Renderer |
 | `image.json` | The expected values of the image controls for the chart of `spec.json`: `fileName` (the name of the downloaded file), `uri` (the `uri` of `ui/download-file`) and `text` (the text of the message) | App |
@@ -606,3 +609,13 @@ are in `fixtures/`, one directory for each set.
   test lists `save_chart`. The chart line must be `Chart: heatmap. get_chart_options lists its options.
   save_chart saves it to a dashboard. Save it with format heatmap on each query.` (`save.29`). For the set
   `pick-histogram-buckets-two-groups`, it must have no format sentence.
+
+## Existing dashboard annotations
+
+- `fixtures.65` In `dashboard-annotations`, run the annotation query in `args.json` for the absolute range
+  in `spec.json`. Compare the GET request with `annotation-request.json`, ignoring parameter order.
+  Return `annotation-response.json` and compare the resulting query and frame with `data.annotations`
+  in `spec.json`. Match fields by name and compare their columns. Then render `spec.json` without `onAnnotate`. Check the
+  Deployment point and both ends of the Maintenance region against the frame times. Hover each
+  mark and check its text. Call `update` on the same handle with `updated-spec.json`. Only the moved
+  Deployment point remains. The old point and the Maintenance band and their hover targets disappear.
