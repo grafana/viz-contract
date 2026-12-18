@@ -202,3 +202,6 @@ export interface PointRef {
   /** y as a number. Absent when y is not a number. */
   yRaw?: number;
 }
+
+/** Drawing instructions supported by this Renderer (spec.20). Older modules omit this export. */
+export declare const markPrimitives: readonly ('point' | 'segment' | 'label')[] | undefined;

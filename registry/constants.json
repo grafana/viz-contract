@@ -1,4 +1,5 @@
 {
+  "maxMarkInstructions": { "value": 1024, "unit": "instructions", "meaning": "Most drawing instructions in a portable mark", "changeable": true },
   "maxResultBytes":       { "value": 1048576, "unit": "bytes", "meaning": "Largest structuredContent of the tool result", "changeable": true },
   "refreshTimeoutMs":     { "value": 60000, "unit": "ms", "meaning": "Time before a refresh with no result fails" },
   "annotateTimeoutMs":    { "value": 60000, "unit": "ms", "meaning": "Time before an annotation save with no result stops being busy" },

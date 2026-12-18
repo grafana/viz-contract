@@ -43,3 +43,27 @@ Shape: `schemas/viz-spec.schema.json`.
   to the panel in `data.annotations`, as Grafana does.
 - `spec.13` The frames follow the [dataplane contract](https://grafana.com/developers/dataplane/).
 - `spec.14` With no `theme`, the Renderer uses the dark theme.
+
+## Portable marks
+
+- `spec.18` A producer may add a named `mark` over a Cartesian panel. It supplies a finite list of point,
+  segment and label instructions. The Renderer interprets these as data. Labels are plain text. Executing author
+  code would give it access to host resources and make its cost and export behavior depend on the host.
+  The mark has no callbacks, expressions, network references or executable content.
+- `spec.19` Each anchor identifies a result by refId, a frame by zero-based index, and x and y fields by unique
+  name within that frame. Its row is a zero-based index or `last` for the final sample. Resolve both cells
+  in the same row. Use the panel's category order or time scale for x and the referenced field's configured
+  scale and unit for y. Use the anchor's frame, fields and row for hover. A label shows the y field's display
+  name or formatted value as requested. Reproject after resize and resolve again against each refreshed spec.
+  Producers supply sorted categories, interval endpoints and cumulative shares as frame data.
+- `spec.20` The optional Renderer export `markPrimitives` lists supported instructions. An absent export
+  advertises no mark support. An App targeting a legacy Renderer must omit the mark, supply its fallback
+  as a built-in point series and add the notice below. A mark-aware Renderer checks the list length against
+  `maxMarkInstructions` before resolving anchors. It draws instructions in list order over the built-in series.
+  On an unsupported instruction, unavailable axis or cell, excess length or drawing failure, discard the whole
+  layer and draw the declared fallback point. If its anchor is unavailable, keep the base chart alone.
+  Emit one `mark-unavailable` notice naming the mark and reason. Include the same fallback and visible notice
+  in exported images. A failed mark does not change a ready base chart to an error.
+- `spec.21` For a missing primitive, the reason is `unsupported <op>`, using the first unsupported instruction
+  in list order. For a drawing failure the reason is `drawing failed`. Never include an exception or cell
+  value in the notice.

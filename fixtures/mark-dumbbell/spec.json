@@ -1,0 +1,155 @@
+{
+  "specVersion": 1,
+  "panel": {
+    "type": "grafana-echartscartesian-panel",
+    "options": {
+      "seriesType": "point"
+    },
+    "datasource": {
+      "uid": "testdata"
+    },
+    "targets": [
+      {
+        "refId": "A"
+      }
+    ]
+  },
+  "data": {
+    "range": {
+      "from": 1790349877294,
+      "to": 1790353477294
+    },
+    "capturedAt": 1790353477806,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "service",
+                  "type": "string"
+                },
+                {
+                  "name": "p50",
+                  "type": "number"
+                },
+                {
+                  "name": "p99",
+                  "type": "number",
+                  "config": {
+                    "unit": "ms"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  "A",
+                  "B"
+                ],
+                [
+                  10,
+                  20
+                ],
+                [
+                  45,
+                  25
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "mark": {
+    "name": "dumbbell",
+    "instructions": [
+      {
+        "op": "segment",
+        "start": {
+          "refId": "A",
+          "frame": 0,
+          "row": 0,
+          "x": "service",
+          "y": "p50"
+        },
+        "end": {
+          "refId": "A",
+          "frame": 0,
+          "row": 0,
+          "x": "service",
+          "y": "p99"
+        }
+      },
+      {
+        "op": "point",
+        "at": {
+          "refId": "A",
+          "frame": 0,
+          "row": 0,
+          "x": "service",
+          "y": "p50"
+        }
+      },
+      {
+        "op": "point",
+        "at": {
+          "refId": "A",
+          "frame": 0,
+          "row": 0,
+          "x": "service",
+          "y": "p99"
+        }
+      },
+      {
+        "op": "segment",
+        "start": {
+          "refId": "A",
+          "frame": 0,
+          "row": 1,
+          "x": "service",
+          "y": "p50"
+        },
+        "end": {
+          "refId": "A",
+          "frame": 0,
+          "row": 1,
+          "x": "service",
+          "y": "p99"
+        }
+      },
+      {
+        "op": "point",
+        "at": {
+          "refId": "A",
+          "frame": 0,
+          "row": 1,
+          "x": "service",
+          "y": "p50"
+        }
+      },
+      {
+        "op": "point",
+        "at": {
+          "refId": "A",
+          "frame": 0,
+          "row": 1,
+          "x": "service",
+          "y": "p99"
+        }
+      }
+    ],
+    "fallback": {
+      "refId": "A",
+      "frame": 0,
+      "row": 0,
+      "x": "service",
+      "y": "p50"
+    }
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "specVersion": 1,
+  "panel": {
+    "type": "grafana-echartscartesian-panel",
+    "options": {
+      "seriesType": "bar"
+    },
+    "datasource": {
+      "uid": "testdata"
+    },
+    "targets": [
+      {
+        "refId": "A"
+      }
+    ]
+  },
+  "data": {
+    "range": {
+      "from": 1790349877294,
+      "to": 1790353477294
+    },
+    "capturedAt": 1790353477806,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "product",
+                  "type": "string"
+                },
+                {
+                  "name": "revenue",
+                  "type": "number"
+                },
+                {
+                  "name": "share",
+                  "type": "number",
+                  "config": {
+                    "unit": "percentunit"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  "A",
+                  "B"
+                ],
+                [
+                  80,
+                  20
+                ],
+                [
+                  0.8,
+                  1
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "mark": {
+    "name": "pareto",
+    "instructions": [
+      {
+        "op": "segment",
+        "start": {
+          "refId": "A",
+          "frame": 0,
+          "row": 0,
+          "x": "product",
+          "y": "share"
+        },
+        "end": {
+          "refId": "A",
+          "frame": 0,
+          "row": 1,
+          "x": "product",
+          "y": "share"
+        }
+      },
+      {
+        "op": "label",
+        "at": {
+          "refId": "A",
+          "frame": 0,
+          "row": 0,
+          "x": "product",
+          "y": "share"
+        },
+        "text": "value"
+      }
+    ],
+    "fallback": {
+      "refId": "A",
+      "frame": 0,
+      "row": 0,
+      "x": "product",
+      "y": "share"
+    }
+  }
+}

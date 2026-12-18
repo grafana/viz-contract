@@ -116,6 +116,90 @@
       "type": "string",
       "format": "uri",
       "description": "The base URL of the Grafana that ran the query."
+    },
+    "mark": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instructions": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "const": "point"
+                  },
+                  "at": {
+                    "$ref": "#/$defs/markAnchor"
+                  }
+                },
+                "required": [
+                  "op",
+                  "at"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "const": "segment"
+                  },
+                  "start": {
+                    "$ref": "#/$defs/markAnchor"
+                  },
+                  "end": {
+                    "$ref": "#/$defs/markAnchor"
+                  }
+                },
+                "required": [
+                  "op",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "const": "label"
+                  },
+                  "at": {
+                    "$ref": "#/$defs/markAnchor"
+                  },
+                  "text": {
+                    "enum": [
+                      "name",
+                      "value"
+                    ]
+                  }
+                },
+                "required": [
+                  "op",
+                  "at",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "fallback": {
+          "$ref": "#/$defs/markAnchor"
+        }
+      },
+      "required": [
+        "name",
+        "instructions",
+        "fallback"
+      ],
+      "additionalProperties": false
     }
   },
   "$defs": {
@@ -132,6 +216,46 @@
           "type": "string"
         }
       }
+    },
+    "markAnchor": {
+      "type": "object",
+      "properties": {
+        "refId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "frame": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "row": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "const": "last"
+            }
+          ]
+        },
+        "x": {
+          "type": "string",
+          "minLength": 1
+        },
+        "y": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "refId",
+        "frame",
+        "row",
+        "x",
+        "y"
+      ],
+      "additionalProperties": false
     }
   }
 }
