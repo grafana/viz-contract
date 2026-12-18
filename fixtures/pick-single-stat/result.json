@@ -24,6 +24,15 @@
       }
     },
     {
+      "chart": "boxplot",
+      "panel": {
+        "type": "grafana-echartscartesian-panel",
+        "options": {
+          "seriesType": "boxplot"
+        }
+      }
+    },
+    {
       "chart": "piechart",
       "panel": {
         "type": "grafana-echartsparttowhole-panel",
