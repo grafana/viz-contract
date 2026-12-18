@@ -47,9 +47,9 @@ are in `fixtures/`, one directory for each set.
 
 ## Sets
 
-- `fixtures.59` In `frame-data-links`, pin the first point with both `onOpenLink` and `onMessage`.
+- `fixtures.59` In `frame-data-links`, pin the second point with both `onOpenLink` and `onMessage`.
   Pinning calls neither hook. The tooltip shows View query and Ask in chat. Activating View query calls
-  only `onOpenLink`, once with `https://example.org/query?from=1790352600000&value=1`. The App sends
+  only `onOpenLink`, once with `https://example.org/query?from=1790352600000&value=2`. The App sends
   that URL to the host with `ui/open-link`. With only `onOpenLink`, only View query appears. With only
   `onMessage`, only Ask in chat appears. With neither hook, neither link appears. No Skip or Explore
   link appears in any case.
