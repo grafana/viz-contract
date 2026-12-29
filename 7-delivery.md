@@ -98,6 +98,7 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
   `chart-options.json` (`delivery.23`), and no other entry. A spec is a JSON Schema (draft 2020-12) of the panel
   object that a dashboard saves for that panel, with its `options` and its `fieldConfig`. These rules apply:
   - A spec is complete: each `$ref` points to a place in the same spec.
+  - A spec requires `type`, and the only value that it accepts for `type` is the panel ID of its entry.
   - A spec can accept a value that `chart-options.json` does not have: an option that the Renderer does not
     apply, or an old value that the panel migrates. Thus the model does not choose options from a spec.
   - The manifest also gives `panelSpecsSha256`: the hash of `panel-specs.json`, in the form of
@@ -271,6 +272,7 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
   these cases:
   - `panels` does not have exactly the panels of the `panels` of `chart-options.json`.
   - A spec is not a valid JSON Schema (draft 2020-12), or a `$ref` points to a place that is not in the spec.
+  - A spec accepts a panel with no `type`, or with a `type` that is not the panel ID of its entry.
   - The spec of the panel of a chart does not accept a value that the `schema` of an option of that chart in
     `chart-options.json` accepts. An option of the `options` list is at its `path` in `options`. An option of the
     `fieldConfig` list is at its `path` in `fieldConfig.defaults`.
