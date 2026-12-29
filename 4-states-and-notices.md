@@ -57,7 +57,7 @@ placeholder.
 - `state.14` The App sends model context with `updateModelContext` of MCP Apps in each of these cases:
   - The final state is not `ready`.
   - The chart shows one or more notices.
-  - A refresh with the cause `timeRange` completes (`refresh.9`).
+  - A refresh with the cause `timeRange` or `preset` completes (`refresh.9`).
   - The user switches to an alternative chart (`spec.2`).
   - The first draw has a final state, and `debug` of the tool arguments is `true` (`state.45`).
 - `state.15` The model context is one text item. It names the chart, the time range of the tool arguments and the

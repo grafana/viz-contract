@@ -37,7 +37,7 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
   Choosing a different entry calls `onRefresh` with a new `id`, cause `preset`, and `preset` equal to the name
   or null for no preset. The picker is disabled while busy. Only an updated spec changes the selection.
   The chart report describes the resulting
-  panel values and omits the preset name. The pick sends no message to the model.
+  panel values and omits the preset name. The pick sends no `ui/message`. Send model context under `state.14`.
 
 ## The App
 
@@ -95,7 +95,7 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
   the user sees, including an alternative or the pick of the Source. If the last arguments had another
   `type` or no `type`, remove `preset`, `options` and `fieldConfig` from the copy. Keep the title and unit unless the new preset supplies a unit.
   - For no preset, remove only `preset` from this copy. This removes values supplied solely by that preset.
-    It does not restore values that an earlier pick removed.
+    Values copied from earlier presets remain. Clearing does not restore values that an earlier pick removed.
   - For a name, start with the values of the previous preset of this chart, if still listed, then apply
     the explicit `options` and `fieldConfig.defaults` of the copy at their paths (`tool.83`). Use nested
     objects for dotted paths. If the copy has a `unit` argument, it replaces the previous preset's unit.

@@ -21,7 +21,7 @@ are in `fixtures/`, one directory for each set.
 | `query-message.json` | The expected `text` of the message of Explain query of `spec.json` (`state.39`) | App |
 | `rows.json` | The expected cell counts of the converted buckets of `spec.json`: for each upper bound, the counts in timestamp order (`renderer.117`) | Renderer |
 | `report.json` | The expected lines of the chart report of `spec.json`: a list of text lines, with no options line, no plot line and no pixels line (`fixtures.48`) | Renderer |
-| `chart-options.json` | A `chart-options.json`, as the Renderer build writes it | Source |
+| `chart-options.json` | A `chart-options.json`, as the Renderer build writes it | Source, App |
 | `options-args.json` | The arguments of `get_chart_options` | Source |
 | `options-result.json` | The expected tool result of `get_chart_options` | Source |
 | `image-args.json` | The arguments of `get_chart_image` | Source |
@@ -436,6 +436,9 @@ are in `fixtures/`, one directory for each set.
     Its nested `options` contain only stacking normal, legend.showLegend false and tooltip.mode none.
     The defaults contain only min 0 and custom.axisSoftMin 0. Connected supplies the unit, so the call
     omits the `unit` argument. The overrides stay unchanged.
+    Clear connected. Only `preset` disappears. The hidden legend and tooltip remain.
+    For each successful pick or clear with a ready chart and no notices, check that the App sends
+    model context with the updated report and no `ui/message`.
   - Reopen the original result with connected removed from the chart options. Check that `names` contains
     only minimal and `selected` is null.
   - Give piechart a preset named rows with `reduceOptions.values` true in its `options`. Switch to the
@@ -501,7 +504,8 @@ are in `fixtures/`, one directory for each set.
   stays open. Then the user picks the chart of `result.json` again and saves the chart. The `chart` of that call
   must equal `args.json` (`refresh.20`, `refresh.21`, `save.48`).
 - `fixtures.9` The App test gives `args.json` and `result.json` to the App. The viz spec must equal `spec.json`.
-  For `options`, omit `presetPicker` from the expected spec if the Renderer does not offer `preset-picker`.
+  Use `options/chart-options.json` for the App with no Host theme. Disable the picker for sets other
+  than `options`. For `options`, omit `presetPicker` from the expected spec if the Renderer does not offer `preset-picker`.
 - `fixtures.37` In the test of `fixtures.9`, an App that can show the Save control (`save.46`) must show the
   control if `result.json` has a `save` whose `available` is `true` (`save.58`), and the chart that the user
   sees has a core panel (`save.80`). Otherwise it must show none. If
