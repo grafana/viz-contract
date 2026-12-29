@@ -9,6 +9,7 @@
 //        node generate.mjs --check  writes nothing and lists each file that is not current
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, json, read, readJSON } from './lib.mjs';
 
 const GENERATED = 'Generated from registry/%s. Do not edit.';
@@ -116,7 +117,7 @@ export function stale(files = generate()) {
   }).map(([rel]) => rel);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const files = generate();
   if (process.argv.includes('--check')) {
     const old = stale(files);

@@ -38,6 +38,7 @@ flowchart TB
 | --------- | ---- | -- | ----- |
 | Tool arguments | Model | Source | [1-tool.md](1-tool.md), `schemas/query-datasource-args.schema.json` |
 | Chart options | Renderer build, Model | Source, App | [1-tool.md](1-tool.md), [7-delivery.md](7-delivery.md), `schemas/chart-options.schema.json`, `schemas/chart-options-args.schema.json`, `schemas/field-config.schema.json` |
+| Panel specs | Renderer build | Source | [7-delivery.md](7-delivery.md) |
 | Chart image | Model | Source | [1-tool.md](1-tool.md), `schemas/chart-image-args.schema.json` |
 | Tool result | Source | App | [1-tool.md](1-tool.md), `schemas/tool-result.schema.json` |
 | Viz spec | App | Renderer | [2-viz-spec.md](2-viz-spec.md), `schemas/viz-spec.schema.json` |
@@ -61,6 +62,7 @@ flowchart TB
 | Icon cache | The `react-inlinesvg` cache of the copy of `@grafana/ui` in the App. `Icon` reads an SVG from it, and makes no request for that SVG |
 | Chart option | A panel option or a field option of a chart that the model can set (`tool.36`). `chart-options.json` of the Renderer lists the chart options of each chart (`delivery.16`) |
 | Preset | A named group of option values of one chart. The model sets it with the `preset` argument (`tool.81`). The user can change it with the preset picker (`refresh.22`). `chart-options.json` of the Renderer lists the presets of each chart (`delivery.39`) |
+| Panel spec | A JSON Schema of the panel object that a dashboard saves for one panel of `registry/panel-types.json`. `panel-specs.json` of the Renderer has the panel spec of each panel (`delivery.45`). Not a viz spec |
 | Core panel | The core Grafana panel that draws the data of a chart in a Grafana that cannot draw the panel of the chart (`save.1`). A chart can have none |
 | Dropped option | A chart option that the core panel does not have (`save.5`) |
 | Standard field option | A field option that Grafana gives to each panel, for example `unit` or `color`. The core panel gets it at the same path (`save.10`) |

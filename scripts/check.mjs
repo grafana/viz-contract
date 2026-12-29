@@ -154,11 +154,22 @@ const bucketRows = (spec) => {
   const named = first.fields.find((x) => x.type === 'number').labels?.__name__ !== undefined || first.meta?.executedQueryString !== undefined;
   return { rows, sorted: series.every((s, i) => s === order[i]), named };
 };
+// The panel of a chart row, with the unit and the title of the arguments and no options of them (tool.22, tool.23).
+const plainPanel = (row, { unit, title }) => ({
+  type: row.panel,
+  options: row.options,
+  ...(unit && { fieldConfig: { defaults: { unit } } }),
+  ...(title && { title }),
+});
 for (const set of sets) {
   const files = Object.fromEntries(fs.readdirSync(path.join(FIX, set)).filter((f) => f.endsWith('.json')).map((f) => [f, readJSON(`fixtures/${set}/${f}`)]));
   for (const [f, data] of Object.entries(files)) {
     if (f === 'result.json' && data.isError) {
-      const code = /^([a-z-]+): /.exec(data.content?.[0]?.text ?? '')?.[1];
+      const text = data.content?.[0]?.text;
+      if (typeof text !== 'string' || canonical(data) !== canonical({ isError: true, content: [{ type: 'text', text }] })) {
+        fail('fixtures', `${set}/${f}: a tool error has only isError, which is true, and content, which is one text item (tool.25)`);
+      }
+      const code = /^([a-z-]+): /.exec(text ?? '')?.[1];
       if (!states.toolErrors.some((e) => e.code === code)) fail('fixtures', `${set}/${f}: the tool error does not start with a code of states.json`);
       continue;
     }
@@ -243,6 +254,14 @@ for (const set of sets) {
       if (JSON.stringify(result.alternatives.map((a) => a.chart)) !== JSON.stringify(alternatives)) {
         fail('fixtures', `${set}: alternatives are not the charts that fit (${alternatives.join(', ')})`);
       }
+      // Each entry has the panel of its chart row, with the unit and the title of the arguments (tool.22, tool.23,
+      // tool.31). The panel of a chart with options, fieldConfig or a preset is checked with tool.41.
+      const { options, fieldConfig, preset } = files['args.json'];
+      for (const entry of [result, ...result.alternatives]) {
+        const chartRow = charts.find((c) => c.name === entry.chart);
+        if (!chartRow || (entry === result && (options || fieldConfig || preset))) continue;
+        if (canonical(entry.panel) !== canonical(plainPanel(chartRow, files['args.json']))) fail('fixtures', `${set}/result.json: the panel of ${entry.chart} is not the panel of tool.22`);
+      }
       // Each entry has the queries of the queryFormat of its chart, when it matches the frames (tool.86).
       for (const entry of [result, ...result.alternatives]) {
         const format = charts.find((c) => c.name === entry.chart)?.queryFormat;
@@ -295,18 +314,7 @@ for (const set of sets) {
       const text = invalidOptionsText(args.type, problems);
       if (result?.content?.[0]?.text !== text) fail('fixtures', `${set}/result.json is not the tool error of tool.39: ${text}`);
     } else if (!result || result.isError) fail('fixtures', `${set}: the options are correct, so result.json must be a tool result`);
-    else {
-      const plain = (c) => {
-        const panel = { type: c.panel, options: c.options };
-        if (args.title) panel.title = args.title;
-        if (args.unit) panel.fieldConfig = { defaults: { unit: args.unit } };
-        return panel;
-      };
-      if (canonical(result.panel) !== canonical(panelWithOptions(plain(row), args, entry))) fail('fixtures', `${set}: panel is not the panel of tool.41`);
-      for (const a of result.alternatives) {
-        if (canonical(a.panel) !== canonical(plain(charts.find((c) => c.name === a.chart)))) fail('fixtures', `${set}: the alternative ${a.chart} has options of the arguments (tool.41)`);
-      }
-    }
+    else if (canonical(result.panel) !== canonical(panelWithOptions(plainPanel(row, args), args, entry))) fail('fixtures', `${set}: panel is not the panel of tool.41`);
   }
   if (files['retry-args.json']) {
     // The second call of refresh.19 has the last tool arguments with no preset, no options and no fieldConfig (fixtures.19, refresh.21).
@@ -959,7 +967,7 @@ for (const [name, c] of Object.entries(constants)) {
   if (c.value === null) continue;
   // A one-word value such as now is part of many ranges, for example now-6h to now. It is not a written value.
   if (typeof c.value === 'string' && /^[a-z]+$/.test(c.value)) continue;
-  if (typeof c.value === 'string') literalPatterns.push([name, new RegExp('`' + c.value.replace(/[-]/g, '\\-') + '`')]);
+  if (typeof c.value === 'string') literalPatterns.push([name, new RegExp(c.value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))]);
   else if (name === 'specVersion') literalPatterns.push([name, new RegExp(`specVersion\\W{0,4}${c.value}\\b`)]);
   else {
     const forms = [`${c.value}\\s*${c.unit}`, `\\b${c.value}\\b(?=\\s*(${c.unit}|${c.unit.replace(/s$/, '')}))`];

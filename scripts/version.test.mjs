@@ -1,6 +1,11 @@
 // Tests of version.mjs. Usage: npm test, in scripts/
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { test } from 'node:test';
+import { CONTRACT } from './lib.mjs';
 import { bump, goModuleErrors, goModulePath, labelErrors, lastReleaseTag, nextRelease } from './version.mjs';
 
 test('one kind label is valid', () => {
@@ -92,4 +97,18 @@ test('the last release tag is the largest version, not the last line', () => {
   ].join('\n');
   assert.equal(lastReleaseTag(lsRemote), 'v1.10.0');
   assert.throws(() => lastReleaseTag(''));
+});
+
+test('runs as a script from a path through a symbolic link', (t) => {
+  const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'viz-contract-')));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const link = path.join(tmp, 'link');
+  fs.symlinkSync(CONTRACT, link, 'junction');
+
+  const run = spawnSync(process.execPath, [path.join(link, 'scripts', 'version.mjs'), 'labels', '[]'], {
+    encoding: 'utf8',
+  });
+
+  assert.equal(run.status, 1, run.stderr);
+  assert.match(run.stdout, /^FAIL \[version-label\]/);
 });

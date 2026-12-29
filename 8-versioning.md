@@ -40,6 +40,7 @@ on also changes the Go module path, for example to `github.com/grafana/viz-contr
 | Result of `save_chart` | Internal |
 | Result of `get_chart_image` | Internal |
 | `chart-options.json` | Internal |
+| `panel-specs.json` | Internal |
 | Viz spec | Internal. Frozen when the Renderer loads from a CDN |
 | Renderer API | Internal. Frozen when the Renderer loads from a CDN |
 | Debug report | Internal |

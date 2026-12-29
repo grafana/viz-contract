@@ -136,14 +136,24 @@
       "chart": "gauge",
       "panel": {
         "type": "grafana-echartsgauge-panel",
-        "options": {}
+        "options": {},
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps"
+          }
+        }
       }
     },
     {
       "chart": "stat",
       "panel": {
         "type": "grafana-echartsstat-panel",
-        "options": {}
+        "options": {},
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps"
+          }
+        }
       }
     }
   ],
