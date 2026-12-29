@@ -519,12 +519,22 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
 ## HTTPS frame links
 
 - `renderer.126` With `onOpenLink`, the Renderer shows eligible links from the frame field's `config.links`
-  in the pinned tooltip of `renderer.30`. It skips entries with an `internal` target. It replaces Grafana
-  data link variables using the current viz spec and the selected point, for example `${__from}` and
-  `${__to}` from `data.range` and `${__value.raw}` from the field value. It skips links with unresolved
-  variables. The resulting URL must parse without a base URL and have the HTTPS scheme and a host.
+  in the pinned tooltip of `renderer.30`. It skips entries with an `internal` target. Read links before applying panel defaults
+  or overrides. Never use HTTPS links supplied by the panel.
   Without `onOpenLink`, the Renderer shows no HTTPS frame links.
 - `renderer.127` The Renderer shows the link title as text. Activating the link calls `onOpenLink(url)`
   once with the resolved URL. The App asks the host to open that URL with `ui/open-link`, as for its
   Open in Grafana link (`spec.7`). The Renderer does not navigate or open a window. It ignores `oneClick`
   so clicking a point can still pin the tooltip.
+
+- `renderer.128` Accept only absolute HTTPS URLs with a literal host. Reject variables before the
+  first query delimiter, in parameter names or in fragments. In query values replace only `${__from}`
+  and `${__to}` from the current `data.range` and `${__value.raw}` from the selected source row.
+  Use the scalar types and conversion of `renderer.123`. Hide the link for missing, ambiguous or null
+  inputs, unsupported variables or encoding errors. Apply `encodeURIComponent` to each replacement
+  once without expanding its contents again. Check that the result parses without a base as HTTPS
+  with the same host.
+- `renderer.129` If `onOpenLink` throws, apply `renderer.124` to that hook.
+- `renderer.130` The App supplies `onOpenLink` only when the host advertises `openLinks`.
+  On denial, error response or rejection, show a visible failure message and keep the chart usable.
+  Do not retry or open a window.

@@ -644,7 +644,17 @@ are in `fixtures/`, one directory for each set.
   that URL to the host with `ui/open-link`. With only `onOpenLink`, only View query appears. With only
   `onMessage`, only Ask in chat appears. With neither hook, neither link appears. No Skip or Explore
   link appears in any case.
-- `fixtures.64` In a fresh copy of `frame-data-links`, rename the link with URL `/explore` to Explore.
-  Supply both `onNavigate` and `onOpenLink`. Pin the second point. Clicking Explore calls only
+- `fixtures.64` In a fresh copy of `frame-data-links`, rename the link with URL `/explore` to Local Explore.
+  Supply both `onNavigate` and `onOpenLink`. Pin the second point. Clicking Local Explore calls only
   `onNavigate` once with `{ target: 'explore' }`. Pin again. Clicking View query calls only
-  `onOpenLink` once with the URL in `fixtures.63`. Repeat with only `onNavigate`. Only Explore appears.
+  `onOpenLink` once with the URL in `fixtures.63`. Repeat with only `onNavigate`. Only Local Explore appears.
+- `fixtures.65` With only `onOpenLink`, add Portal from `internal-navigation` to the panel defaults
+  of `frame-data-links`. Portal stays hidden and View query still works. Make the hook throw and
+  check the log and unchanged tooltip of `renderer.129`.
+- `fixtures.66` Test the View query resolver directly with the selected raw string `x&env=dev#`.
+  The URL ends in `&value=x%26env%3Ddev%23`. Reject null, a variable in the host and substitutions
+  of `${__field.labels.pod}`, `${__data.fields.Service}` or `${__url_time_range}` even with a
+  pod label, a Service field and a range present.
+- `fixtures.67` Without host `openLinks`, check that View query is absent. With support enabled,
+  run `fixtures.63` and simulate denial and transport failure separately. Check one request,
+  visible feedback, no window and a usable chart.

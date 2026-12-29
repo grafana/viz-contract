@@ -412,5 +412,5 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
 - `delivery.43` A CI check of the App runs `fixtures.59` and `fixtures.61` with the App mounted at
   `/grafana`. It checks the destinations, including the path and the decoded query parameters, and
   checks that the iframe stays on its page.
-- `delivery.44` Renderer CI runs `fixtures.63` and `fixtures.64` with test hooks. App CI checks the
-  `ui/open-link` request in `fixtures.63`.
+- `delivery.44` Renderer CI runs `fixtures.63` through `fixtures.66` with test hooks. App CI runs
+  `fixtures.67` and checks the request of `fixtures.63` with host support enabled.
