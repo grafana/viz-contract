@@ -157,10 +157,11 @@ for (const set of sets) {
   const files = Object.fromEntries(fs.readdirSync(path.join(FIX, set)).filter((f) => f.endsWith('.json')).map((f) => [f, readJSON(`fixtures/${set}/${f}`)]));
   for (const [f, data] of Object.entries(files)) {
     if (f === 'result.json' && data.isError) {
-      if (data.content?.length !== 1 || data.content[0]?.type !== 'text' || data.structuredContent !== undefined) {
-        fail('fixtures', `${set}/${f}: a tool error has one text item and no structured content (tool.25)`);
+      const text = data.content?.[0]?.text;
+      if (typeof text !== 'string' || canonical(data) !== canonical({ isError: true, content: [{ type: 'text', text }] })) {
+        fail('fixtures', `${set}/${f}: a tool error has only isError, which is true, and content, which is one text item (tool.25)`);
       }
-      const code = /^([a-z-]+): /.exec(data.content?.[0]?.text ?? '')?.[1];
+      const code = /^([a-z-]+): /.exec(text ?? '')?.[1];
       if (!states.toolErrors.some((e) => e.code === code)) fail('fixtures', `${set}/${f}: the tool error does not start with a code of states.json`);
       continue;
     }
