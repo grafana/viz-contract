@@ -168,7 +168,7 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
   removes its name from `optionalControls`.
 - `delivery.30` A CI check of the Renderer draws the `prometheus-line` fixture. It does each zoom, zoom out by a
   double click on the plot area, and pan, with `onRefresh` and with no `onRefresh`. It tests `preset-picker` separately
-  on `options` (`fixtures.66`). The time range checks below exercise all other controls of `optionalControls`
+  on `options` (`fixtures.72`). The time range checks below exercise all other controls of `optionalControls`
   (`renderer.71`). It finds the element of the control by its `data-viz-control`
   (`renderer.72`). The check skips the cases of a control that `optionalControls` does not have. With
   `onRefresh`, the check acts as the App. It ends each busy state with `setRefreshed(<id>, true)`, unless a case

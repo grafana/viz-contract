@@ -419,12 +419,12 @@ are in `fixtures/`, one directory for each set.
   the chart of that set. Thus the test answers the second call with the `result.json` of the set
   `prometheus-line`. The viz spec of the `update` must equal the `spec.json` of that set with one more field: a
   `notices` list that has only the `options-dropped` notice (`refresh.19`).
-- `fixtures.66` The Renderer test for `preset-picker` draws `options/spec.json` with `onRefresh`. Check the
+- `fixtures.72` The Renderer test for `preset-picker` draws `options/spec.json` with `onRefresh`. Check the
   names in order, connected selected and a choice for no preset. Pick minimal. Check one call with cause
   `preset`, a new id and `preset` equal to `minimal`. While busy the picker is disabled and still shows
   connected. Complete the refresh with an updated spec selecting minimal. Choose no preset and check one
   call with a new id, cause `preset` and `preset` null. Without `onRefresh` the picker is absent.
-- `fixtures.67` The App test uses the set `options` with a Renderer that offers `preset-picker`. Check
+- `fixtures.73` The App test uses the set `options` with a Renderer that offers `preset-picker`. Check
   `spec.json`. Switch to barchart and check that the App omits `presetPicker`. Switch back and pick minimal.
   The call must equal `preset-args.json`. The argument `unit` replaces the unit of connected, so the
   defaults have no unit. Minimal replaces `custom.spanNulls` and leaves `custom.axisSoftMin` in place.

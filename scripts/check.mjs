@@ -647,7 +647,7 @@ if (
 ) {
   fail('fixtures', 'the set options needs a type with a preset, options and a fieldConfig, the alternative barchart, and a core panel for both charts (fixtures.46)');
 }
-// The picker uses chart names and preset order from the Renderer (fixtures.66, fixtures.67).
+// The picker uses chart names and preset order from the Renderer (fixtures.72, fixtures.73).
 const pickerEntry = chartOptions[switchResult.chart];
 const pickerSpec = readJSON('fixtures/options/spec.json');
 const namesForPicker = pickerEntry.presets.map((preset) => preset.name);
@@ -690,7 +690,7 @@ const expectedConnected = {
 };
 delete expectedConnected.unit;
 if (canonical(connected) !== canonical(expectedConnected)) {
-  fail('fixtures', 'Picking connected after minimal must preserve unrelated values (fixtures.67)');
+  fail('fixtures', 'Picking connected after minimal must preserve unrelated values (fixtures.73)');
 }
 const stripped = pickPreset({
   type: 'timeseries',
@@ -702,7 +702,7 @@ if (canonical(stripped) !== canonical({ type: 'timeseries', preset: 'connected' 
   fail('fixtures', 'Picking connected must drop replaced values and empty containers (refresh.23)');
 }
 if (canonical(readJSON('fixtures/options/preset-args.json')) !== canonical(expectedPick)) {
-  fail('fixtures', 'preset-args.json must retain only values outside the keys replaced by minimal (fixtures.67)');
+  fail('fixtures', 'preset-args.json must retain only values outside the keys replaced by minimal (fixtures.73)');
 }
 // In the set options, the arguments replace a value of the options and of the fieldConfig of the preset (tool.83).
 // The panel of result.json is the panel of tool.41, so a value that is not the value of the preset is replaced.
