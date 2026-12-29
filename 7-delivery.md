@@ -93,6 +93,18 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
   of the arguments (`save.83`). A preset has no override. An entry with no `presets` is a chart with no preset.
   The presets are data of the Renderer, as the options (`version.18`). A CI check of the Renderer makes sure
   that the presets follow this rule.
+- `delivery.45` The Renderer build writes `panel-specs.json` next to the manifest. Its shape is
+  `{ "panels": { "<panel ID>": <spec> } }`. `panels` has one entry for each panel of the `panels` of
+  `chart-options.json` (`delivery.23`), and no other entry. A spec is a JSON Schema (draft 2020-12) of the panel
+  object that a dashboard saves for that panel, with its `options` and its `fieldConfig`. These rules apply:
+  - A spec is complete: each `$ref` points to a place in the same spec.
+  - A spec requires `type`, and the only value that it accepts for `type` is the panel ID of its entry.
+  - A spec can accept a value that `chart-options.json` does not have: an option that the Renderer does not
+    apply, or an old value that the panel migrates. Thus the model does not choose options from a spec.
+  - The manifest also gives `panelSpecsSha256`: the hash of `panel-specs.json`, in the form of
+    `chartOptionsSha256` (`delivery.21`).
+
+  The content of a spec is data of the Renderer, as the options (`version.13`).
 
 ## Checks
 
@@ -256,6 +268,15 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
 - `delivery.24` A CI check of the Renderer makes sure that `panels` follows `delivery.23`. The check reads
   `info.version` from the built `plugin.json` of each panel. It fails when `panels` does not have exactly the
   panels of the charts of the file, or when a `pluginVersion` is not the version of the panel.
+- `delivery.46` A CI check of the Renderer makes sure that `panel-specs.json` follows `delivery.45`. It fails in
+  these cases:
+  - `panels` does not have exactly the panels of the `panels` of `chart-options.json`.
+  - A spec is not a valid JSON Schema (draft 2020-12), or a `$ref` points to a place that is not in the spec.
+  - A spec accepts a panel with no `type`, or with a `type` that is not the panel ID of its entry.
+  - The spec of the panel of a chart does not accept a value that the `schema` of an option of that chart in
+    `chart-options.json` accepts. An option of the `options` list is at its `path` in `options`. An option of the
+    `fieldConfig` list is at its `path` in `fieldConfig.defaults`.
+  - `panelSpecsSha256` of the manifest is not the hash of the file.
 - `delivery.27` A CI check of the Renderer makes sure that the `core` of the entries follows `delivery.25` and
   `delivery.26`. It reads the core panel of each chart from `registry/core-panels.json`, and the options of each
   core panel from Grafana of `coreVersion`, for example from the types of the `@grafana/schema` package of that
