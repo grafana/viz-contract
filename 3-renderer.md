@@ -495,8 +495,8 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
 ## Grafana navigation links
 
 - `renderer.121` An App that can dispatch both destinations in its Grafana instance may supply `onNavigate`.
-  The Renderer combines frame field links with panel defaults. A matching links override replaces
-  the combined list. Ignore `oneClick`. Use buttons without an href, including for modified clicks. Show
+  Start with frame field links followed by panel defaults. Prepend each matching links override
+  in application order, even when the supplied Grafana library would replace the list. Ignore `oneClick`. Use buttons without an href, including for modified clicks. Show
   supported links by title as text in the same tooltip and for the same series as in `renderer.30`. Clicking a
   link calls the hook once. Pinning the tooltip does not call it. Without the hook the Renderer hides these links.
   The iframe never follows the URL. Ask in chat depends only on `onMessage`.
@@ -504,7 +504,10 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   `/d/<uid>` or `/d/<uid>/<slug>`, optionally followed by a query of distinct `var-<name>=<value>` pairs joined by `&`.
   The uid, slug and names each contain one or more ASCII letters, digits, underscores or hyphens. Each value
   is a literal URL query value or a whole field reference of the form `${__data.fields["Service"]}`, where
-  the quoted name is a JSON string. Parse references before decoding literal values. Decode literals once
+  the quoted name is a JSON string. Also accept `${__data.fields.Service}` for a field and
+  `${__field.labels.handler}` for a label of the clicked field. These dot forms take one name
+  of ASCII letters, digits, underscores or hyphens. Use the exact label key and its raw string
+  value. Hide the link if the label is missing. Parse references before decoding literal values. Decode literals once
   using URL query parameter rules. Exclude from navigation links with other templates, malformed escapes, fragments, an
   `internal` payload or any other URL form.
 - `renderer.123` Resolve a field reference by exact field name in the frame of the clicked point. Read the
@@ -514,6 +517,7 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   `target: 'dashboard'`, the uid, the slug if present and the resolved values keyed by variable name without `var-`.
   The App supplies the hook only if its integration provides a trusted Grafana instance URL
   including any subpath and a way to dispatch with the user's permissions. Otherwise omit it.
+  The browser link `grafanaUrl` alone does not establish the trusted instance root.
   Append the route to that subpath regardless of the iframe location.
   The App encodes each raw value as one query parameter value.
 - `renderer.124` If `onNavigate` throws, the Renderer writes the error to `console.error` with the prefix

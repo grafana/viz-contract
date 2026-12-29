@@ -606,7 +606,7 @@ are in `fixtures/`, one directory for each set.
   test lists `save_chart`. The chart line must be `Chart: heatmap. get_chart_options lists its options.
   save_chart saves it to a dashboard. Save it with format heatmap on each query.` (`save.29`). For the set
   `pick-histogram-buckets-two-groups`, it must have no format sentence.
-- `fixtures.59` Draw `internal-navigation/spec.json` with a test hook for
+- `fixtures.74` Draw `internal-navigation/spec.json` with a test hook for
   `onNavigate`. Pin the second Requests point. Clicking Explore gives only `{ target: 'explore' }` and
   maps to `/grafana/explore` for a Grafana subpath of `/grafana`. Clicking Service gives a dashboard request with uid `services`, slug `overview`
   and variables `{ service: 'api & db' }`. Its destination has path `/grafana/d/services/overview` and one
@@ -614,18 +614,21 @@ are in `fixtures/`, one directory for each set.
   Refresh with the Service and Requests columns swapped in both schema and values, reverse the rows of
   every column, and change the service at the later timestamp to `worker`. After update the old tooltip
   cannot dispatch. Click Service at the later timestamp again. Its variable must now be `worker`.
-  Repeat without `onNavigate`. All three fixture links stay hidden and clicking a point only pins it.
+  From the original spec, use `${__data.fields.Service}` instead. Expect the same service value.
+  Then use `${__field.labels.handler}` and set the Requests field label `handler` to `api & db`.
+  Expect the same value. Remove the label and check that Service disappears.
+  Repeat the original case without `onNavigate`. All three fixture links stay hidden and clicking a point only pins it.
 - `fixtures.60` Draw a fresh copy of `internal-navigation/spec.json` with neither hook, each hook alone
   and both hooks together. Pin the second Requests point. Pinning calls neither hook. Ask in chat shows
   only with `onMessage`. Explore and Service show only with `onNavigate`. Portal never shows. Click each
   visible link from a fresh pin. Ask in chat calls only `onMessage` once with the point request
-  (`renderer.31`). Each navigation link calls only `onNavigate` once with the request in `fixtures.59`.
+  (`renderer.31`). Each navigation link calls only `onNavigate` once with the request in `fixtures.74`.
   With both hooks, make `onNavigate` throw on Explore. Check the error and unchanged chart and tooltip
   (`renderer.124`). Ask in chat must still work from that tooltip.
 - `fixtures.61` Draw `internal-navigation/spec.json` with `onNavigate`. Override `links` by name for
   Requests with a single link titled Region to `/d/services/overview?var-region=us+east%26west%252F`.
-  Pin the second Requests point. Only Region shows among the data links. Clicking it gives the dashboard
-  request of `fixtures.59` with variables `{ region: 'us east&west%2F' }` instead. The destination has
+  Pin the second Requests point. Show Region, Explore and Service in that order. Clicking Region gives the dashboard
+  request of `fixtures.74` with variables `{ region: 'us east&west%2F' }` instead. The destination has
   one query parameter, `var-region`, with that raw value.
 - `fixtures.62` Start each case with `internal-navigation/spec.json` and `onNavigate`. Replace the
   Service URL with each of these URLs in turn:
@@ -637,7 +640,7 @@ are in `fixtures/`, one directory for each set.
 
   In another case keep the original URL and append a copy of the Service field and its values to the
   frame so that two fields have that name. In every case pin the second Requests point. Service and
-  Portal stay hidden. Pinning makes no request. Explore still calls `onNavigate` once as in `fixtures.59`.
+  Portal stay hidden. Pinning makes no request. Explore still calls `onNavigate` once as in `fixtures.74`.
 - `fixtures.68` Move Explore to the Requests frame field's `config.links`. Pinning still makes no
   request despite `oneClick`. Both Explore and Service appear. Activate Explore normally and with
   Ctrl, Cmd and Shift separately. Each activation calls only the hook once, without native navigation.
