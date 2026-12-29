@@ -612,3 +612,9 @@ are in `fixtures/`, one directory for each set.
   quartiles 2, 3 and 4 and one outlier at 10. Split a summary across five frames with the same
   service column and one statistic each. Expect one box per service. Combine eleven complete
   frames with one raw frame. Expect eleven summary series, no raw boxes and no truncation.
+  Add a time field to the raw example. Put 1 and 10 at the range endpoints and the remaining
+  rows between them. Add samples of -100 before the range and 100 after it. Expect the same box.
+  Test a frame with time, avg and MAX, then five Prometheus frames with Time and Value and
+  `config.displayNameFromDS` on Value set respectively to min, q1, median, q3 and max.
+  With rows in each case, expect `type-mismatch` for an explicit boxplot and `panel-error`
+  when drawing the spec directly.
