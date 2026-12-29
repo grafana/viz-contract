@@ -664,6 +664,51 @@ if (
 }
 // The cases of the set save-actions (fixtures.38): the available of the save of the tool result (tool.51).
 const availableFile = path.join(FIX, 'save-actions', 'available.json');
+const overrideFlag = '--enable-write-tools=query_datasource';
+const matcherFlag = '--prometheus-enforced-matchers=team="ops"';
+const policyFlags = ['--disable-query', '--disable-write', '--enable-query', overrideFlag, matcherFlag];
+const policyCases = (file, count) => {
+  const { cases } = readJSON('fixtures/query-policy/' + file + '.json');
+  if (!Array.isArray(cases) || cases.length !== count || new Set(cases.map(canonical)).size !== count) {
+    fail('fixtures', 'Missing or duplicate query policy cases in ' + file);
+    return [];
+  }
+  for (const c of cases) {
+    if (!Array.isArray(c.flags) || c.flags.some((flag) => !policyFlags.includes(flag))) {
+      fail('fixtures', 'Invalid query policy flags in ' + file);
+      c.flags = [];
+    }
+  }
+  return cases;
+};
+for (const { flags, categories, listed } of policyCases('listing', 26)) {
+  const expected = [];
+  if (categories.includes('dsquery') && !flags.includes('--disable-query')) {
+    expected.push('query_datasource');
+    if (categories.includes('rendering')) {
+      expected.push('render_grafana_app/query_datasource', 'get_chart_options', 'get_chart_image');
+      if (!flags.includes('--disable-write')) expected.push('save_chart');
+    }
+  }
+  if (canonical(listed) !== canonical(expected)) fail('fixtures', 'Incorrect query policy tool listing');
+}
+for (const c of policyCases('execution', 8)) {
+  const { flags, args, plugin } = c;
+  const restricted = flags.includes('--disable-write') && !flags.includes('--enable-query') && !flags.includes(overrideFlag);
+  const reason = plugin !== 'fixture-reader' ? 'no read-only policy'
+    : args.queries.some((q) => q.operation !== 'read') ? 'unsupported operation' : undefined;
+  let error;
+  if (args.queries.some((q) => !q.refId)) error = 'argument validation';
+  else if (args.queries.some((q) => q.datasource && q.datasource.uid !== args.datasourceUid)) error = 'tool.10 UID';
+  else if (flags.includes(matcherFlag) && plugin !== 'prometheus') error = 'Prometheus enforcement';
+  else if (restricted && reason) error = 'read-only-query: The server allows only read-only queries: ' + reason + '.';
+  const expected = args.queries.map((q) => restricted
+    ? { ...q, prepared: true, datasource: { uid: args.datasourceUid, type: plugin } } : q);
+  if (c.error !== error || c.requests !== (error ? 0 : 1) ||
+      (error ? c.expectedTargets !== undefined : canonical(c.expectedTargets) !== canonical(expected))) {
+    fail('fixtures', 'Incorrect query policy execution for ' + plugin);
+  }
+}
 const availableCases = fs.existsSync(availableFile) ? readJSON('fixtures/save-actions/available.json').cases : undefined;
 if (!Array.isArray(availableCases)) fail('fixtures', 'no set save-actions with the cases of available.json (fixtures.38)');
 else {

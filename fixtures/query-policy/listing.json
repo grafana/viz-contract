@@ -1,12 +1,12 @@
 {
   "cases": [
-    {"flags": [], "categories": ["dsquery", "rendering"], "listed": ["query_datasource", "render_grafana_app/query_datasource", "get_chart_options", "get_chart_image"]},
+    {"flags": [], "categories": ["dsquery", "rendering"], "listed": ["query_datasource", "render_grafana_app/query_datasource", "get_chart_options", "get_chart_image", "save_chart"]},
     {"flags": [], "categories": ["dsquery"], "listed": ["query_datasource"]},
     {"flags": [], "categories": ["rendering"], "listed": []},
     {"flags": ["--disable-query"], "categories": ["dsquery", "rendering"], "listed": []},
     {"flags": ["--disable-query"], "categories": ["dsquery"], "listed": []},
     {"flags": ["--disable-query"], "categories": ["rendering"], "listed": []},
-    {"flags": ["--enable-query"], "categories": ["dsquery", "rendering"], "listed": ["query_datasource", "render_grafana_app/query_datasource", "get_chart_options", "get_chart_image"]},
+    {"flags": ["--enable-query"], "categories": ["dsquery", "rendering"], "listed": ["query_datasource", "render_grafana_app/query_datasource", "get_chart_options", "get_chart_image", "save_chart"]},
     {"flags": ["--enable-query"], "categories": ["dsquery"], "listed": ["query_datasource"]},
     {"flags": ["--enable-query"], "categories": ["rendering"], "listed": []},
     {"flags": ["--enable-query", "--disable-query"], "categories": ["dsquery", "rendering"], "listed": []},
@@ -23,6 +23,8 @@
     {"flags": ["--disable-write", "--enable-query"], "categories": ["rendering"], "listed": []},
     {"flags": ["--disable-write", "--enable-query", "--disable-query"], "categories": ["dsquery", "rendering"], "listed": []},
     {"flags": ["--disable-write", "--enable-query", "--disable-query"], "categories": ["dsquery"], "listed": []},
-    {"flags": ["--disable-write", "--enable-query", "--disable-query"], "categories": ["rendering"], "listed": []}
+    {"flags": ["--disable-write", "--enable-query", "--disable-query"], "categories": ["rendering"], "listed": []},
+    {"flags": ["--disable-write", "--enable-write-tools=query_datasource"], "categories": ["dsquery", "rendering"], "listed": ["query_datasource", "render_grafana_app/query_datasource", "get_chart_options", "get_chart_image"]},
+    {"flags": ["--enable-query", "--prometheus-enforced-matchers=team=\"ops\""], "categories": ["dsquery", "rendering"], "listed": ["query_datasource", "render_grafana_app/query_datasource", "get_chart_options", "get_chart_image", "save_chart"]}
   ]
 }

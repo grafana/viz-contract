@@ -12,21 +12,24 @@ gives the tool result. [Chart options](#chart-options) gives the shapes of the c
 - `tool.1` The Source is in the opt-in category `dsquery` of mcp-grafana. If the server does not enable `dsquery`,
   `render_grafana_app` does not list `query_datasource`.
 - `tool.87` With rendering and dsquery enabled, the server lists the chart source unless it runs with
-  `--disable-query`. With `--disable-write` alone the source applies `tool.91`. With `--enable-query`
-  it accepts unrestricted queries. `--disable-query` takes precedence over `--enable-query`.
+  `--disable-query`. Disabling queries takes precedence over all query overrides.
+  With `--disable-write`, apply `tool.91` unless `--enable-query` or
+  `--enable-write-tools=query_datasource` permits unrestricted queries. Neither override removes
+  datasource guardrails. With Prometheus matcher enforcement active, accept only Prometheus
+  and apply the enforced matchers to each query before dispatch.
 - `tool.88` The server lists the direct tool when dsquery is enabled and `--disable-query` is absent,
   even with rendering disabled. It applies `tool.91` under the same flags as the chart source.
-- `tool.91` With `--disable-write` and without `--enable-query`, validate the call arguments first
-  (including the embedded chart for an image), then check each target UID as in `tool.10`. Return
+- `tool.91` In read-only query mode, validate the call arguments first
+  (including the embedded chart for an image), then check each query UID as in `tool.10`. Return
   the existing error for either failure. Resolve `datasourceUid`. Use the resolved plugin type to
   select the datasource implementation's read-only policy. If resolution fails or that implementation
-  has no read-only policy, return a tool error explaining the reason and send no query.
+  has no read-only policy, return `read-only-query` with reason `resolution failed` or `no read-only policy`, respectively and send no query.
   The implementation defines which operations it can execute without modifying data or resources.
-  It validates and prepares each target for the resolved datasource and rejects any target it cannot
+  It validates and prepares each query for the resolved datasource and rejects any query it cannot
   establish is read-only. This check covers the operation the datasource will execute, including
   the query mode, defaults, and any expansion or rewrite that can change the operation.
-  If any target is rejected, return a tool error with the reason and send no query. Only after all targets pass,
-  dispatch the prepared targets against the resolved datasource.
+  If any query is rejected, return `read-only-query` with the policy reason and send no query. Only after all queries pass,
+  dispatch the prepared queries against the resolved datasource.
 
 ## Arguments
 
