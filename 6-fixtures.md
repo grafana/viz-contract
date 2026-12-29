@@ -606,9 +606,9 @@ are in `fixtures/`, one directory for each set.
   test lists `save_chart`. The chart line must be `Chart: heatmap. get_chart_options lists its options.
   save_chart saves it to a dashboard. Save it with format heatmap on each query.` (`save.29`). For the set
   `pick-histogram-buckets-two-groups`, it must have no format sentence.
-- `fixtures.59` Draw `internal-navigation/spec.json` with an App mounted at `/grafana` and with
+- `fixtures.59` Draw `internal-navigation/spec.json` with a test hook for
   `onNavigate`. Pin the second Requests point. Clicking Explore gives only `{ target: 'explore' }` and
-  opens `/grafana/explore`. Clicking Service gives a dashboard request with uid `services`, slug `overview`
+  maps to `/grafana/explore` for a Grafana subpath of `/grafana`. Clicking Service gives a dashboard request with uid `services`, slug `overview`
   and variables `{ service: 'api & db' }`. Its destination has path `/grafana/d/services/overview` and one
   query parameter, `var-service`, with that raw value. Portal stays hidden.
   Refresh with the Service and Requests columns swapped in both schema and values, reverse the rows of
@@ -638,3 +638,10 @@ are in `fixtures/`, one directory for each set.
   In another case keep the original URL and append a copy of the Service field and its values to the
   frame so that two fields have that name. In every case pin the second Requests point. Service and
   Portal stay hidden. Pinning makes no request. Explore still calls `onNavigate` once as in `fixtures.59`.
+- `fixtures.68` Move Explore to the Requests frame field's `config.links`. Pinning still makes no
+  request despite `oneClick`. Both Explore and Service appear. Activate Explore normally and with
+  Ctrl, Cmd and Shift separately. Each activation calls only the hook once, without native navigation.
+  Remove panel links and repeat. Only Explore remains.
+- `fixtures.69` Remove `/overview` from Service. Expect the same request without a slug and path
+  `/grafana/d/services`. Test the resolver with Service values null, 42 and false in turn.
+  Hide Service for null and pass the strings `42` and `false` for the other cases.

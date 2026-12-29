@@ -407,8 +407,9 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
 
 ## Grafana navigation links
 
-- `delivery.42` A CI check of the Renderer runs `fixtures.59` through `fixtures.62` with test hooks.
+- `delivery.42` A CI check of the Renderer runs `fixtures.59` through `fixtures.62`, `fixtures.68` and
+  `fixtures.69` with test hooks.
   It checks the tooltip and the calls to the hooks, including after the update.
-- `delivery.43` A CI check of the App runs `fixtures.59` and `fixtures.61` with the App mounted at
-  `/grafana`. It checks the destinations, including the path and the decoded query parameters, and
-  checks that the iframe stays on its page.
+- `delivery.43` Only for Apps implementing navigation, run `fixtures.59`, `fixtures.61` and `fixtures.69`
+  with the trusted Grafana URL `https://example.org/grafana` and a separate iframe origin. Check the destinations, including the path and the decoded query parameters, and
+  check that the iframe stays on its page.

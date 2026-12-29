@@ -11,6 +11,7 @@
         "links": [
           {
             "title": "Explore",
+            "oneClick": true,
             "url": "/explore"
           },
           {
