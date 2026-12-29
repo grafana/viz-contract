@@ -43,7 +43,7 @@ export interface RenderOptions {
   onMessage?: (request: MessageRequest) => void;
   /** Called when the user activates an absolute HTTPS link from a frame field. */
   onOpenLink?: (url: string) => void;
-  /** Dispatches a tooltip link in the host's Grafana instance (renderer.121 to renderer.123). */
+  /** Dispatches a tooltip link in the App's Grafana instance (renderer.121 to renderer.123). */
   onNavigate?: (request: NavigationRequest) => void;
   /**
    * Called when the user saves a new annotation. The Renderer shows the Add annotation UI only when the App gives
@@ -183,10 +183,10 @@ export interface MessageRequest {
   point: PointRef;
 }
 
-/** Dashboard variable values are raw strings. The host encodes them when building the URL. */
+/** Dashboard variable values are raw strings. The App encodes them when building the URL. */
 export type NavigationRequest =
   | { target: 'explore' }
-  | { target: 'dashboard'; uid: string; slug: string; variables: Record<string, string> };
+  | { target: 'dashboard'; uid: string; slug?: string; variables: Record<string, string> };
 
 export interface SeriesRef {
   /** The display name, as the tooltip shows it. */
