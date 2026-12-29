@@ -41,9 +41,16 @@ placeholder.
   `maxSeries` series, in the order of the frames and of the fields in each frame. It does not sort the series. The
   query sets the order, for example with `topk` or `sort`. `<omitted>` is the number of series that it does not
   draw. `<maxSeries>` is the value of `maxSeries`.
-- `state.54` A boxplot frame with number fields named min, q1, median, q3 and max uses those summaries.
-  Otherwise the Renderer calculates a five-number summary for each number field. Each such field counts
-  as one series for `state.19`, even when several fields share a frame.
+- `state.54` Decide across all frames. A complete summary has number fields named min, q1, median,
+  q3 and max (case insensitive). Use only complete frames if any exist. Otherwise, if every frame has
+  a time or string field, outer join on the first such field and use the result if complete.
+  Each resulting summary frame counts as one series for `state.19`, with one box per row.
+  Otherwise reject any partial summary (any of those numeric names) or data without number fields.
+  For raw samples draw one box per number field in frame and field order. Each counts as one series.
+  Ignore null and nonfinite samples. Leave a gap if none remain. Sort ascending and interpolate
+  linearly at zero-based position (count minus one) times each quartile probability.
+  Extend whiskers from the outer quartiles to the furthest samples within `boxplotFence` times
+  the interquartile range. Draw samples outside the fences as separate points.
 - `state.11` `geo-map-tiles` and `geo-offline-file`: a map layer of the geo panel needs the network. The Renderer
   draws the layer with no network, or it leaves the layer out.
 

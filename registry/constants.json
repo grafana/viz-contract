@@ -6,6 +6,7 @@
   "defaultFrom":          { "value": "now-1h", "unit": "time", "meaning": "from when the tool arguments have none" },
   "defaultTo":            { "value": "now", "unit": "time", "meaning": "to when the tool arguments have none" },
   "defaultMaxDataPoints": { "value": 1000, "unit": "points", "meaning": "maxDataPoints of a query that has none. intervalMs is the range divided by it" },
+  "boxplotFence":         { "value": 1.5, "unit": "IQR", "meaning": "Distance from each outer quartile to the outlier fence" },
   "maxSeries":            { "value": 50, "unit": "series", "meaning": "Most series that the Renderer draws", "changeable": true },
   "maxBundleGzipBytes":   { "value": null, "unit": "bytes", "meaning": "Largest gzip size of the Renderer bundle. Not set until the host size research is done", "changeable": true },
   "maxAppNotes":          { "value": 5, "unit": "notes", "meaning": "Most notes of the Source that render_grafana_app adds to its text line", "changeable": true },

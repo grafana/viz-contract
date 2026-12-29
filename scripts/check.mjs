@@ -476,6 +476,24 @@ for (const [part, test] of [
 if (!Object.entries(chartOptions).some(([chart, entry]) => entry.fieldConfig.some((o) => !o.core && o.default !== undefined && (coreOf(chart)?.fieldOptions ?? []).includes(o.path)))) {
   fail('fixtures', 'chart-options.json has no entry with a default and no core for a standard field option of the core row (fixtures.21)');
 }
+const stats = ['min', 'q1', 'median', 'q3', 'max'];
+for (const [groups, expected] of [
+  [['time avg max'], false],
+  [['service min q1 p50 q3 max'], false],
+  [stats.map((name) => 'service ' + name), true],
+  [stats, false],
+  [[stats.join(' '), 'latency'], true],
+  [['service latency'], true],
+]) {
+  const frames = groups.map((group) => ({
+    schema: { fields: group.split(' ').map((name) => ({
+      name, type: name === 'service' ? 'string' : name === 'time' ? 'time' : 'number',
+    })) },
+  }));
+  if (fits(summary({ A: { frames } }), charts.find((row) => row.name === 'boxplot')) !== expected) {
+    fail('fixtures', 'Incorrect boxplot fit for ' + groups.join(', '));
+  }
+}
 // The cases of core-fits.json (fixtures.21): frames that fit the chart fit the core panel or not (save.8).
 const fitsCases = sets.includes('core-panel') ? readJSON('fixtures/core-panel/core-fits.json').cases : [];
 fitsCases.forEach((c, i) => {

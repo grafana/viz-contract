@@ -177,6 +177,7 @@ Renderer, pin a tagged version.
 | `defaultFrom` | now-1h | time | no | from when the tool arguments have none |
 | `defaultTo` | now | time | no | to when the tool arguments have none |
 | `defaultMaxDataPoints` | 1000 | points | no | maxDataPoints of a query that has none. intervalMs is the range divided by it |
+| `boxplotFence` | 1.5 | IQR | no | Distance from each outer quartile to the outlier fence |
 | `maxSeries` | 50 | series | yes | Most series that the Renderer draws |
 | `maxBundleGzipBytes` | not set | bytes | yes | Largest gzip size of the Renderer bundle. Not set until the host size research is done |
 | `maxAppNotes` | 5 | notes | yes | Most notes of the Source that render_grafana_app adds to its text line |

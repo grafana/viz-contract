@@ -606,3 +606,9 @@ are in `fixtures/`, one directory for each set.
   test lists `save_chart`. The chart line must be `Chart: heatmap. get_chart_options lists its options.
   save_chart saves it to a dashboard. Save it with format heatmap on each query.` (`save.29`). For the set
   `pick-histogram-buckets-two-groups`, it must have no format sentence.
+
+- `fixtures.70` In `boxplot-raw`, check exactly the first `maxSeries` service boxes in order.
+  Replace the data with one field containing null, 1, 2, 3, 4 and 10. Expect whiskers 1 and 4,
+  quartiles 2, 3 and 4 and one outlier at 10. Split a summary across five frames with the same
+  service column and one statistic each. Expect one box per service. Combine eleven complete
+  frames with one raw frame. Expect eleven summary series, no raw boxes and no truncation.
