@@ -31,7 +31,7 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
   Thus a late result after `refreshTimeoutMs` draws the new viz spec and removes `refresh-timeout`. A late
   `setRefreshed` does nothing (`refresh.6`), because the user already sees `refresh-timeout`.
 
-- `refresh.22` A Renderer that offers `preset-picker` shows it outside the toolbar in the ready state
+- `refresh.22` A Renderer that offers `preset-picker` shows it outside the toolbar in `ready`, `panel-error` and `render-error`
   when it has both `onRefresh` and `presetPicker` (`spec.23`). It shows the names in order and a choice
   for no preset. It shows no preset if `selected` is null or absent from `names`. Otherwise it shows `selected`.
   Choosing a different entry calls `onRefresh` with a new `id`, cause `preset`, and `preset` equal to the name
@@ -86,8 +86,9 @@ Shape: `onRefresh`, `RefreshRequest` and `setRefreshed` in `renderer-api.d.ts`.
   does with `preset` as it does with `options` and `fieldConfig` in `refresh.9`, `refresh.19` and `refresh.20`.
   It leaves `preset` out of a call for another chart. It removes `preset` for the second call of `refresh.19`:
   a later Renderer version can rename or remove a preset (`version.18`), and the call then gives the
-  `invalid-options` tool error (`tool.82`). It removes `preset` from the last tool arguments where it removes
-  `options` and `fieldConfig`.
+  `invalid-options` tool error (`tool.82`). When the App draws the refresh result, keep the preset sent in that call, even
+  if the call had neither `options` nor `fieldConfig`. Remove the stored preset only if the call
+  omitted it. Ignore results that the App does not draw.
 - `refresh.14` The App answers the last `RefreshRequest` only. If the call of an older `RefreshRequest` ends, the
   App does not call `update` for it. `update` has no `id`, so the Renderer cannot ignore an old result. A result of
   the last `RefreshRequest` after `refreshTimeoutMs` is not old. The App calls `update` for it (`refresh.15`).

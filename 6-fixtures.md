@@ -444,6 +444,11 @@ are in `fixtures/`, one directory for each set.
   - Give piechart a preset named rows with `reduceOptions.values` true in its `options`. Switch to the
     piechart alternative. Check that `names` contains only rows and `selected` is null. Pick rows. The call
     must equal `args.json` with `type` piechart, `preset` rows and neither `options` nor `fieldConfig`.
+    Return success and refresh twice with success. Check rows stays selected after each update
+    and that both calls and the saved chart keep those arguments.
+    Repeat the pick with a draw that gives `panel-error`, then separately with `render-error`.
+    Clear rows from the visible picker in each case. Check the call omits `preset` and a successful
+    draw with the original data restores the chart.
   - For the pick of the Source, remove `type`, `preset`, `options` and `fieldConfig` from `args.json`.
     Use the timeseries result with the plain chart row options and no field configuration except the unit.
     Pick minimal. The call must add only `type` timeseries and `preset` minimal to these arguments.
