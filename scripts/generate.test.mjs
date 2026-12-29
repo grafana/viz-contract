@@ -14,7 +14,6 @@ test('runs as a script from a path with a space', (t) => {
     recursive: true,
     filter: (src) => !['.git', 'node_modules'].includes(path.basename(src)),
   });
-  fs.symlinkSync(path.join(CONTRACT, 'scripts', 'node_modules'), path.join(tmp, 'scripts', 'node_modules'), 'junction');
 
   const run = spawnSync(process.execPath, [path.join(tmp, 'scripts', 'generate.mjs')], { encoding: 'utf8' });
 
