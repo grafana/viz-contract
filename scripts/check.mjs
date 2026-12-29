@@ -153,6 +153,13 @@ const bucketRows = (spec) => {
   const named = first.fields.find((x) => x.type === 'number').labels?.__name__ !== undefined || first.meta?.executedQueryString !== undefined;
   return { rows, sorted: series.every((s, i) => s === order[i]), named };
 };
+// The panel of a chart row, with the unit and the title of the arguments and no options of them (tool.22, tool.23).
+const plainPanel = (row, { unit, title }) => ({
+  type: row.panel,
+  options: row.options,
+  ...(unit && { fieldConfig: { defaults: { unit } } }),
+  ...(title && { title }),
+});
 for (const set of sets) {
   const files = Object.fromEntries(fs.readdirSync(path.join(FIX, set)).filter((f) => f.endsWith('.json')).map((f) => [f, readJSON(`fixtures/${set}/${f}`)]));
   for (const [f, data] of Object.entries(files)) {
@@ -248,17 +255,11 @@ for (const set of sets) {
       }
       // Each entry has the panel of its chart row, with the unit and the title of the arguments (tool.22, tool.23,
       // tool.31). The panel of a chart with options, fieldConfig or a preset is checked with tool.41.
-      const { unit, title, options, fieldConfig, preset } = files['args.json'];
+      const { options, fieldConfig, preset } = files['args.json'];
       for (const entry of [result, ...result.alternatives]) {
         const chartRow = charts.find((c) => c.name === entry.chart);
         if (!chartRow || (entry === result && (options || fieldConfig || preset))) continue;
-        const panel = {
-          type: chartRow.panel,
-          options: chartRow.options,
-          ...(unit && { fieldConfig: { defaults: { unit } } }),
-          ...(title && { title }),
-        };
-        if (canonical(entry.panel) !== canonical(panel)) fail('fixtures', `${set}/result.json: the panel of ${entry.chart} is not the panel of tool.22`);
+        if (canonical(entry.panel) !== canonical(plainPanel(chartRow, files['args.json']))) fail('fixtures', `${set}/result.json: the panel of ${entry.chart} is not the panel of tool.22`);
       }
       // Each entry has the queries of the queryFormat of its chart, when it matches the frames (tool.86).
       for (const entry of [result, ...result.alternatives]) {
@@ -312,18 +313,7 @@ for (const set of sets) {
       const text = invalidOptionsText(args.type, problems);
       if (result?.content?.[0]?.text !== text) fail('fixtures', `${set}/result.json is not the tool error of tool.39: ${text}`);
     } else if (!result || result.isError) fail('fixtures', `${set}: the options are correct, so result.json must be a tool result`);
-    else {
-      const plain = (c) => {
-        const panel = { type: c.panel, options: c.options };
-        if (args.title) panel.title = args.title;
-        if (args.unit) panel.fieldConfig = { defaults: { unit: args.unit } };
-        return panel;
-      };
-      if (canonical(result.panel) !== canonical(panelWithOptions(plain(row), args, entry))) fail('fixtures', `${set}: panel is not the panel of tool.41`);
-      for (const a of result.alternatives) {
-        if (canonical(a.panel) !== canonical(plain(charts.find((c) => c.name === a.chart)))) fail('fixtures', `${set}: the alternative ${a.chart} has options of the arguments (tool.41)`);
-      }
-    }
+    else if (canonical(result.panel) !== canonical(panelWithOptions(plainPanel(row, args), args, entry))) fail('fixtures', `${set}: panel is not the panel of tool.41`);
   }
   if (files['retry-args.json']) {
     // The second call of refresh.19 has the last tool arguments with no preset, no options and no fieldConfig (fixtures.19, refresh.21).
