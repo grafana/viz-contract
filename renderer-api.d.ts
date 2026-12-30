@@ -41,6 +41,8 @@ export interface RenderOptions {
    * gives this option.
    */
   onMessage?: (request: MessageRequest) => void;
+  /** Called when the user activates an absolute HTTPS link from a frame field. */
+  onOpenLink?: (url: string) => void;
   /** Dispatches a tooltip link in the App's Grafana instance (renderer.121 to renderer.123). */
   onNavigate?: (request: NavigationRequest) => void;
   /**

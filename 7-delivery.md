@@ -413,3 +413,6 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
 - `delivery.43` Only for Apps implementing navigation, run `fixtures.74`, `fixtures.61` and `fixtures.69`
   with the trusted Grafana URL `https://example.org/grafana` and a separate iframe origin. Check the destinations, including the path and the decoded query parameters, and
   check that the iframe stays on its page. With only `grafanaUrl` and no trusted root, check that the App omits the hook.
+- `delivery.44` Renderer CI runs `fixtures.63` through `fixtures.64`, `fixtures.75` and `fixtures.66` with test hooks.
+  Only Apps that implement `onOpenLink` run
+  `fixtures.67` and check the request of `fixtures.63` with host support enabled.

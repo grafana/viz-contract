@@ -648,3 +648,30 @@ are in `fixtures/`, one directory for each set.
 - `fixtures.69` Remove `/overview` from Service. Expect the same request without a slug and path
   `/grafana/d/services`. Test the resolver with Service values null, 42 and false in turn.
   Hide Service for null and pass the strings `42` and `false` for the other cases.
+- `fixtures.63` In `frame-data-links`, pin the second point without `onNavigate` and with both `onOpenLink` and `onMessage`.
+  Pinning calls neither hook. The tooltip shows View query and Ask in chat. Activating View query calls
+  only `onOpenLink`, once with `https://example.org/query?from=1790352600000&value=2`. The App sends
+  that URL to the host with `ui/open-link`. With only `onOpenLink`, only View query appears. With only
+  `onMessage`, only Ask in chat appears. With neither hook, neither link appears. No Skip or Explore
+  link appears in any case.
+  Repeat View query with Ctrl, Cmd and Shift separately. Expect one identical hook call per click
+  and no browser navigation or window. Pin again and update the range start to 1790352600001
+  and the second value to 7. The old action cannot dispatch. Pin again and expect only
+  `https://example.org/query?from=1790352600001&value=7` on activation.
+- `fixtures.64` In a fresh copy of `frame-data-links`, rename the link with URL `/explore` to Local Explore.
+  Supply both `onNavigate` and `onOpenLink`. Pin the second point. Clicking Local Explore calls only
+  `onNavigate` once with `{ target: 'explore' }`. Pin again. Clicking View query calls only
+  `onOpenLink` once with the URL in `fixtures.63`. Repeat with only `onNavigate`. Only Local Explore appears.
+- `fixtures.75` With only `onOpenLink`, add Portal from `internal-navigation` to the panel defaults
+  of `frame-data-links`. Portal stays hidden and View query still works. Make the hook throw and
+  check the log and unchanged tooltip of `renderer.129`.
+- `fixtures.66` Test the View query resolver directly with the selected raw string `x&env=dev#`.
+  The URL ends in `&value=x%26env%3Ddev%23`. Reject null, a variable in the host and substitutions
+  of `${__field.labels.pod}`, `${__data.fields.Service}` or `${__url_time_range}` even with a
+  pod label, a Service field and a range present.
+  Check that `?from=$__from&$top=10` and `?from=[[__from]]&$top=10` both yield
+  `?from=1790352600000&$top=10`. Hide links with `?x=$name`, `?x=[[name]]` or
+  `https://example.com/trace/${__value.raw}`.
+- `fixtures.67` Without host `openLinks`, check that View query is absent. With support enabled,
+  run `fixtures.63` and simulate denial and transport failure separately. Check one request,
+  visible feedback, no window and a usable chart.

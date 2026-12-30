@@ -522,3 +522,31 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   The App encodes each raw value as one query parameter value.
 - `renderer.124` If `onNavigate` throws, the Renderer writes the error to `console.error` with the prefix
   `grafana-viz:` as for `onMessage` (`renderer.33`). The chart and the tooltip do not change.
+
+## HTTPS frame links
+
+- `renderer.126` With `onOpenLink`, the Renderer shows eligible links from the frame field's `config.links`
+  in the pinned tooltip of `renderer.30`. It skips entries with an `internal` target. Read links before applying panel defaults
+  or overrides. Never use HTTPS links supplied by the panel.
+  Without `onOpenLink`, the Renderer shows no HTTPS frame links.
+- `renderer.127` The Renderer shows the link title as text. Activating the link calls `onOpenLink(url)`
+  once with the resolved URL. The App asks the host to open that URL with `ui/open-link`, as for its
+  Open in Grafana link (`spec.7`). The Renderer does not navigate or open a window. It ignores `oneClick`
+  so clicking a point can still pin the tooltip. Use a button without an href even for modified clicks.
+  On update discard pinned actions. Resolve a new click against the updated range and frames together.
+
+- `renderer.128` Accept only absolute HTTPS URLs with a literal host. Scan before URL decoding. Treat `${...}`, `[[...]]` and `$name`
+  as variables, where a bare name starts with an ASCII letter or underscore and continues with
+  ASCII letters, digits or underscores. Leave parameter names such as `$top` literal when the whole
+  key is a bare name other than a Grafana `$__` name. Reject variables before the
+  first query delimiter, in parameter names or in fragments. In query values replace only `${__from}`
+  and `${__to}` (also `$__from`, `$__to`, `[[__from]]` and `[[__to]]`) from the current `data.range` and `${__value.raw}` from the selected source row.
+  Keep paths literal so a selected value cannot change the route.
+  Use the scalar types and conversion of `renderer.123`. Hide the link for missing, ambiguous or null
+  inputs, unsupported variables or encoding errors. Apply `encodeURIComponent` to each replacement
+  once without expanding its contents again. Check that the result parses without a base as HTTPS
+  with the same host.
+- `renderer.129` If `onOpenLink` throws, apply `renderer.124` to that hook.
+- `renderer.130` The App supplies `onOpenLink` only when the host advertises `openLinks`.
+  On denial, error response or rejection, show a visible failure message and keep the chart usable.
+  Do not retry or open a window.
