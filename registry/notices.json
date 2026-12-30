@@ -41,6 +41,24 @@
       "raisedBy": "renderer",
       "when": "A map layer of the geo panel needs a file that is not in the Renderer",
       "message": "Map layer <name>: <url> is not available offline."
+    },
+    {
+      "code": "option-unknown",
+      "raisedBy": "renderer",
+      "when": "The viz spec has an option that the panel of panel.type does not have",
+      "message": "The panel does not have these options, so they have no effect: <paths>."
+    },
+    {
+      "code": "option-not-nested",
+      "raisedBy": "renderer",
+      "when": "The viz spec has a key with dots, and the panel of panel.type has the option only as nested objects",
+      "message": "These options have no effect, because their names have dots. Write them as nested objects: <paths>."
+    },
+    {
+      "code": "option-not-applied",
+      "raisedBy": "renderer",
+      "when": "The viz spec has an option that the panel of panel.type has and that the Renderer does not apply",
+      "message": "The chart does not apply these options of the panel, so they have no effect here: <paths>."
     }
   ]
 }

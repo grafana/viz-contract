@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
-import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, canonical, corePanel, coreVersionResult, dataLines, dataNumberText, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, optionProblems, optionsText, panelWithOptions, queryControlShown, queryMessageText, read, readJSON, reportLines, reportSpec, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
+import { CONTRACT, SCHEMAS, TYPE_DESCRIPTION, byCodePoint, canonical, corePanel, coreVersionResult, dataLines, dataNumberText, fits, imageValues, invalidOptionsText, isEpoch, matches, messageText, newDashboard, newNotebook, notebookQueryOptions, noticePaths, optionProblems, optionsText, panelWithOptions, queryControlShown, queryMessageText, read, readJSON, reportLines, reportSpec, SAVE_ACTIONS, saveAvailable, savedPanel, saveErrorText, saveMessageText, saveRefusalText, saveText, saveTimeRange, saveToDashboard, sourceRequest, summary, unknownChartText } from './lib.mjs';
 import { generate, stale } from './generate.mjs';
 
 let failures = 0;
@@ -709,6 +709,36 @@ for (const set of sets) {
 const legendOverride = sets.includes('options-legend') ? readJSON('fixtures/options-legend/spec.json').panel.fieldConfig?.overrides?.[0] : undefined;
 if (!(legendOverride?.matcher?.id === 'byName' && legendOverride.properties?.some((p) => p.id === 'color') && legendOverride.properties.length > 1)) {
   fail('fixtures', 'options-legend/spec.json needs one byName override with a color and one more property (fixtures.20)');
+}
+// The set options-no-effect (fixtures.76): the notices follow from its spec.json. No panel spec is in this repository,
+// so KNOWN has the names of the set that the panel has.
+if (!sets.includes('options-no-effect')) fail('fixtures', 'no set options-no-effect (fixtures.76)');
+else {
+  const KNOWN = ['seriesType', 'legend.showLegend', 'legend.placement', 'custom.lineWidth', 'unit', 'filterable', 'actions', 'links', 'color'];
+  const { options, fieldConfig } = readJSON('fixtures/options-no-effect/spec.json').panel;
+  // Each path of a root object, and whether its key has dots.
+  const keys = (root, prefix = '') =>
+    Object.entries(root).flatMap(([k, v]) => (['legend', 'custom'].includes(k) ? keys(v, `${k}.`) : [[`${prefix}${k}`, k.includes('.')]]));
+  const paths = (test) =>
+    [['options', options], ['fieldConfig.defaults', fieldConfig.defaults]].flatMap(([name, root]) =>
+      keys(root).filter(([p, dots]) => test(p, dots)).map(([p]) => p).sort(byCodePoint).map((p) => `${name}.${p}`));
+  const unknown = [
+    ...paths((p) => !KNOWN.includes(p)),
+    ...fieldConfig.overrides.flatMap((o, n) => o.properties.filter((p) => !KNOWN.includes(p.id)).map((p) => `fieldConfig.overrides[${n}].${p.id}`)),
+  ];
+  const want = [
+    ['option-unknown', unknown],
+    ['option-not-nested', paths((p, dots) => dots && KNOWN.includes(p))],
+    ['option-not-applied', ['fieldConfig.defaults.actions', 'fieldConfig.overrides[0].filterable']],
+  ].map(([code, list]) => ({
+    code,
+    message: readJSON('registry/notices.json').notices.find((n) => n.code === code).message.replace('<paths>', () => noticePaths(list, constants)),
+  }));
+  if (unknown.length <= constants.maxNoticePaths.value) fail('fixtures', 'options-no-effect/spec.json needs more than maxNoticePaths unknown names (fixtures.76)');
+  if (fieldConfig.defaults.filterable !== false || fieldConfig.defaults.links?.length !== 0) fail('fixtures', 'options-no-effect/spec.json needs filterable false and an empty list of links in fieldConfig.defaults (fixtures.76)');
+  if (canonical(readJSON('fixtures/options-no-effect/state.json')) !== canonical({ state: 'ready', notices: want })) {
+    fail('fixtures', `options-no-effect/state.json does not have the notices of state.55 to state.58:\n${JSON.stringify(want)}`);
+  }
 }
 for (const c of names) if (!sets.includes(`smoke-${c}`)) fail('fixtures', `no smoke set for ${c}`);
 for (const code of [...SPEC_ERRORS, 'all-queries-failed']) if (!sets.includes(`error-${code}`)) fail('fixtures', `no error set for ${code}`);
