@@ -55,6 +55,11 @@
   ],
   "toolErrors": [
     {
+      "code": "read-only-query",
+      "when": "The server cannot establish that every query is read-only",
+      "message": "The server allows only read-only queries: <reason>."
+    },
+    {
       "code": "type-mismatch",
       "when": "The frames have data, and they do not meet the fits condition of the type from the model",
       "message": "<chart> needs <dataShape>. Charts that fit: <charts>."

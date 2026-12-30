@@ -35,6 +35,8 @@ are in `fixtures/`, one directory for each set.
 | `core-fits.json` | `cases`: a list. Each case has a `description`, a `chart`, `results` (the frames, as `data.results` of a viz spec), and `fits`: `true` when the frames fit the core panel of the chart | Source |
 | `core-version.json` | `cases`: a list. Each case has a `description`, a `version` (the version of the Grafana of the save, or `null` when the Source cannot read it) and the expected `result`: `allowed`, `older` or `not-known` | Source |
 | `time-range.json` | `cases`: a list. Each case has a `description`, `args` (the `from` and the `to` of the tool arguments of a save, or none of them), the expected `dashboard` (the `from` and the `to` of a new dashboard) and the expected `url` (the values of the query parameters `from` and `to`) | Source |
+| `listing.json` | Query policy cases with flags, categories and the list of expected tool names | Source |
+| `execution.json` | Query policy cases with flags, resolved plugin, arguments, request count and expected query fields or error | Source |
 | `available.json` | `cases`: a list. Each case has a `description`, `listed` (`true` when the server lists `save_chart`), `actions` (the Grafana actions of the user, each with the list of its scopes, or `null` when the Source cannot read them) and the expected `available` (the `available` of the `save` of the tool result) | Source |
 | `place.json` | `datasourceType` (the type of the data source of each chart), and `cases`: a list. Each case has a `description`, `args` (the arguments of `save_chart`), `dashboard` (the dashboard before the save) or `newDashboard` (the schema that the fake Grafana writes for a new dashboard: `v1`, or the API version of the v2 schema), and the expected `saved` (the dashboard of the write). A case whose saved panel is in a collapsed row also has `inCollapsedRow` with the value `true` | Source |
 | `notebook.json` | `cases`: a list. Each case has a `description`, `args` (the arguments of `save_chart`), `notebook` (the notebook before the save, or none for a new notebook) and the expected `saved` (the notebook of the write) | Source |
@@ -620,3 +622,19 @@ are in `fixtures/`, one directory for each set.
   test lists `save_chart`. The chart line must be `Chart: heatmap. get_chart_options lists its options.
   save_chart saves it to a dashboard. Save it with format heatmap on each query.` (`save.29`). For the set
   `pick-histogram-buckets-two-groups`, it must have no format sentence.
+
+- `fixtures.71` In the `query-policy` set, start a server with the flags and enabled categories
+  in each case of `listing.json`. Check the chart source, direct tool, options tool, image tool and `save_chart` (enable saving wherever permitted)
+  against the listed names. In `execution.json`, run each case through the direct tool, the chart
+  source and the image tool with the arguments inside `chart` for the image. Enable both categories
+  and resolve the requested UID to the case's plugin type. Count requests to `/api/ds/query`.
+  Use a test datasource implementation for `fixture-reader`. Its read-only policy accepts a query
+  with `operation: read` and prepares it by adding `prepared: true`. It rejects other operations
+  with the reason `unsupported operation`. The test implementation for `fixture-other` has no
+  read-only policy. These plugin types and operations exist only in the fixture.
+  Check the request count. For each dispatched query compare the fields in `expectedTargets` in
+  order. For failures check the tool error by exact text for `read-only-query`.
+  Other error values identify the failing check. Assert the reported cause and instrument the
+  checks to verify that argument validation stops before UID comparison, UID mismatch stops
+  before resolution and Prometheus enforcement rejects the resolved MySQL plugin before dispatch.
+  For matcher cases include the default categories as well.

@@ -176,8 +176,8 @@ Shapes: `schemas/save-chart-args.schema.json` gives the arguments of `save_chart
   (`tool.43`). Thus a call does not draw a view. The model and the App can call
   it. The Source does the save.
 - `save.26` The server lists `save_chart` only if it lists `get_chart_options` (`tool.43`) and it does not run with
-  `--disable-write`. Thus a server with `--disable-write` and `--enable-query` draws a chart and cannot save it
-  (`tool.2`). A server can also leave `save_chart` out.
+  `--disable-write`. Thus a server with `--disable-write` can draw a chart with or without `--enable-query` and cannot save it
+  (`tool.87`). A server can also leave `save_chart` out.
 - `save.27` The description of `save_chart` is one sentence: `Save a chart of render_grafana_app to a Grafana
   dashboard or notebook as a new panel.` The schema of its arguments does not repeat the schema of the tool
   arguments (`save.31`). Thus the tool list of a Host grows by a small amount only (`tool.47`).
