@@ -191,9 +191,10 @@ A zoom is a drag across the plot area that selects a part of the time range. A z
 range. A pan is a drag that moves the time range. Reset is an optional control (`renderer.71`). It goes back to
 the reset range of `renderer.76`.
 
-- `renderer.71` The Renderer has three optional controls. Each one has a fixed name:
+- `renderer.71` The Renderer has these optional controls. Each one has a fixed name:
   - `reset-with-refresh`: Reset with `onRefresh`.
   - `reset-without-refresh`: Reset with no `onRefresh`.
+  - `preset-picker`: the preset picker of `refresh.22`.
   - `picker-zoom-out`: the Zoom out button of the time picker.
 
   Reset with `onRefresh` and Reset with no `onRefresh` are two separate optional controls. The Renderer can

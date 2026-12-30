@@ -24,7 +24,10 @@
   "fieldConfig": {
     "defaults": {
       "min": 0,
-      "decimals": 2
+      "decimals": 2,
+      "custom": {
+        "axisSoftMin": 0
+      }
     },
     "overrides": [
       {

@@ -30,6 +30,14 @@ Shape: `schemas/viz-spec.schema.json`.
   spec of `render` for Reset (`renderer.76`).
   `data.range` is the absolute form of the same range at the time of the query (`tool.14`).
 
+- `spec.23` The App looks up the chart that the user sees by chart name in `chart-options.json`
+  (`delivery.39`). Bundle the file with the App for offline use. App CI compares the bundled
+  file against `chartOptionsSha256` in the manifest of the bundled Renderer (`delivery.21`).
+  Fail the build on a missing file or mismatch. Charts can share a panel type. If the Renderer offers `preset-picker` and the chart has
+  presets, the App writes their names in order in `presetPicker.names`. Otherwise it omits `presetPicker`.
+  For the chart of the result, `selected` is the `preset` of the last tool arguments if it is in `names`.
+  For an absent or removed name (`version.18`) and for an alternative, `selected` is null.
+
 ## What the Renderer reads
 
 - `spec.9` The Renderer ignores the fields that it does not know. Thus a new optional field does not break the

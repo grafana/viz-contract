@@ -21,11 +21,12 @@ are in `fixtures/`, one directory for each set.
 | `query-message.json` | The expected `text` of the message of Explain query of `spec.json` (`state.39`) | App |
 | `rows.json` | The expected cell counts of the converted buckets of `spec.json`: for each upper bound, the counts in timestamp order (`renderer.117`) | Renderer |
 | `report.json` | The expected lines of the chart report of `spec.json`: a list of text lines, with no options line, no plot line and no pixels line (`fixtures.48`) | Renderer |
-| `chart-options.json` | A `chart-options.json`, as the Renderer build writes it | Source |
+| `chart-options.json` | A `chart-options.json`, as the Renderer build writes it | Source, App |
 | `options-args.json` | The arguments of `get_chart_options` | Source |
 | `options-result.json` | The expected tool result of `get_chart_options` | Source |
 | `image-args.json` | The arguments of `get_chart_image` | Source |
 | `image-result.json` | The expected result of `get_chart_image` with no `data` in its image item, or the expected tool error | Source |
+| `preset-args.json` | The expected tool arguments after the user picks minimal | App |
 | `retry-args.json` | The expected tool arguments of the second call of a refresh | App |
 | `save-args.json` | The arguments of `save_chart` | Source, App |
 | `grafana.json` | The answers of the fake Grafana to a save: `read` for the read of the dashboard, and `write` for the write of the dashboard. An answer is `ok`, `conflict`, `forbidden` or `not-found`. The file can also have `version`: the version of the fake Grafana, or `null` when the Source cannot read it | Source |
@@ -432,6 +433,39 @@ are in `fixtures/`, one directory for each set.
   the chart of that set. Thus the test answers the second call with the `result.json` of the set
   `prometheus-line`. The viz spec of the `update` must equal the `spec.json` of that set with one more field: a
   `notices` list that has only the `options-dropped` notice (`refresh.19`).
+- `fixtures.72` The Renderer test for `preset-picker` draws `options/spec.json` with `onRefresh`. Check the
+  names in order, connected selected and a choice for no preset. Pick minimal. Check one call with cause
+  `preset`, a new id and `preset` equal to `minimal`. While busy the picker is disabled and still shows
+  connected. Complete the refresh with an updated spec selecting minimal. Choose no preset and check one
+  call with a new id, cause `preset` and `preset` null. Without `onRefresh` the picker is absent.
+- `fixtures.73` The App test uses the set `options` with a Renderer that offers `preset-picker`. Check
+  `spec.json`. Switch to barchart and check that the App omits `presetPicker`. Switch back and pick minimal.
+  The call must equal `preset-args.json`. The argument `unit` replaces the unit of connected, so the
+  defaults have no unit. Minimal replaces `custom.spanNulls` and leaves `custom.axisSoftMin` in place.
+  Answer with a tool error and check that connected stays selected.
+  Repeat with success. Check minimal selected and compare the next refresh and the chart arguments of a
+  save with `preset-args.json`. Choose no preset. The call omits only `preset` from that file. In particular,
+  legend placement right, line width 2 and tooltip mode multi do not return.
+  - After minimal succeeds, pick connected instead of clearing. The call sets `preset` to `connected`.
+    Its nested `options` contain only stacking normal, legend.showLegend false and tooltip.mode none.
+    The defaults contain only min 0 and custom.axisSoftMin 0. Connected supplies the unit, so the call
+    omits the `unit` argument. The overrides stay unchanged.
+    Clear connected. Only `preset` disappears. The hidden legend and tooltip remain.
+    For each successful pick or clear with a ready chart and no notices, check that the App sends
+    model context with the updated report and no `ui/message`.
+  - Reopen the original result with connected removed from the chart options. Check that `names` contains
+    only minimal and `selected` is null.
+  - Give piechart a preset named rows with `reduceOptions.values` true in its `options`. Switch to the
+    piechart alternative. Check that `names` contains only rows and `selected` is null. Pick rows. The call
+    must equal `args.json` with `type` piechart, `preset` rows and neither `options` nor `fieldConfig`.
+    Return success and refresh twice with success. Check rows stays selected after each update
+    and that both calls and the saved chart keep those arguments.
+    Repeat the pick with a draw that gives `panel-error`, then separately with `render-error`.
+    Clear rows from the visible picker in each case. Check the call omits `preset` and a successful
+    draw with the original data restores the chart.
+  - For the pick of the Source, remove `type`, `preset`, `options` and `fieldConfig` from `args.json`.
+    Use the timeseries result with the plain chart row options and no field configuration except the unit.
+    Pick minimal. The call must add only `type` timeseries and `preset` minimal to these arguments.
 - `fixtures.47` The App test gives the `args.json` and the `result.json` of the set `options` to the App. The user
   picks the alternative `barchart`, and the Renderer asks for a refresh with the cause `refresh`. The tool
   arguments of the call must equal `args.json` with the `type` `barchart`, with no `preset`, with no `options`
@@ -489,6 +523,8 @@ are in `fixtures/`, one directory for each set.
   stays open. Then the user picks the chart of `result.json` again and saves the chart. The `chart` of that call
   must equal `args.json` (`refresh.20`, `refresh.21`, `save.48`).
 - `fixtures.9` The App test gives `args.json` and `result.json` to the App. The viz spec must equal `spec.json`.
+  Use `options/chart-options.json` for the App with no Host theme. Disable the picker for sets other
+  than `options`. For `options`, omit `presetPicker` from the expected spec if the Renderer does not offer `preset-picker`.
 - `fixtures.37` In the test of `fixtures.9`, an App that can show the Save control (`save.46`) must show the
   control if `result.json` has a `save` whose `available` is `true` (`save.58`), and the chart that the user
   sees has a core panel (`save.80`). Otherwise it must show none. If

@@ -188,7 +188,7 @@
             "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" },
             "targets": [{ "refId": "A", "expr": "up", "legendFormat": "{{job}}", "datasource": { "type": "prometheus", "uid": "lgtm-prometheus" } }],
             "options": { "legend": { "showLegend": true, "placement": "bottom" }, "tooltip": { "mode": "single" } },
-            "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 4, "spanNulls": true }, "decimals": 0 }, "overrides": [] },
+            "fieldConfig": { "defaults": { "custom": { "stacking": { "mode": "none" }, "lineWidth": 4, "spanNulls": true }, "decimals": 0, "unit": "bytes" }, "overrides": [] },
             "gridPos": { "x": 0, "y": 0, "w": 24, "h": 8 }
           }
         ]

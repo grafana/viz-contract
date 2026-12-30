@@ -80,6 +80,7 @@ const fileSchema = {
   'chart-options.json': 'chart-options',
   'options-args.json': 'chart-options-args',
   'image-args.json': 'chart-image-args',
+  'preset-args.json': 'query-datasource-args',
   'retry-args.json': 'query-datasource-args',
   'save-args.json': 'save-chart-args',
   'save-retry-args.json': 'save-chart-args',
@@ -645,6 +646,63 @@ if (
   [switchResult.chart, 'barchart'].some((c) => coreOf(c)?.panel === 'none')
 ) {
   fail('fixtures', 'the set options needs a type with a preset, options and a fieldConfig, the alternative barchart, and a core panel for both charts (fixtures.46)');
+}
+// The picker uses chart names and preset order from the Renderer (fixtures.72, fixtures.73).
+const pickerEntry = chartOptions[switchResult.chart];
+const pickerSpec = readJSON('fixtures/options/spec.json');
+const namesForPicker = pickerEntry.presets.map((preset) => preset.name);
+const picker = { names: namesForPicker, selected: switchArgs.preset };
+if (!namesForPicker.includes('minimal') || canonical(pickerSpec.presetPicker) !== canonical(picker)) {
+  fail('fixtures', 'options/spec.json must show the presets in order with the original preset selected (spec.23)');
+}
+// Start without chart defaults. Keep the unit in its own argument (refresh.23).
+function pickPreset(args, preset) {
+  const current = panelWithOptions({ options: {} }, args, pickerEntry);
+  const next = panelWithOptions({ options: {} }, { preset }, pickerEntry);
+  const expectedPick = { ...args, preset, options: current.options, fieldConfig: current.fieldConfig ?? {} };
+  const defaults = expectedPick.fieldConfig.defaults ?? {};
+  if (args.unit) delete defaults.unit;
+  for (const key of Object.keys(next.options)) delete current.options[key];
+  for (const [key, value] of Object.entries(next.fieldConfig?.defaults ?? {})) {
+    if (key === 'custom') {
+      for (const child of Object.keys(value)) delete defaults.custom?.[child];
+      if (!Object.keys(defaults.custom ?? {}).length) delete defaults.custom;
+    } else {
+      delete defaults[key];
+      if (key === 'unit') delete expectedPick.unit;
+    }
+  }
+  if (!Object.keys(current.options).length) delete expectedPick.options;
+  if (!Object.keys(defaults).length) delete expectedPick.fieldConfig.defaults;
+  if (!Object.keys(expectedPick.fieldConfig).length) delete expectedPick.fieldConfig;
+  return expectedPick;
+}
+const expectedPick = pickPreset(switchArgs, 'minimal');
+const connected = pickPreset(expectedPick, 'connected');
+const expectedConnected = {
+  ...expectedPick,
+  preset: 'connected',
+  options: { stacking: 'normal', legend: { showLegend: false }, tooltip: { mode: 'none' } },
+  fieldConfig: {
+    defaults: { min: 0, custom: { axisSoftMin: 0 } },
+    overrides: switchArgs.fieldConfig.overrides,
+  },
+};
+delete expectedConnected.unit;
+if (canonical(connected) !== canonical(expectedConnected)) {
+  fail('fixtures', 'Picking connected after minimal must preserve unrelated values (fixtures.73)');
+}
+const stripped = pickPreset({
+  type: 'timeseries',
+  unit: 'reqps',
+  options: { lineWidth: 2 },
+  fieldConfig: { defaults: { decimals: 2, custom: { spanNulls: false } } },
+}, 'connected');
+if (canonical(stripped) !== canonical({ type: 'timeseries', preset: 'connected' })) {
+  fail('fixtures', 'Picking connected must drop replaced values and empty containers (refresh.23)');
+}
+if (canonical(readJSON('fixtures/options/preset-args.json')) !== canonical(expectedPick)) {
+  fail('fixtures', 'preset-args.json must retain only values outside the keys replaced by minimal (fixtures.73)');
 }
 // In the set options, the arguments replace a value of the options and of the fieldConfig of the preset (tool.83).
 // The panel of result.json is the panel of tool.41, so a value that is not the value of the preset is replaced.

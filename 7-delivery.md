@@ -169,11 +169,16 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
   - An element has the name of a control of the other draw. For example, with no `onRefresh`, an element has
     `picker-zoom-out`.
 
+  The check also draws the `options` spec with and without `onRefresh`. It fails unless an element with
+  `data-viz-control` equal to `preset-picker` appears exactly when the Renderer lists it and has `onRefresh`.
+  It fails if that element appears on `prometheus-line`, which has no `presetPicker`.
+
   Thus a change that removes a control by mistake fails the check. A change that omits a control on purpose also
   removes its name from `optionalControls`.
 - `delivery.30` A CI check of the Renderer draws the `prometheus-line` fixture. It does each zoom, zoom out by a
-  double click on the plot area, and pan, with `onRefresh` and with no `onRefresh`. It also does each control of
-  `optionalControls` (`renderer.71`). It finds the element of the control by its `data-viz-control`
+  double click on the plot area, and pan, with `onRefresh` and with no `onRefresh`. It tests `preset-picker` separately
+  on `options` (`fixtures.72`). The time range checks below exercise all other controls of `optionalControls`
+  (`renderer.71`). It finds the element of the control by its `data-viz-control`
   (`renderer.72`). The check skips the cases of a control that `optionalControls` does not have. With
   `onRefresh`, the check acts as the App. It ends each busy state with `setRefreshed(<id>, true)`, unless a case
   below gives another answer. It fails in these cases:

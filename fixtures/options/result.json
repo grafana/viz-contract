@@ -19,7 +19,8 @@
     "fieldConfig": {
       "defaults": {
         "custom": {
-          "spanNulls": true
+          "spanNulls": true,
+          "axisSoftMin": 0
         },
         "decimals": 2,
         "min": 0,
