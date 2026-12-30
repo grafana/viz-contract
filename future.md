@@ -44,16 +44,13 @@ specified.
    cache from it (`renderer.15`). Thus an older App gets the icons of a newer Renderer. `icons.json` then needs a
    hash, as the bundle has in `delivery.6`, because its SVG goes into the DOM. The Source then also needs the
    manifest and the `chart-options.json` of that Renderer, and it checks them as in `tool.48` and `tool.49`.
-6. Annotations. The chart shows the annotations of the query range. Then `data.annotations` can also have a saved
-   annotation (`renderer.63`), and the Renderer must not draw it two times. A chart then also shows an annotation
-   of `create_annotation` (`tool.79`), and the sentence of `tool.80` changes.
-7. Edit the chart. The user changes the options of the chart in the App, for example with an options pane.
-8. Transformations. The Renderer runs the Grafana transformations of a panel.
-9. Model guidance for queries. The model can read the query rules of each data source when it needs them.
-10. A regular expression matcher for overrides. An override finds its fields with a pattern, as `byRegexp` of
+6. Edit the chart. The user changes the options of the chart in the App, for example with an options pane.
+7. Transformations. The Renderer runs the Grafana transformations of a panel.
+8. Model guidance for queries. The model can read the query rules of each data source when it needs them.
+9. A regular expression matcher for overrides. An override finds its fields with a pattern, as `byRegexp` of
     Grafana does. The Source must then make sure that the pattern compiles in the browser, and that it cannot make
     the browser slow (`tool.40`).
-11. The chart report on demand. The model gets the chart report (`renderer.102`) only in the model context
+10. The chart report on demand. The model gets the chart report (`renderer.102`) only in the model context
     (`state.53`): in a later turn, and not on each Host. It gets no new chart report when the user zooms, pans
     or changes a legend override. Two ways can give it when the model asks. A tool that
     the App gives needs a Host that gives the tools of an App to the model. A tool of the server that returns

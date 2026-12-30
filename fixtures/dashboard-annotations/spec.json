@@ -1,0 +1,134 @@
+{
+  "specVersion": 1,
+  "timeRange": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panel": {
+    "type": "grafana-echartscartesian-panel",
+    "options": {
+      "seriesType": "line"
+    },
+    "fieldConfig": {
+      "defaults": {
+        "unit": "reqps"
+      }
+    },
+    "datasource": {
+      "uid": "lgtm-prometheus"
+    },
+    "targets": [
+      {
+        "refId": "A",
+        "expr": "sum by (handler) (rate(grafana_http_request_duration_seconds_count[5m]))",
+        "legendFormat": "{{handler}}",
+        "format": "time_series"
+      }
+    ]
+  },
+  "data": {
+    "range": {
+      "from": 1790352577294,
+      "to": 1790353477294
+    },
+    "capturedAt": 1790353477806,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time"
+                },
+                {
+                  "name": "Value",
+                  "type": "number"
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352600000,
+                  1790353200000
+                ],
+                [
+                  1,
+                  2
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "annotations": [
+      {
+        "query": {
+          "name": "Releases",
+          "type": "dashboard",
+          "dashboardUID": "operations"
+        },
+        "frame": {
+          "schema": {
+            "name": "Releases",
+            "meta": {
+              "dataTopic": "annotations"
+            },
+            "fields": [
+              {
+                "name": "time",
+                "type": "time"
+              },
+              {
+                "name": "timeEnd",
+                "type": "time"
+              },
+              {
+                "name": "isRegion",
+                "type": "boolean"
+              },
+              {
+                "name": "text",
+                "type": "string"
+              },
+              {
+                "name": "color",
+                "type": "string"
+              }
+            ]
+          },
+          "data": {
+            "values": [
+              [
+                1790352660000,
+                1790352720000
+              ],
+              [
+                null,
+                1790352840000
+              ],
+              [
+                false,
+                true
+              ],
+              [
+                "Deployment",
+                "Maintenance"
+              ],
+              [
+                "red",
+                "red"
+              ]
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "grafanaUrl": "http://localhost:3000"
+}
