@@ -26,7 +26,8 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
 - `delivery.17` The file leaves out these options:
   - An option whose path is in the `options` of the chart row. The `type` argument sets it.
   - An option that only a panel editor reads.
-  - An option that the Renderer does not apply, for example data links (`renderer.12`).
+  - The data links option. The App can enable links already present in the viz spec (`renderer.121`).
+  - An option that the Renderer does not apply, for example ad-hoc filter buttons (`renderer.120`).
   - An option that a panel reads but does not register. The check of `delivery.19` cannot find it, and the model
     cannot set it (`tool.39`). It becomes a chart option when the panel registers it.
 
@@ -438,3 +439,12 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     of a target or the `uid`, the App must show no control (step 2 of `state.23`).
   - The user clicks the control, and the Host answers as in each case of `state.27`. The App must do as
     `delivery.13` gives for that case (`state.41`).
+
+## Grafana navigation links
+
+- `delivery.42` A CI check of the Renderer runs `fixtures.74`, `fixtures.60` through `fixtures.62`, `fixtures.68` and
+  `fixtures.69` with test hooks.
+  It checks the tooltip and the calls to the hooks, including after the update.
+- `delivery.43` Only for Apps implementing navigation, run `fixtures.74`, `fixtures.61` and `fixtures.69`
+  with the trusted Grafana URL `https://example.org/grafana` and a separate iframe origin. Check the destinations, including the path and the decoded query parameters, and
+  check that the iframe stays on its page. With only `grafanaUrl` and no trusted root, check that the App omits the hook.

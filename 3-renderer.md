@@ -49,9 +49,8 @@ Shape: `renderer-api.d.ts`.
 - `renderer.10` The chart fills the width and the height of `el`. If the height of `el` is 0, the Renderer sets it
   to `defaultHeightPx`.
 - `renderer.11` The Renderer uses the Grafana theme of `theme`.
-- `renderer.12` The chart has no data links and no ad-hoc filter buttons, because the chart is not in a Grafana
-  dashboard. The one exception is the Ask in chat link (`renderer.30`), which shows only when the App gives
-  `onMessage`.
+- `renderer.120` The chart has no ad-hoc filter buttons. Its tooltip can show Ask in chat (`renderer.30`)
+  and Grafana navigation links (`renderer.121`). Other links require a separate rule and hook.
 - `renderer.13` The Renderer shows no panel editor.
 - `renderer.88` If the viz spec has `panel.title`, the Renderer shows it above the chart, as the panel header of
   Grafana does. It shows the title as text, not as HTML. If the title is wider than `el`, the Renderer cuts it with
@@ -246,7 +245,7 @@ The App sends the message to the conversation. `4-states-and-notices.md` gives i
   one series only. The Ask in chat link follows it, so it does not show on each row. The link shows as Grafana
   shows data links, for example in a pinned tooltip. It does not navigate, and it does not use `oneClick`. Thus a
   click on the chart still pins the tooltip. A panel type whose tooltip shows no data links gets no link. Without
-  `onMessage`, the chart has no link (`renderer.12`).
+  `onMessage`, the chart has no Ask in chat link.
 - `renderer.31` A click on the link calls `onMessage` with a `MessageRequest`. `target` is `point`. `series` is the
   field of the link: its display name as the tooltip shows it, its labels, and the `refId` of its frame, if the
   frame has one. `point` is the point of that field at the x of the tooltip.
@@ -492,3 +491,34 @@ Shape: `onLog`, `logLevel` and `LogEntry` in `renderer-api.d.ts`.
   panel converts the same targets. When the result of one target is not one classic histogram, the Renderer
   converts no target with no format, and the panel receives their original frames (`spec.11`), as in Grafana.
   The Renderer does not convert the result of a target with a format that is not `heatmap`.
+
+## Grafana navigation links
+
+- `renderer.121` An App that can dispatch both destinations in its Grafana instance may supply `onNavigate`.
+  Start with frame field links followed by panel defaults. Prepend each matching links override
+  in application order, even when the supplied Grafana library would replace the list. Ignore `oneClick`. Use buttons without an href, including for modified clicks. Show
+  supported links by title as text in the same tooltip and for the same series as in `renderer.30`. Clicking a
+  link calls the hook once. Pinning the tooltip does not call it. Without the hook the Renderer hides these links.
+  The iframe never follows the URL. Ask in chat depends only on `onMessage`.
+- `renderer.122` A link with URL `/explore` gives `{ target: 'explore' }`. A dashboard URL has the form
+  `/d/<uid>` or `/d/<uid>/<slug>`, optionally followed by a query of distinct `var-<name>=<value>` pairs joined by `&`.
+  The uid, slug and names each contain one or more ASCII letters, digits, underscores or hyphens. Each value
+  is a literal URL query value or a whole field reference of the form `${__data.fields["Service"]}`, where
+  the quoted name is a JSON string. Also accept `${__data.fields.Service}` for a field and
+  `${__field.labels.handler}` for a label of the clicked field. These dot forms take one name
+  of ASCII letters, digits, underscores or hyphens. Use the exact label key and its raw string
+  value. Hide the link if the label is missing. Parse references before decoding literal values. Decode literals once
+  using URL query parameter rules. Exclude from navigation links with other templates, malformed escapes, fragments, an
+  `internal` payload or any other URL form.
+- `renderer.123` Resolve a field reference by exact field name in the frame of the clicked point. Read the
+  raw value at its source row. Hide the link if the frame, row or field is ambiguous or missing, or if the
+  value is not a string, finite number or boolean. Convert numbers and booleans to their JSON text.
+  On update, discard old link actions and bind new points to the new frames. For a dashboard, pass
+  `target: 'dashboard'`, the uid, the slug if present and the resolved values keyed by variable name without `var-`.
+  The App supplies the hook only if its integration provides a trusted Grafana instance URL
+  including any subpath and a way to dispatch with the user's permissions. Otherwise omit it.
+  The browser link `grafanaUrl` alone does not establish the trusted instance root.
+  Append the route to that subpath regardless of the iframe location.
+  The App encodes each raw value as one query parameter value.
+- `renderer.124` If `onNavigate` throws, the Renderer writes the error to `console.error` with the prefix
+  `grafana-viz:` as for `onMessage` (`renderer.33`). The chart and the tooltip do not change.
