@@ -566,7 +566,7 @@ const quotedValue = (value, constants) => {
   return JSON.stringify(points.length > max ? points.slice(0, max - 1).join('') + '…' : points.join(''));
 };
 
-// The <paths> of option-unknown and option-not-applied (state.57). paths has each path one time, in the order of the rule.
+// The <paths> of option-unknown, option-not-nested and option-not-applied (state.57). paths has each path one time, in the order of the rule.
 export const noticePaths = (paths, constants) => {
   const max = constants.maxNoticePaths.value;
   const list = paths.slice(0, max).map((p) => quotedValue(p, constants)).join(', ');

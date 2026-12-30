@@ -12,6 +12,7 @@
         "position": "right"
       },
       "legend.placement": "right",
+      "legend.side": "right",
       "<b>line</b>​\n\"width\"": 2,
       "textModexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx": "value"
     },
@@ -26,9 +27,16 @@
     "fieldConfig": {
       "defaults": {
         "unit": "short",
-        "filterable": true,
+        "filterable": false,
         "links": [],
+        "actions": [
+          {
+            "type": "fetch",
+            "title": "Restart"
+          }
+        ],
         "nullValueMode": "connected",
+        "custom.lineWidth": 2,
         "custom": {
           "cellOptions": {
             "type": "auto"
@@ -48,6 +56,10 @@
                 "mode": "fixed",
                 "fixedColor": "red"
               }
+            },
+            {
+              "id": "filterable",
+              "value": true
             },
             {
               "id": "custom.displayMode",

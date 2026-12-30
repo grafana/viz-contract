@@ -714,26 +714,30 @@ if (!(legendOverride?.matcher?.id === 'byName' && legendOverride.properties?.som
 // so KNOWN has the names of the set that the panel has.
 if (!sets.includes('options-no-effect')) fail('fixtures', 'no set options-no-effect (fixtures.76)');
 else {
-  const KNOWN = ['seriesType', 'legend.showLegend', 'unit', 'filterable', 'links', 'color'];
-  const unknown = (root, prefix = '') =>
-    Object.entries(root).flatMap(([k, v]) => {
-      const p = `${prefix}${k}`;
-      if (['legend', 'custom'].includes(p)) return unknown(v, `${p}.`);
-      return KNOWN.includes(p) ? [] : [p];
-    });
+  const KNOWN = ['seriesType', 'legend.showLegend', 'legend.placement', 'custom.lineWidth', 'unit', 'filterable', 'actions', 'links', 'color'];
   const { options, fieldConfig } = readJSON('fixtures/options-no-effect/spec.json').panel;
-  const paths = [
-    ...unknown(options).sort(byCodePoint).map((p) => `options.${p}`),
-    ...unknown(fieldConfig.defaults).sort(byCodePoint).map((p) => `fieldConfig.defaults.${p}`),
+  // Each path of a root object, and whether its key has dots.
+  const keys = (root, prefix = '') =>
+    Object.entries(root).flatMap(([k, v]) => (['legend', 'custom'].includes(k) ? keys(v, `${k}.`) : [[`${prefix}${k}`, k.includes('.')]]));
+  const paths = (test) =>
+    [['options', options], ['fieldConfig.defaults', fieldConfig.defaults]].flatMap(([name, root]) =>
+      keys(root).filter(([p, dots]) => test(p, dots)).map(([p]) => p).sort(byCodePoint).map((p) => `${name}.${p}`));
+  const unknown = [
+    ...paths((p) => !KNOWN.includes(p)),
     ...fieldConfig.overrides.flatMap((o, n) => o.properties.filter((p) => !KNOWN.includes(p.id)).map((p) => `fieldConfig.overrides[${n}].${p.id}`)),
   ];
-  const want = [['option-unknown', paths], ['option-not-applied', ['fieldConfig.defaults.filterable']]].map(([code, list]) => ({
+  const want = [
+    ['option-unknown', unknown],
+    ['option-not-nested', paths((p, dots) => dots && KNOWN.includes(p))],
+    ['option-not-applied', ['fieldConfig.defaults.actions', 'fieldConfig.overrides[0].filterable']],
+  ].map(([code, list]) => ({
     code,
     message: readJSON('registry/notices.json').notices.find((n) => n.code === code).message.replace('<paths>', () => noticePaths(list, constants)),
   }));
-  if (paths.length <= constants.maxNoticePaths.value) fail('fixtures', 'options-no-effect/spec.json needs more than maxNoticePaths unknown names (fixtures.76)');
+  if (unknown.length <= constants.maxNoticePaths.value) fail('fixtures', 'options-no-effect/spec.json needs more than maxNoticePaths unknown names (fixtures.76)');
+  if (fieldConfig.defaults.filterable !== false || fieldConfig.defaults.links?.length !== 0) fail('fixtures', 'options-no-effect/spec.json needs filterable false and an empty list of links in fieldConfig.defaults (fixtures.76)');
   if (canonical(readJSON('fixtures/options-no-effect/state.json')) !== canonical({ state: 'ready', notices: want })) {
-    fail('fixtures', `options-no-effect/state.json does not have the notices of state.55 to state.57:\n${JSON.stringify(want)}`);
+    fail('fixtures', `options-no-effect/state.json does not have the notices of state.55 to state.58:\n${JSON.stringify(want)}`);
   }
 }
 for (const c of names) if (!sets.includes(`smoke-${c}`)) fail('fixtures', `no smoke set for ${c}`);

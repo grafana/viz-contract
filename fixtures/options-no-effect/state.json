@@ -3,11 +3,15 @@
   "notices": [
     {
       "code": "option-unknown",
-      "message": "The panel does not have these options, so they have no effect: \"options.<b>line</b>\\\"width\\\"\", \"options.graphMode\", \"options.justifyMode\", \"options.legend.isVisible\", \"options.legend.placement\", \"options.legend.position\", \"options.textModexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…\", \"fieldConfig.defaults.custom.cellOptions\", \"fieldConfig.defaults.nullValueMode\", \"fieldConfig.overrides[0].custom.displayMode\" and 1 more."
+      "message": "The panel does not have these options, so they have no effect: \"options.<b>line</b>\\\"width\\\"\", \"options.graphMode\", \"options.justifyMode\", \"options.legend.isVisible\", \"options.legend.position\", \"options.legend.side\", \"options.textModexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…\", \"fieldConfig.defaults.custom.cellOptions\", \"fieldConfig.defaults.nullValueMode\", \"fieldConfig.overrides[0].custom.displayMode\" and 1 more."
+    },
+    {
+      "code": "option-not-nested",
+      "message": "These options have no effect, because their names have dots. Write them as nested objects: \"options.legend.placement\", \"fieldConfig.defaults.custom.lineWidth\"."
     },
     {
       "code": "option-not-applied",
-      "message": "The chart does not apply these options of the panel, so they have no effect here: \"fieldConfig.defaults.filterable\"."
+      "message": "The chart does not apply these options of the panel, so they have no effect here: \"fieldConfig.defaults.actions\", \"fieldConfig.overrides[0].filterable\"."
     }
   ]
 }

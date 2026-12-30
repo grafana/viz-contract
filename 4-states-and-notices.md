@@ -50,25 +50,32 @@ placeholder.
     is not in its `properties` is an unknown name. The Renderer does not read the keys inside that key.
   - If the panel spec permits other keys in an object, no key of the object is an unknown name. The Renderer does
     not read the objects in a list.
-  - A key that has dots is one name. For example, `{"legend.placement": "right"}` has an unknown name, because the
-    panel reads only the nested form `{"legend": {"placement": "right"}}`.
-  - A property of an override is an unknown name if its `id` is not the id of a registered field option of the
-    panel (`delivery.22`). The panel spec does not list these ids.
+  - A key with dots gives the same path as nested objects (`tool.37`). If the panel spec has an option at this path,
+    the key is not an unknown name, and `state.58` applies. Otherwise the key is an unknown name.
+  - A property of an override is an unknown name if its `id` is not the id of a registered field option
+    (`delivery.22`) or of a standard field option of the panel (`delivery.47`). The panel spec does not list the
+    ids that an override can have.
   - A name that the Renderer reads is not an unknown name, also when the panel spec does not have it. For example,
     the Renderer reads `histogram` of the chart row `histogram`.
 - `state.56` `option-not-applied`: the panel has the option, and the Renderer does not apply it. These are the
-  options that `delivery.17` leaves out for this reason, for example `filterable` (`renderer.12`). An option that
+  options that `delivery.17` leaves out for this reason, for example `filterable` and `actions`. An option that
   only a panel editor reads is not one of them. A saved panel often has the default of an option, and a default
   asks for no change. So the Renderer does not report an option that has its default as the value. The default is
   the `default` of the panel spec. If the panel spec gives none, `false`, `null` and an empty list are the default.
-- `state.57` For each draw, the Renderer gives one `option-unknown` notice at most, and one `option-not-applied`
-  notice at most. `<paths>` is the list of the paths, joined with `, `. A path starts with `options.`,
-  `fieldConfig.defaults.` or `fieldConfig.overrides[<n>].`, as in `tool.39`. The paths of `options` come first, then
-  the paths of `fieldConfig.defaults`, each in the code point order of the paths. The paths of the overrides come
-  last, in the order of the viz spec. A path is in the list one time only. The names can come from a model or from
-  a dashboard, and a model reads them as text (`state.15`). So the Renderer does the four steps of `state.23` on
-  each path, with `maxMessageValueChars`. If there are more than `maxNoticePaths` paths, the list has the first
-  `maxNoticePaths` of them, and then ` and <n> more`, where `<n>` is the number of the other paths.
+- `state.58` `option-not-nested`: `panel.options` or `panel.fieldConfig.defaults` has a key with dots, and the panel
+  reads the option only as nested objects. For example, the panel reads `{"legend": {"placement": "right"}}`, and
+  not `{"legend.placement": "right"}`. The panel has the option, so an `option-unknown` notice is not correct: a
+  model can then remove the option, and not nest it. The `id` of an override property has dots in its correct
+  form, so it gives no such notice.
+- `state.57` For each draw, the Renderer gives one notice at most for each of the codes `option-unknown`,
+  `option-not-nested` and `option-not-applied`, in the order of `notices.json`. `<paths>` is the list of the paths,
+  joined with `, `. A path starts with `options.`, `fieldConfig.defaults.` or `fieldConfig.overrides[<n>].`, as in
+  `tool.39`. The paths of `options` come first, then the paths of `fieldConfig.defaults`, each in the code point
+  order of the paths. The paths of the overrides come last, in the order of the viz spec. A path is in the list of
+  a notice one time only. The names can come from a model or from a dashboard, and a model reads them as text
+  (`state.15`). So the Renderer does the four steps of `state.23` on each path, with `maxMessageValueChars`. If
+  there are more than `maxNoticePaths` paths, the list has the first `maxNoticePaths` of them, and then
+  ` and <n> more`, where `<n>` is the number of the other paths.
 
 ## The onState hook
 
