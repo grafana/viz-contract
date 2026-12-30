@@ -163,7 +163,7 @@ jobs:
     needs: release
     if: needs.release.outputs.release == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     permissions:
       contents: read
       pull-requests: write # comment on the merged pull request when the check fails
@@ -181,7 +181,8 @@ jobs:
         id: proxy
         # The first request makes proxy.golang.org fetch the tag, and go checks the sum with sum.golang.org.
         # GOPROXY has no direct fallback, so the check fails if only GitHub has the tag.
-        # The proxy can need some time for a new tag, so the step tries again.
+        # The proxy can cache an error for up to 30 minutes. These increasing waits allow the final
+        # attempt to run 32 minutes after the first: 1, 3, 8 and 20 minutes between tries.
         # The proxy never changes a version that it has. If the tag moved to another commit, the proxy still gives
         # the old commit, so the step compares Origin.Hash with the commit of the tag.
         env:
@@ -190,7 +191,9 @@ jobs:
         run: |
           module="$(awk '$1 == "module" { print $2 }' go.mod)"
           cd "$RUNNER_TEMP"
-          for i in 1 2 3 4 5 6; do
+          waits=(60 180 480 1200)
+          tries=$((${#waits[@]} + 1))
+          for ((i = 1; i <= tries; i++)); do
             # stdout is the JSON, and its Error field gives the reason of a failed try.
             if out="$(go mod download -json "$module@v$VERSION")"; then
               dir="$(jq -r .Dir <<<"$out")"
@@ -206,8 +209,8 @@ jobs:
               echo "The Go proxy gives $module@v$VERSION at $GITHUB_SHA"
               exit 0
             fi
-            echo "Try $i of 6 failed: $(jq -r '.Error // empty' <<<"$out")"
-            if [ "$i" -lt 6 ]; then sleep 30; fi
+            echo "Try $i of $tries failed: $(jq -r '.Error // empty' <<<"$out")"
+            if [ "$i" -lt "$tries" ]; then sleep "${waits[i - 1]}"; fi
           done
           exit 1
       - name: Comment on the merged pull request
