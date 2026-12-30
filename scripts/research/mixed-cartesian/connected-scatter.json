@@ -1,0 +1,17 @@
+{
+  "schema": {
+    "refId": "A",
+    "fields": [
+      { "name": "observation", "type": "string" },
+      { "name": "x", "type": "number" },
+      { "name": "y", "type": "number" }
+    ]
+  },
+  "data": {
+    "values": [
+      ["a", "b", "c", "d"],
+      [1, 8, 2, 8],
+      [4, 3, 7, 5]
+    ]
+  }
+}
