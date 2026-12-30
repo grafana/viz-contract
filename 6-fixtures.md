@@ -619,3 +619,24 @@ are in `fixtures/`, one directory for each set.
   Deployment point and both ends of the Maintenance region against the frame times. Hover each
   mark and check its text. Call `update` on the same handle with `updated-spec.json`. Only the moved
   Deployment point remains. The old point and the Maintenance band and their hover targets disappear.
+- `fixtures.66` The default query keeps both dashboard-wide events and drops Panel restart. Repeat
+  with `panelId: 7` and `filter: {"ids":[7]}`. Keep all three. Set `exclude: true` in that filter and
+  expect no rows. Remove `panelId` with the exclusion still in place and expect no rows again.
+- `fixtures.67` Replace the query with
+  `{"name":"Tags","tags":["a b","c"],"matchAny":true,"panelId":8,"filter":{"ids":[7],"exclude":true},"limit":3}`.
+  Check the same path and range, two decoded `tags` parameters (`a b` and `c`), `matchAny=true` and
+  `limit=3`. Send neither `dashboardUID` nor `panelId`. Return the same response. Expect all three
+  events and a limit note. With `exclude: false`, expect no rows.
+- `fixtures.68` Run the original dashboard query followed by the tags query of `fixtures.67` with
+  no filter and no explicit limit. Return the same response for each, with ID 12 on Deployment and
+  a second copy of that row with the same `id` and text Changed. Expect Deployment once in each
+  frame, no Changed and all eligible rows without IDs. Repeat with HTTP 500 for the dashboard
+  request. Expect only the tags entry, a note naming Releases and the error, and a chart that draws.
+- `fixtures.69` On a fresh handle, render `spec.json` with an empty `data.annotations` list and
+  `onAnnotate`. Save an untagged Deployment point at the time in the fixture and call
+  `setAnnotated(id, true)`. Update with the original spec. Expect one Deployment. Repeat the update
+  with a `tags` field of type `other` and a column of two nulls. Expect one Deployment again.
+  Duplicate the Deployment row in every column and update. Expect two Deployment points.
+  On a separate handle without saves, render the original spec and update with an empty list.
+  Repeat from the original spec with `data.annotations` absent on update. In both cases check that
+  all marks and hover targets disappear.

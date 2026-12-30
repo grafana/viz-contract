@@ -508,7 +508,9 @@ tool. The user adds an annotation from the chart (`renderer.49`).
   (`spec.21`). For a failed request it omits that entry and gives a Source note naming the query and the
   error. When the response reaches the requested limit, it gives a note that more annotations may exist.
   Neither case prevents the panel queries from drawing.
-- `tool.94` For a dashboard query where any row has a `panelId` field, keep only rows
-  whose panel ID is zero or equals the query's `panelId` (default zero). For either query type, apply its
-  optional Show in filter to the chart panel ID: include the query when the ID belongs to `filter.ids`
-  plus zero, reversing the test for `exclude: true`. A filtered-out query contributes no rows.
+- `tool.95` For both query types, use the query's numeric `panelId` for the Show in filter. Its default
+  is zero. Do not use the panel plugin name. Without a filter, include the query. With a filter, include
+  it if the ID is zero or belongs to `filter.ids`. Reverse that test for `exclude: true`. A filtered-out
+  query contributes no rows.
+- `tool.96` For a dashboard query, treat a missing row `panelId` as zero. Keep a row if its ID is zero
+  (dashboard-wide) or equals the query's `panelId`. A tags query does not filter individual rows by panel.

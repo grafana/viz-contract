@@ -62,3 +62,5 @@ Shape: `schemas/viz-spec.schema.json`.
   (`renderer.63`) draws only once when a query row has the same time, end, text and tags. Compare
   points by start alone for the time bounds and compare tags independent of order. Match rows to
   saves one to one, so distinct events with identical content keep their multiplicity.
+- `spec.23` When matching a query row to a saved annotation, treat a missing `tags` field or a null
+  value in its column as an empty list. This comparison does not change the frame.

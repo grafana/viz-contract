@@ -453,6 +453,7 @@
           "minLength": 1
         },
         "panelId": {
+          "description": "Numeric panel ID for the Show in filter and for selecting rows in dashboard queries. Defaults to zero.",
           "type": "integer",
           "minimum": 0
         },
