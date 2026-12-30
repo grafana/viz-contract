@@ -44,6 +44,21 @@
       }
     },
     {
+      "chart": "boxplot",
+      "panel": {
+        "type": "grafana-echartscartesian-panel",
+        "title": "HTTP requests <b>by</b> handler",
+        "options": {
+          "seriesType": "boxplot"
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "reqps"
+          }
+        }
+      }
+    },
+    {
       "chart": "piechart",
       "panel": {
         "type": "grafana-echartsparttowhole-panel",

@@ -41,6 +41,20 @@ placeholder.
   `maxSeries` series, in the order of the frames and of the fields in each frame. It does not sort the series. The
   query sets the order, for example with `topk` or `sort`. `<omitted>` is the number of series that it does not
   draw. `<maxSeries>` is the value of `maxSeries`.
+- `state.54` Decide across all frames. Treat fields with enum values as strings. A complete summary has number fields named min, q1, median,
+  q3 and max (case insensitive). Use only complete frames if any exist. Otherwise, if every frame has
+  a time or string field, outer join on the first such field and use the result if complete.
+  Each resulting summary frame counts as one series for `state.19`, with one box per row.
+  Otherwise, if no number field exists or any number field has one of these names in `name` or
+  `config.displayNameFromDS` (case insensitive), the chart does not fit. A legend alone cannot
+  supply a summary column. For a requested boxplot with rows the Source gives `type-mismatch`.
+  If the Renderer receives such a boxplot with rows, show `error` with `panel-error`.
+  For raw samples draw one box per number field in frame and field order. Each counts as one series.
+  In a frame with a time field, use only rows whose first time field falls within `data.range`,
+  including both endpoints. Without a time field use all rows. Ignore null and nonfinite samples. Leave a gap if none remain. Sort ascending and interpolate
+  linearly at zero-based position (count minus one) times each quartile probability.
+  Extend whiskers from the outer quartiles to the furthest samples within `boxplotFence` times
+  the interquartile range. Draw samples outside the fences as separate points.
 - `state.11` `geo-map-tiles` and `geo-offline-file`: a map layer of the geo panel needs the network. The Renderer
   draws the layer with no network, or it leaves the layer out.
 - `state.55` `option-unknown`: the viz spec has an option name that the panel does not have. The Renderer ignores

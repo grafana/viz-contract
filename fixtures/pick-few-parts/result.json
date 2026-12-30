@@ -26,6 +26,15 @@
       }
     },
     {
+      "chart": "boxplot",
+      "panel": {
+        "type": "grafana-echartscartesian-panel",
+        "options": {
+          "seriesType": "boxplot"
+        }
+      }
+    },
+    {
       "chart": "funnel",
       "panel": {
         "type": "grafana-echartsparttowhole-panel",

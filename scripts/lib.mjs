@@ -98,6 +98,18 @@ export function summary(results) {
       }
     });
   }
+  const names = ['min', 'q1', 'median', 'q3', 'max'];
+  const complete = (fields) => names.every((name) => fields.includes(name));
+  const samples = frames.map((frame) => (frame.schema?.fields ?? [])
+    .filter((field, i) => field.type === 'number' && !frame.data?.enums?.[i]));
+  const numeric = samples.map((fields) => fields.map((field) => String(field.name).toLowerCase()));
+  const summaryLegend = samples.some((fields) => fields.some((field) =>
+    names.includes(String(field.config?.displayNameFromDS).toLowerCase())));
+  const all = numeric.flat();
+  const canJoin = frames.every((frame) => frame.schema?.fields?.some((field, i) =>
+    field.type === 'time' || field.type === 'string' || frame.data?.enums?.[i]));
+  s.isBoxplot = numeric.some(complete) || (canJoin && complete(all)) ||
+    (all.length > 0 && !summaryLegend && !all.some((name) => names.includes(name)));
   s.isInstant = hasTime && first !== undefined && instant;
   s.isClassicHistogram = isClassicHistogram(results);
   s.isClassicHistograms = isClassicHistograms(results);

@@ -484,6 +484,44 @@ for (const [part, test] of [
 if (!Object.entries(chartOptions).some(([chart, entry]) => entry.fieldConfig.some((o) => !o.core && o.default !== undefined && (coreOf(chart)?.fieldOptions ?? []).includes(o.path)))) {
   fail('fixtures', 'chart-options.json has no entry with a default and no core for a standard field option of the core row (fixtures.21)');
 }
+const stats = ['min', 'q1', 'median', 'q3', 'max'];
+for (const [groups, expected] of [
+  [['time avg max'], false],
+  [['time avg MAX'], false],
+  [['Min Q1 Median Q3 Max'], true],
+  [['category'], false],
+  [stats.map((name) => 'time ' + name), true],
+  [stats.map((name) => 'category ' + name), true],
+  [['service min q1 p50 q3 max'], false],
+  [stats.map((name) => 'service ' + name), true],
+  [stats, false],
+  [[stats.join(' '), 'latency'], true],
+  [['service latency'], true],
+]) {
+  const frames = groups.map((group) => ({
+    data: { enums: group.startsWith('category') ? [['api', 'db']] : [] },
+    schema: { fields: group.split(' ').map((name) => ({
+      name, type: name === 'service' ? 'string' : name === 'time' ? 'time' : 'number',
+    })) },
+  }));
+  if (fits(summary({ A: { frames } }), charts.find((row) => row.name === 'boxplot')) !== expected) {
+    fail('fixtures', 'Incorrect boxplot fit for ' + groups.join(', '));
+  }
+}
+// Prometheus legends identify possible summaries but cannot supply the field names for a join.
+for (const legends of [stats, ['MAX'], ['api', 'db']]) {
+  const frames = legends.map((displayNameFromDS) => ({
+    schema: { fields: [
+      { name: 'Time', type: 'time' },
+      { name: 'Value', type: 'number', config: { displayNameFromDS } },
+    ] },
+    data: { values: [[1, 2], [3, 4]] },
+  }));
+  const expected = legends[0] === 'api';
+  if (fits(summary({ A: { frames } }), charts.find((row) => row.name === 'boxplot')) !== expected) {
+    fail('fixtures', 'Incorrect boxplot fit for legends ' + legends.join(', '));
+  }
+}
 // The cases of core-fits.json (fixtures.21): frames that fit the chart fit the core panel or not (save.8).
 const fitsCases = sets.includes('core-panel') ? readJSON('fixtures/core-panel/core-fits.json').cases : [];
 fitsCases.forEach((c, i) => {
