@@ -1,0 +1,100 @@
+{
+  "specVersion": 1,
+  "panel": {
+    "type": "grafana-echartscartesian-panel",
+    "options": {
+      "seriesType": "line"
+    },
+    "datasource": {
+      "uid": "testdata"
+    },
+    "targets": [
+      {
+        "refId": "A"
+      }
+    ]
+  },
+  "data": {
+    "range": {
+      "from": 1790349877294,
+      "to": 1790353477294
+    },
+    "capturedAt": 1790353477806,
+    "results": {
+      "A": {
+        "status": 200,
+        "frames": [
+          {
+            "schema": {
+              "refId": "A",
+              "meta": {
+                "type": "timeseries-multi",
+                "typeVersion": [
+                  0,
+                  1
+                ]
+              },
+              "fields": [
+                {
+                  "name": "Time",
+                  "type": "time",
+                  "typeInfo": {
+                    "frame": "time.Time"
+                  }
+                },
+                {
+                  "name": "Value",
+                  "type": "number",
+                  "typeInfo": {
+                    "frame": "float64"
+                  },
+                  "labels": {
+                    "pod": "api-0"
+                  },
+                  "config": {
+                    "displayNameFromDS": "api-0"
+                  }
+                }
+              ]
+            },
+            "data": {
+              "values": [
+                [
+                  1790352817294,
+                  1790352877294
+                ],
+                [
+                  40,
+                  43.27
+                ]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "mark": {
+    "name": "label",
+    "instructions": [
+      {
+        "op": "label",
+        "at": {
+          "refId": "A",
+          "frame": 0,
+          "row": "last",
+          "x": "Time",
+          "y": "Value"
+        },
+        "text": "name"
+      }
+    ],
+    "fallback": {
+      "refId": "A",
+      "frame": 0,
+      "row": 0,
+      "x": "Time",
+      "y": "Value"
+    }
+  }
+}

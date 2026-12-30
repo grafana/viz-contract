@@ -41,6 +41,12 @@
       "raisedBy": "renderer",
       "when": "A map layer of the geo panel needs a file that is not in the Renderer",
       "message": "Map layer <name>: <url> is not available offline."
+    },
+    {
+      "code": "mark-unavailable",
+      "raisedBy": "renderer",
+      "when": "A portable mark cannot be drawn",
+      "message": "Mark <name> unavailable: <reason>."
     }
   ]
 }
