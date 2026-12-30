@@ -105,6 +105,12 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     `chartOptionsSha256` (`delivery.21`).
 
   The content of a spec is data of the Renderer, as the options (`version.13`).
+- `delivery.47` A panel spec does not accept an option name that the panel does not have. Thus the Renderer can find
+  each unknown name (`state.55`). Each of these objects has `properties`, and `additionalProperties` `false`:
+  - `options` and `fieldConfig.defaults`.
+  - `fieldConfig.defaults.custom`. If the panel has no custom field option, its `properties` is empty.
+  - Each object of `options` or of `fieldConfig.defaults` whose path is the start of the path of an option in
+    `chart-options.json`, for example `options.legend`.
 
 ## Checks
 
@@ -277,6 +283,8 @@ The Renderer is in the mcp-grafana binary. The App resource `ui://grafana/app.ht
     `chart-options.json` accepts. An option of the `options` list is at its `path` in `options`. An option of the
     `fieldConfig` list is at its `path` in `fieldConfig.defaults`.
   - `panelSpecsSha256` of the manifest is not the hash of the file.
+- `delivery.48` A CI check of the Renderer makes sure that each spec of `panel-specs.json` follows `delivery.47`. It
+  fails when an object of `delivery.47` has no `properties`, or has no `additionalProperties` `false`.
 - `delivery.27` A CI check of the Renderer makes sure that the `core` of the entries follows `delivery.25` and
   `delivery.26`. It reads the core panel of each chart from `registry/core-panels.json`, and the options of each
   core panel from Grafana of `coreVersion`, for example from the types of the `@grafana/schema` package of that

@@ -46,8 +46,8 @@ placeholder.
 - `state.55` `option-unknown`: the viz spec has an option name that the panel does not have. The Renderer ignores
   the name and draws the chart (`spec.9`). The panel spec of `panel.type` (`delivery.45`) gives the names of the
   panel. The Renderer reads `panel.options` and `panel.fieldConfig.defaults` key by key, from the root object:
-  - If the panel spec has `additionalProperties` `false` for an object, each key of the object that is not in its
-    `properties` is an unknown name. The Renderer does not read the keys inside that key.
+  - If the panel spec has `additionalProperties` `false` for an object (`delivery.47`), each key of the object that
+    is not in its `properties` is an unknown name. The Renderer does not read the keys inside that key.
   - If the panel spec permits other keys in an object, no key of the object is an unknown name. The Renderer does
     not read the objects in a list.
   - A key that has dots is one name. For example, `{"legend.placement": "right"}` has an unknown name, because the
