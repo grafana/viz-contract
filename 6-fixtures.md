@@ -155,6 +155,16 @@ are in `fixtures/`, one directory for each set.
   the set. The test draws `spec.json`, and picks another color for that series in the legend. The series must then
   have the color of the legend and the line style of the override. The same must be true after an `update` with
   the same viz spec (`renderer.35`).
+- `fixtures.76` One `options-no-effect` set for the options that have no effect. It has `spec.json` and `state.json`,
+  with the data of `smoke-timeseries`. Only the Renderer test uses it (`fixtures.10`). The state is `ready`, and
+  the notices are `option-unknown` and `option-not-applied`, in this order. The set has these parts:
+  - Unknown names in `options`, in an object of `options`, in `fieldConfig.defaults` and in two overrides
+    (`state.55`). One name is a key that has dots.
+  - One name with HTML text, a quote, a line break and a character that does not show, and one name that is longer
+    than `maxMessageValueChars` (`state.57`).
+  - More unknown names than `maxNoticePaths`, so the message ends with the number of the other paths.
+  - The option `filterable` with the value `true`, which the Renderer does not apply, and the option `links` with
+    an empty list, which is not in the message (`state.56`).
 - `fixtures.21` One `core-panel` set. It has `core-panel.json`, `core-fits.json` and `core-version.json` only.
   For each case of `core-panel.json`, the Source test makes the core panel of `panel` for the chart `chart`,
   with the `chart-options.json` of the set `options` (`fixtures.17`) and `coreVersion`. The core panel must

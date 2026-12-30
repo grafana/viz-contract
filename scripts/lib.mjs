@@ -566,6 +566,13 @@ const quotedValue = (value, constants) => {
   return JSON.stringify(points.length > max ? points.slice(0, max - 1).join('') + '…' : points.join(''));
 };
 
+// The <paths> of option-unknown and option-not-applied (state.57). paths has each path one time, in the order of the rule.
+export const noticePaths = (paths, constants) => {
+  const max = constants.maxNoticePaths.value;
+  const list = paths.slice(0, max).map((p) => quotedValue(p, constants)).join(', ');
+  return paths.length > max ? `${list} and ${paths.length - max} more` : list;
+};
+
 // <chart>, <from> and <to> of state.35, which state.39 also uses.
 const chartValues = (spec, constants) => ({
   chart: quotedValue(chartName(spec), constants),

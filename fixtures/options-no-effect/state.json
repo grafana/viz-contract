@@ -1,0 +1,13 @@
+{
+  "state": "ready",
+  "notices": [
+    {
+      "code": "option-unknown",
+      "message": "The panel does not have these options, so they have no effect: \"options.<b>line</b>\\\"width\\\"\", \"options.graphMode\", \"options.justifyMode\", \"options.legend.isVisible\", \"options.legend.placement\", \"options.legend.position\", \"options.textModexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…\", \"fieldConfig.defaults.custom.cellOptions\", \"fieldConfig.defaults.nullValueMode\", \"fieldConfig.overrides[0].custom.displayMode\" and 1 more."
+    },
+    {
+      "code": "option-not-applied",
+      "message": "The chart does not apply these options of the panel, so they have no effect here: \"fieldConfig.defaults.filterable\"."
+    }
+  ]
+}

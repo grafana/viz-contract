@@ -43,6 +43,32 @@ placeholder.
   draw. `<maxSeries>` is the value of `maxSeries`.
 - `state.11` `geo-map-tiles` and `geo-offline-file`: a map layer of the geo panel needs the network. The Renderer
   draws the layer with no network, or it leaves the layer out.
+- `state.55` `option-unknown`: the viz spec has an option name that the panel does not have. The Renderer ignores
+  the name and draws the chart (`spec.9`). The panel spec of `panel.type` (`delivery.45`) gives the names of the
+  panel. The Renderer reads `panel.options` and `panel.fieldConfig.defaults` key by key, from the root object:
+  - If the panel spec has `additionalProperties` `false` for an object, each key of the object that is not in its
+    `properties` is an unknown name. The Renderer does not read the keys inside that key.
+  - If the panel spec permits other keys in an object, no key of the object is an unknown name. The Renderer does
+    not read the objects in a list.
+  - A key that has dots is one name. For example, `{"legend.placement": "right"}` has an unknown name, because the
+    panel reads only the nested form `{"legend": {"placement": "right"}}`.
+  - A property of an override is an unknown name if its `id` is not the id of a registered field option of the
+    panel (`delivery.22`). The panel spec does not list these ids.
+  - A name that the Renderer reads is not an unknown name, also when the panel spec does not have it. For example,
+    the Renderer reads `histogram` of the chart row `histogram`.
+- `state.56` `option-not-applied`: the panel has the option, and the Renderer does not apply it. These are the
+  options that `delivery.17` leaves out for this reason, for example `filterable` (`renderer.12`). An option that
+  only a panel editor reads is not one of them. A saved panel often has the default of an option, and a default
+  asks for no change. So the Renderer does not report an option that has its default as the value. The default is
+  the `default` of the panel spec. If the panel spec gives none, `false`, `null` and an empty list are the default.
+- `state.57` For each draw, the Renderer gives one `option-unknown` notice at most, and one `option-not-applied`
+  notice at most. `<paths>` is the list of the paths, joined with `, `. A path starts with `options.`,
+  `fieldConfig.defaults.` or `fieldConfig.overrides[<n>].`, as in `tool.39`. The paths of `options` come first, then
+  the paths of `fieldConfig.defaults`, each in the code point order of the paths. The paths of the overrides come
+  last, in the order of the viz spec. A path is in the list one time only. The names can come from a model or from
+  a dashboard, and a model reads them as text (`state.15`). So the Renderer does the four steps of `state.23` on
+  each path, with `maxMessageValueChars`. If there are more than `maxNoticePaths` paths, the list has the first
+  `maxNoticePaths` of them, and then ` and <n> more`, where `<n>` is the number of the other paths.
 
 ## The onState hook
 

@@ -33,7 +33,7 @@ Shape: `schemas/viz-spec.schema.json`.
 ## What the Renderer reads
 
 - `spec.9` The Renderer ignores the fields that it does not know. Thus a new optional field does not break the
-  Renderer.
+  Renderer. For an option name that the panel does not have, the Renderer also gives a notice (`state.55`).
 - `spec.10` The Renderer draws the panel of `panel.type` with `panel.options` and `panel.fieldConfig`, as Grafana
   does with a panel JSON.
 - `spec.11` The Renderer gives the frames of all entries of `data.results` to the panel, in the order of

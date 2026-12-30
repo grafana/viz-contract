@@ -193,7 +193,7 @@ Renderer, pin a tagged version.
 | `maxTitleChars` | 100 | characters | yes | Longest title of the tool arguments |
 | `maxMessageChars` | 1000 | characters | yes | Longest text of a message about a point that the App sends to the conversation |
 | `maxMessageLabels` | 10 | labels | yes | Most labels of the series in a message, and of the field in a data line |
-| `maxMessageValueChars` | 100 | characters | yes | Longest value or label key in a message or in a data line, for example a series name or a label value |
+| `maxMessageValueChars` | 100 | characters | yes | Longest value or label key in a message or in a data line, for example a series name or a label value, and longest option path in a notice |
 | `messageTimeoutMs` | 60000 | ms | yes | Time that the App waits for the answer of the Host to a message |
 | `maxSaveMessageChars` | 4000 | characters | yes | Longest text of the message that sends a save to the conversation |
 | `maxQueryMessageChars` | 4000 | characters | yes | Longest text of the message that asks about the queries of the chart |
@@ -208,6 +208,7 @@ Renderer, pin a tagged version.
 | `chartImageHighHeightPx` | 420 | px | yes | Height of the image of get_chart_image with the detail high |
 | `chartImageTimeoutMs` | 30000 | ms | yes | Time that the Source waits for the draw of the image of get_chart_image |
 | `maxReportSeries` | 10 | series | yes | Most items that have a line in the chart report |
+| `maxNoticePaths` | 10 | paths | yes | Most option paths in the message of a notice |
 | `deprecationDays` | 30 | days | yes | Shortest deprecation period of a change to a frozen interface |
 | `specVersion` | 1 | version | no | The viz spec version that this contract gives |
 | `coreVersion` | 12.3.0 | version | yes | The version of Grafana whose core panels the core panel map is written for. It is the pluginVersion of a core panel |
