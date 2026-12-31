@@ -193,8 +193,28 @@ Extend `e2e/playground.spec.ts` and run `pnpm --filter @tooling/renderer-playgro
 - Show the active path. If v2 lacks a family or feature, show what is missing and offer a switch
   back to v1. Never fall back silently. An unsupported case cannot count as a parity pass.
 
+### Configure features in v2
+
+Add a **Features** panel beside the preview in v2 mode. Start with a checkbox for
+`timeRangeSelector()`. With the same chart and `onRefresh` callback, we should be able to
+turn off the picker, zoom in and see exactly the same refresh request.
+
+- Start with no features selected. Offer a **Match v1** preset that explicitly selects the
+  features needed for the current scenario. Show any gaps in coverage.
+- Show settings for each selected feature that accepts options. For example, once
+  [animations](composable-renderer-implementation.md#where-should-a-consumer-configure-animations)
+  land, let the user set the default duration. Show the resulting `createRenderer(...)`
+  call so they can copy the configuration into an app.
+- Keep these choices separate from the chart JSON. Applying a new selection or changing
+  factory defaults creates a new renderer and remounts the preview with the same spec and
+  data. Remember the selection across mode switches. If disabling a feature leaves an
+  unsupported option in the editor, flag it and let the user fix it or re-enable the feature.
+
+### Check parity and feature selection
+
 Run the existing Playwright scenarios against the packed package. Run every case in v1 and
-each supported case in v2. List unsupported cases. Assert which entry handled each draw so two calls to v1 cannot pass the comparison.
+each supported case in v2 with **Match v1**. Test custom selections separately.
+List unsupported cases. Assert which entry handled each draw so two calls to v1 cannot pass the comparison.
 
 | Exercise | What to compare |
 | --- | --- |
@@ -203,6 +223,8 @@ each supported case in v2. List unsupported cases. Assert which entry handled ea
 | Change options, size and theme | Updates on the same handle, correct values and preserved interactions |
 | Enter invalid JSON, then an invalid chart, then repair it | Editor errors, last valid preview, renderer diagnostics and recovery |
 | Zoom, refresh and interact with controls | Visible controls and outgoing requests, including range and query identity |
+| Disable the picker, zoom, then re-enable it | The picker disappears and returns. Each zoom sends one request with the expected range. |
+| Change a feature default, switch to v1 and back | The v2 settings and generated call agree. The chart JSON and data stay unchanged. |
 | Toggle repeatedly during a pending draw | One live handle, no stale completion, duplicate listeners or lost editor input |
 | Reload a shared link and reset | Same scenario, data privacy and restoration behavior |
 
