@@ -1,0 +1,914 @@
+# A composable visualization renderer
+
+**Draft for discussion.** This proposal changes no contract rule, registry, fixture or published API.
+The examples describe a possible API. The numbered chapters still define conformance.
+
+**Decision requested.** Can we agree on how consumers select families and features, and test that design
+with Cartesian and the time range selector? We can make this decision before we decide whether to
+publish a second version of the viz spec.
+
+## Which parts of the renderer should we share?
+
+A dashboard panel and an App Observability plugin both draw a time series. The plugin also draws
+change points on the series. We want to share the implementation of Cartesian in the same frame.
+We want each consumer to decide independently whether it supports custom marks. Mounting the plugin
+first should have no effect on what the dashboard accepts.
+
+MCP Grafana has a separate packaging constraint. The App must work offline with all the JavaScript
+and CSS it needs. Whether we select one family or all of them, the sandbox cannot fetch another
+chunk. A web application may prefer to fetch a family on first use.
+
+Another consumer may arrive after the chart has rendered. Assistant needs to understand what
+the panel supports and diagnose bad input without making every panel load an inspector.
+
+## What would a consumer write?
+
+```ts
+import { createRenderer, specVersion, type SpecOf } from '@grafana/viz-renderer';
+import { cartesian } from '@grafana/viz-renderer/families/cartesian';
+import { heatmap } from '@grafana/viz-renderer/families/heatmap';
+import { imageExport } from '@grafana/viz-renderer/features/imageExport';
+
+const renderer = createRenderer({
+  families: [cartesian(), heatmap()],
+  features: [imageExport()],
+});
+
+const spec = {
+  specVersion,
+  type: 'cartesian',
+  panelOptions: { seriesType: 'line' },
+} satisfies SpecOf<typeof renderer>;
+
+const chart = renderer.render(el, spec, data, { onState });
+chart.update(spec, nextData);
+// After the current draw reports ready:
+const image = await chart.toImage();
+chart.destroy();
+```
+
+Here `type` selects a family locally. The adapter still uses the registered panel ID and the current
+spec version when it reads the existing [viz spec](2-viz-spec.md).
+
+Each call to `createRenderer` selects the available families and features. `render` takes a
+chart definition, data and host callbacks separately. A refresh can reuse the definition.
+TypeScript can infer which options and methods exist from those imports. For example, the
+handle above has `toImage()`, and the spec cannot select Geo.
+
+## How do families and features relate?
+
+A family should be implementable without knowledge of the optional features that extend it.
+A feature should be implementable without modifying the families it extends,
+provided the necessary extension points already exist.
+
+A **family** knows how to interpret its options and draw its data. An **extension point** is a
+specific opportunity to participate in that work. A **contribution** is the implementation a
+feature supplies for that opportunity. The **capabilities** of a renderer are the result of matching
+its contributions to its families.
+
+```mermaid
+flowchart TD
+  C[Consumer imports] --> R[createRenderer]
+  R --> K[Core lifecycle]
+  R --> F[Families]
+  R --> X[Features]
+  F --> A[Cartesian]
+  F --> H[Heatmap]
+  F --> G[Geo]
+  F --> L[Relations]
+  X --> M[Custom marks]
+  X --> N[Animations]
+  X --> T[Time range selector]
+  X --> I[Image export]
+```
+
+Consider animations. A feature can supply the same option processor for Cartesian and Heatmap
+and a different processor for Relations. When a consumer selects Cartesian and Geo, the renderer
+matches only the Cartesian contribution. The same keys tell TypeScript which branch of the spec
+accepts animation options. Neither family needs to check for an animations feature.
+
+The time range selector works at a different level. It contributes an item to the toolbar.
+A dashboard panel can still request new data when the user zooms without displaying its own
+time picker.
+
+## How can Assistant inspect an existing chart?
+
+Suppose a user zooms in on a jump in latency, opens Assistant and asks, “How can I make this change
+easier to see?” Or the chart fails to draw and the user asks, “What’s wrong with my config?”
+
+We want Assistant to see the chart the user is looking at, including its current state or the
+input that failed. Rendering a second chart can lose the zoom, repeat an expensive draw or
+produce a different error. Loading inspection tools in every dashboard would make every user
+pay for a feature they might never open.
+
+Assume the host has a configured `renderer` and a live `chart` it mounted. When the user opens
+Assistant, the host can load two ordinary features and attach them to that chart.
+
+```ts
+const [{ introspection }, { validation }] = await Promise.all([
+  import('@grafana/viz-renderer/features/introspection'),
+  import('@grafana/viz-renderer/features/validation'),
+]);
+
+const assistantRenderer = renderer.injectFeatures(introspection(), validation());
+const assistantChart = assistantRenderer.attach(chart);
+
+try {
+  const capabilities = await assistantChart.capabilities();
+  const schema = await assistantChart.schema();
+  const current = await assistantChart.validate();
+  // Assistant proposes an edit. Check it before offering it to the user.
+  const proposed = await assistantChart.validate(proposedSpec);
+} finally {
+  assistantChart.detach();
+}
+```
+
+**Why two calls?** `injectFeatures` answers “What else can I do?” It returns a new renderer.
+It uses the same registration and conflict checks as passing those features to `createRenderer`
+in the same order. It leaves the original renderer and its handles alone. The derived renderer
+can render a new chart, but it has no way to know which existing chart the user meant.
+
+`attach` answers “Which chart am I working with?” It returns a view of that live handle with
+the additional inspection methods. Nothing mounts, redraws, reruns a query or changes the
+chart's configuration. A host can reuse the derived renderer to inspect another handle from
+the same source renderer.
+
+### What does the attached view describe?
+
+Always describe the **original chart**. If Assistant knows how to draw custom marks and the panel
+does not, suggesting a custom mark gives the user a configuration they cannot apply. Derive the
+schema and allowed edits from the panel's configuration. Report which of its operations are
+available given the current data, host callbacks and draw state. Keep the inspector's own methods
+out of that inventory.
+
+For a failed draw, validate the original input before defaults or migrations hide the mistake.
+If the family cannot be resolved, return the source renderer's authoring schema and the diagnostic
+for the invalid selection. Never guess a family. Validation returns issues with paths so the host can identify which fields to correct.
+The host decides which input and diagnostics
+Assistant may read. An attachment grants no permission to export data or apply an edit.
+
+### Which features can attach?
+
+Use one feature definition. A feature that can extend a live handle supplies an optional attachment
+hook alongside its normal installer. The hook receives a read-only view of the current inputs,
+diagnostics and state allowed by the host. It returns methods and cleanup for this attachment.
+The installer and the hook share the implementation of those methods.
+
+| Operation | Proposed behavior |
+| --- | --- |
+| Derive with a new drawing feature | New mounts can use it. Existing mounts do not change. |
+| Attach introspection or validation | Expose only the added read-only methods and `detach()`. The source handle retains `update()` and `destroy()`. |
+| Attach a feature that needs a new draw, such as custom marks | Reject the entire attachment before installing anything. Never silently skip a feature. |
+| Attach to an unrelated or destroyed handle | Reject it. For the pilot, require the exact source renderer from which the inspector was derived. |
+| Update the source while attached | Subsequent calls see the latest draw. Reject pending results from a superseded draw. |
+| Detach or destroy the source | Release attachment listeners and pending work once. Detach is idempotent. Destroy invalidates every attached view. |
+
+Check the **added** features for attachment support. Existing features already run on the chart.
+When the added feature tuple is known, expose `attach` only if all additions support it. Check
+again at runtime for dynamically chosen features. If a hook fails, release earlier hooks in
+reverse order and leave the source chart usable.
+
+A useful isolation test is to attach two inspectors to a chart, detach one, update the chart
+and destroy it during a pending validation. The remaining inspector should see the update, reject
+the stale result and release its listeners. Verify that the original chart drew only for the update.
+
+The host supplies the handle. Discovery across frames, permissions and transport are host
+integration questions. An iframe would need a scoped messaging bridge. Passing JavaScript
+handles across isolated runtimes is outside this proposal.
+
+## Is this a v2 of the contract?
+
+There are three decisions here. Giving them all the same version number would hide which consumers
+need to change.
+
+| Decision | What changes? | Proposed first step |
+| --- | --- | --- |
+| Renderer package API | How an application constructs a renderer and calls it | Add a factory in `@grafana/viz-renderer`. Keep the existing entry points during migration. |
+| Viz spec version | What a producer writes and a reader must understand | Keep the current [serialized spec](2-viz-spec.md). Split the inputs at the application boundary. |
+| Contract release | Compatibility promises between the Source, App, Renderer and other consumers | Keep existing rules in force. Review each proposed change under [Versioning](8-versioning.md). |
+
+The repository supports major releases. A breaking change to a frozen interface requires a major
+release and a deprecation period. A major release also changes the Go module path to
+`github.com/grafana/viz-contract/v2`. See the [version label check](.github/workflows/version-label.yml)
+and [release workflow](.github/workflows/release.yml). The cost reaches Go consumers even if the
+motivation is a TypeScript API.
+
+The viz spec and Renderer API have the internal promise until the CDN transition described in
+`version.11`. Changing an internal interface calls for a minor release with internal release notes
+under `version.3`. That assumes the parties ship together. Independently released panels and plugins
+give us a reason to revisit that assumption before promising this interface to them. Tool arguments
+and saved panels have their own promises. A new renderer option alone need not change the contract
+version (`version.13`).
+
+**When would we want a second spec?** If Pages, MCP and Grafana need to exchange a durable chart
+definition independently of any query result, we should specify that object, how to associate data
+with it, and how an older reader behaves. Removing required `data` from today's envelope would
+change its meaning. We can test separate runtime inputs without doing that. A new serialized form
+deserves its own proposal and migration fixtures. Decide its contract release label from the
+interfaces it actually changes.
+
+## What should we do first?
+
+| Step | Change | Evidence to continue |
+| --- | --- | --- |
+| Establish a baseline | Build the existing full renderer and record the release, peers, fixture and build settings. | Reproducible size and behavior measurements |
+| Separate construction | Put the current adapters behind a factory. Keep the full configuration and old exports working. | Contract fixtures and existing consumers still pass |
+| Prove selection | Import Cartesian independently. Extract the time range selector as the first feature. | A panel can zoom without the picker. Its build omits the picker and unrelated families. |
+| Prove sharing and delivery | Build a host panel and app plugin separately. Build a single-script consumer from the same entries. | One Cartesian evaluation in the shared frame. No chunk requests in the sandbox. |
+| Test attachment | Open Assistant on a zoomed chart and on a failed draw. | No extra draw or query. Validation sees the original error. Detaching releases listeners and preserves zoom. |
+| Prove type and schema agreement | Generate options for one family and a scoped feature. Compare type tests, schema fixtures and actual rendering. | All three agree on the supported combinations and preserve reader compatibility. |
+| Migrate consumers individually | Move the playground, React bindings and MCP App only when each has a tested replacement. | Record dependencies, limitations and rollback path per consumer. |
+
+Measure Cartesian alone, Cartesian with the picker and the full configuration in both split and
+inline builds. Record initial and total compressed bytes, requests, first ready time and update time
+separately. Record actual peers and which code the host already loaded. Inspect module lists for
+Geo assets, schema compilers and unrelated feature implementations. Repeat with the same inputs and
+report variance. Do not infer savings from source imports or compare a warm host to a cold sandbox.
+
+We can stop after any additive step. If most of the cost comes from peers we cannot remove, report
+that result before expanding the extraction. If runtime sharing fails, fix the host integration
+before promising deduplication. Retain the existing full build as the rollback path.
+
+Retiring the npm standalone entries is a separate package decision. Inventory both imperative and
+React callers, provide a working consumer build and migration notes, and show equivalent behavior
+before removal. The private artifact used for the contract has separate delivery obligations.
+Removing an npm export does not discharge them.
+
+## What would we ratify?
+
+| Decision | Proposed disposition | What would change the decision? |
+| --- | --- | --- |
+| Application selects families and features. Host selects delivery. | Accept for the pilot. | A real consumer cannot package or share the selected code. |
+| Features own family-specific contributions. Core runs generic extension points. | Accept for the pilot. | A second family cannot use the extension point without a feature-specific branch. |
+| Runtime configuration and query data have separate lifecycles. | Accept behind an adapter. | A current envelope cannot be decoded without losing behavior. |
+| Derive a renderer and attach read-only features to existing handles. | Prototype with Assistant. | The host cannot expose the original state safely or preserve the mounted chart. |
+| Generated types and optional runtime schemas share an authoring source. | Prototype on one family. | Generated schemas diverge from options applied by the panel. |
+| Publish a new durable spec or a contract major. | Defer. | An identified interoperability requirement cannot be met by the current format and adapters. |
+| Publish third-party registries, remove standalone or choose a host loader. | Defer each decision. | Pilot results and a concrete consumer establish the requirement. |
+
+Before adopting a rule in this repository, identify the producer, consumer, observable behavior,
+failure case and compatibility promise. Add the rule to the relevant chapter with a fresh ID.
+Update affected schemas, registries and fixtures together. Keep package implementation choices in
+the renderer repository unless another component relies on them for interoperability.
+
+For a future serialized version, bring examples of old producer to new reader, new producer to
+old reader, a deployment with mixed versions and a saved visualization reopened after upgrade.
+Specify how readers negotiate versions, how to preserve unknown options, how to deprecate a frozen
+shape and how to roll back. Add a release and Go import migration plan if a contract major is needed.
+
+### Further reading
+
+- [API and lifecycle](#appendix-a-api-and-lifecycle) covers exports, data updates and React.
+- [Feature implementation](#appendix-b-feature-implementation) covers registration and ECharts.
+- [Type inference](#appendix-c-type-inference) includes a standalone compiler experiment.
+- [Schemas and agent tools](#appendix-d-schemas-and-agent-tools) covers introspection and validation.
+- [Delivery and compatibility](#appendix-e-delivery-and-compatibility) maps the proposal to current rules.
+
+## Appendix A. API and lifecycle
+
+| Proposed export | Purpose |
+| --- | --- |
+| Package root | Factory, lifecycle and type utilities. No default families or optional features in the factory. |
+| `/families/<id>` | One family descriptor, its typed configuration, migrations and implementation loader |
+| `/features/<id>` | One optional behavior and the contributions it owns |
+| `/react` | React lifecycle binding for a configured renderer |
+| `/schema` | Build-time composition of selected JSON Schemas and agent descriptions |
+| `/runtime` | Coordinate initialization when applications share ECharts |
+| `/artifacts/*` | Versioned files for a particular distribution, such as the full MCP build |
+
+Start with individual subpaths. Verify that a minimal consumer cannot reach the full configuration
+through the package root, including during the transition from the default renderer.
+
+### What belongs to a chart, a draw and a host?
+
+| Input | Examples | When it changes |
+| --- | --- | --- |
+| Configuration passed to the factory | Families, features, consumer customizations | When the app chooses a different set of capabilities |
+| Chart definition | Family, panel options, field configuration, title, target identities | When the author edits the chart |
+| Data | Frames by query, errors, effective range, capture time | When a query completes or data streams in |
+| Host context and callbacks | Theme, time zone, toolbar slots, refresh requests | When the environment or host behavior changes |
+
+A refresh passes the existing definition and new data in one update. Changing both inputs in the
+same call avoids a draw with new options and stale data. Keep the requested relative range separate
+from the absolute range that produced the frames. Preserve the ordering of targets and the original
+query references even when a query fails. A native Grafana adapter should accept data frames without
+a JSON round trip. An MCP adapter decodes frame JSON at its boundary.
+
+The factory returns a reusable configuration. Each `render` returns a distinct handle immediately.
+Loading code and drawing can take longer. Each handle owns its selection, active view, pending
+requests, listeners and cleanup. A late load for an earlier update cannot commit a stale draw.
+Destroying one chart does not unregister shared code or change another chart's state.
+
+### React
+
+A React binding can take a configured renderer as a prop. Construct it outside the component so updates
+do not replace the renderer. A stable renderer and new data call `update`. A renderer change
+releases the old handle. Test unmount during a pending draw and React Strict Mode remounts.
+
+```tsx
+import { Viz } from '@grafana/viz-renderer/react';
+
+function Latency({ spec, data }: LatencyProps) {
+  return <Viz renderer={renderer} spec={spec} data={data} />;
+}
+```
+
+## Appendix B. Feature implementation
+
+### A family owns the drawing path
+
+```ts
+import type { CartesianOptions } from './types.gen';
+import { migrations } from './migrations';
+
+export function cartesian() {
+  return defineFamily<CartesianOptions>()({
+    id: 'cartesian',
+    panelTypes: ['grafana-echartscartesian-panel'],
+    migrations,
+    load: () => import('./adapter'),
+  });
+}
+```
+
+The descriptor is small enough to inspect synchronously. Its loader imports the plugin metadata,
+option builder and series installers it needs. It must not call through a map that imports every
+other family. A family may support multiple panel IDs. Resolve those IDs explicitly and reject
+ambiguous mappings when constructing the renderer.
+
+### A feature owns its applicability
+
+Suppose we support animation on Cartesian and Heatmap. Relations needs a different implementation.
+Geo does not participate in this example. These are illustrative choices, not a claim about current
+panel support.
+
+```ts
+const standard = defineContribution<{ animations?: AnimationOptions }>()({
+  processOptions: applyAnimations,
+});
+
+export function animations(defaults: AnimationOptions = {}) {
+  return defineFeature({
+    id: 'animations',
+    defaults,
+    families: {
+      cartesian: standard,
+      heatmap: standard,
+      relations: defineContribution<{ animations?: RelationsAnimationOptions }>()({
+        processOptions: applyRelationsAnimations,
+      }),
+    },
+  });
+}
+```
+
+This sketch shows only the family processors. [Appendix C](#appendix-c-type-inference)
+shows the methods contributed to the renderer and handle.
+
+The keys are the compatibility declaration. Use type-only imports for family interfaces. A feature
+does not import a family adapter. If a variant pulls in a large dependency, expose that variant as
+a separate import. A runtime lookup by family ID does not guarantee the bundler can drop the other
+entries of the same feature.
+
+The shared option builder does the same work for every family that uses this extension point.
+
+```ts
+const option = adapter.buildOptions(spec, data);
+for (const process of plan.optionProcessors) {
+  process(option, context);
+}
+adapter.applyRenderingLimits(option, context);
+chart.setOption(option);
+```
+
+Build a fresh option per draw. Processors must leave input frames and the caller's spec intact.
+Apply hard limits last so a feature cannot turn animation back on for a preview or a series that
+cannot afford it. ECharts may include animation machinery in its core. Measure the effect of
+removing our feature before claiming a byte saving.
+
+### A feature can also extend the renderer itself
+
+A toolbar item has no reason to know which library draws the chart.
+
+```ts
+export function timeRangeSelector() {
+  return defineFeature({
+    id: 'timeRangeSelector',
+    install(registry) {
+      registry.registerToolbarItem({
+        id: 'timeRangeSelector',
+        visible: ({ onRefresh, timeRange }) => Boolean(onRefresh && timeRange),
+        load: () => import('./TimeRangeSelector'),
+      });
+    },
+  });
+}
+```
+
+The toolbar iterates over items, evaluates their visibility and renders the visible controls.
+No item means no space reserved for that item. The host can supply a refresh callback for zoom
+without importing the picker. A host that imports the picker but supplies no callback gets no
+picker. Availability at build time and visibility for the current draw answer different questions.
+
+| Contribution | Feature | Where a consumer sees it |
+| --- | --- | --- |
+| Family option processor | Animations | Options of compatible family branches |
+| Drawing instructions | Custom marks | Mark options for compatible families |
+| Toolbar item | Time range selector | UI when the host supports range changes |
+| Request and acknowledgement | Annotations | Callback on render and method on the mounted handle |
+| Image export | Image feature | Method on a mounted handle |
+| Schema or validation | Optional tooling | Build output or method on a configured renderer |
+
+Keep the internal registry small. Installing a renderer method does not require extending the
+registry's own type with that method. Start with the extension points required by the pilot. A new
+one should name its inputs, output, lifetime, ordering and failure behavior. A third-party plugin
+API would require a separate compatibility decision.
+
+### How do we assemble a renderer?
+
+1. Read literal IDs and descriptors synchronously. Reject duplicate family IDs, panel mappings,
+   feature IDs and competing registrations for a public method or option path. Name both contributors.
+2. For each selected family, look up that key in each selected feature. Keep matching contributions
+   in declaration order. A feature can support more families than the consumer imports. An
+   unmatched entry adds no options. Report a family-only feature with no matches during development.
+3. Collect renderer-wide contributions once. Keep the resulting registration plan private to this
+   renderer. If introspection is present, derive its public description from the plan.
+4. Resolve each chart to its family before loading code. Load the selected implementation on first
+   use. Share concurrent loads for the same module and clear a rejected load so a later draw can retry.
+5. For every draw, apply the plan to the current inputs. A failed plugin must not leave a partially
+   updated chart claiming to be ready. Propagate failures through the relevant state and notice rules.
+6. Dispose per-handle resources on destroy. Cancel or ignore pending work owned by that handle.
+   A failed or destroyed handle cannot cancel another handle's load.
+
+A configuration error is a programming error at construction. A bad external spec is an input
+error at draw time. In particular, preserve the error order in [States and notices](4-states-and-notices.md)
+and the throw behavior of `renderer.3` for the contract entry.
+
+### Where should a consumer configure animations?
+
+A dashboard may want to turn off animations for every chart it created. A panel author may also
+want to animate a single chart. We can express both without adding an animation option to every
+call to `createRenderer`.
+
+```ts
+const renderer = createRenderer({
+  families: [cartesian(), geo()],
+  features: [animations({ enabled: true, duration: 300 })],
+});
+
+const chart = renderer.render(el, line, data);
+chart.setAnimationsEnabled(false);
+renderer.setAnimationsEnabled(false);
+```
+
+Pass defaults to the feature factory. A top-level `config` contribution would give us a second
+place to configure the same feature, and two unrelated features could claim the same key.
+Keep `renderOptions` for inputs specific to a mount, such as a host callback.
+
+For a draw that supports animation, resolve each setting in the following order.
+
+1. Start with the feature defaults. Apply any explicit settings from the chart definition.
+2. A handle override wins over the definition for that mount. Clear the override when the
+   handle starts drawing a different family.
+3. Disabling animation on the renderer suppresses it on all its current and future mounts.
+   Re-enabling it lifts that restriction and preserves individual preferences.
+4. Respect reduced motion and the adapter's rendering limits regardless of those preferences.
+
+The proposed setters affect subsequent draws. They do not rewrite the spec or promise to stop a
+transition in progress. The handle can change family on update, so its method set stays stable.
+On a family without an animation contribution the setter has no effect. A second renderer sharing
+the same Cartesian module has independent settings. Omitting the feature removes both setters.
+
+### Which work belongs in ECharts?
+
+Use native series installers and lifecycle hooks for work that needs ECharts' layout or rendering
+phases. For example, label placement can use a layout hook. A host toolbar item has no reason to
+use one. Prefer a renderer-local processor for a per-consumer option such as animation.
+
+ECharts extension registration is shared by users of the same ECharts runtime. Install compatible
+extensions once per runtime. Respect initialization order where an extension must precede a native
+installer. Avoid global hooks that close over a particular renderer's configuration. If a global
+hook is unavoidable, dispatch on chart-local state and remove that state on disposal. A lazy feature
+cannot retroactively install an early hook. Require it during host initialization or reject that
+combination with an actionable error.
+
+For [portable custom marks](https://github.com/grafana/viz-contract/issues/201), a feature could supply
+a renderer for bounded drawing instructions. Resolving an unsupported mark and its declared fallback
+must still work when the feature is absent. The representation, allowed primitives, limits and notice
+rules remain open in that issue. This proposal grants no ability to run code supplied in a spec.
+
+## Appendix C. Type inference
+
+Use a discriminated union over the selected families. Within each branch, intersect the family's
+options with the contributions addressed to that family. Taking the intersection first and applying
+it to every branch would incorrectly allow Geo to use Cartesian options.
+
+This compile-time experiment covers construction and method inference. It omits attachment. Run it with `tsc --strict --noEmit`
+and a current DOM and ES library. The declarations stand in for the implementation. The fields
+on the descriptors represent inferred types. They need no values in a shipping bundle. In production
+we can use a type-only marker for generated options and infer method types from their implementations.
+
+```ts
+declare const specVersion: number; // Supplied by the contract constants registry.
+
+type Family = { id: string; options: object };
+interface FeatureContributions {
+  families?: Record<string, object>;
+  renderer?: object;
+  renderOptions?: object;
+  handle?: object;
+}
+
+interface Feature<C extends FeatureContributions = FeatureContributions> {
+  id: string;
+  install(registry: Registry): void;
+  readonly __contributions?: C;
+}
+
+interface Registry {
+  registerToolbarItem(item: { id: string }): void;
+}
+
+type Intersect<U> =
+  (U extends unknown ? (value: U) => void : never) extends
+    (value: infer I) => void ? I : never;
+
+type Collect<X, K extends keyof FeatureContributions> =
+  X extends Feature<infer C> ? C extends Record<K, infer Value> ? Value : never : never;
+
+type ForFamily<Map, Id> =
+  Map extends unknown ? Id extends keyof Map ? Map[Id] : never : never;
+
+type SpecFor<F extends Family, X extends Feature> =
+  F extends unknown ? {
+    specVersion: typeof specVersion;
+    type: F['id'];
+    panelOptions: F['options'] & Intersect<ForFamily<Collect<X, 'families'>, F['id']>>;
+  } : never;
+
+type Handle<S, X extends Feature> = {
+  update(spec: S, data: unknown): void;
+  destroy(): void;
+} & Intersect<Collect<X, 'handle'>>;
+
+type RenderOptions<X extends Feature> = {
+  onRefresh?: () => void;
+} & Intersect<Collect<X, 'renderOptions'>>;
+
+declare function createRenderer<
+  const F extends readonly [Family, ...Family[]],
+  const X extends readonly Feature[] = [],
+>(config: { families: F; features?: X }): {
+  render(
+    el: HTMLElement,
+    spec: SpecFor<F[number], X[number]>,
+    data: unknown,
+    options?: RenderOptions<X[number]>,
+  ): Handle<SpecFor<F[number], X[number]>, X[number]>;
+} & Intersect<Collect<X[number], 'renderer'>>;
+
+declare const cartesian: () => {
+  id: 'cartesian'; options: { seriesType: 'line' | 'bar' };
+};
+declare const geo: () => { id: 'geo'; options: { projection: string } };
+
+interface AnimationOptions {
+  enabled?: boolean;
+  duration?: number;
+}
+
+interface AnimationContributions extends FeatureContributions {
+  families: {
+    cartesian: {
+      /** Animate transitions between successive draws. */
+      animations?: AnimationOptions;
+    };
+    heatmap: {
+      /** Animate changes to the heatmap. */
+      animations?: AnimationOptions;
+    };
+    relations: {
+      /** Animate the initial placement of nodes and edges. */
+      animations?: { initialLayout?: boolean };
+    };
+  };
+  renderer: {
+    /** Allow or suppress animations across this renderer's charts. */
+    setAnimationsEnabled(enabled: boolean): void;
+  };
+  handle: {
+    /** Override animation settings for this chart when its family supports them. */
+    setAnimationsEnabled(enabled: boolean): void;
+  };
+}
+
+declare function animations(defaults?: AnimationOptions): Feature<AnimationContributions>;
+declare function imageExport(): Feature<{
+  handle: { toImage(): Promise<Blob> };
+}>;
+declare function annotations(): Feature<{
+  renderOptions: { onAnnotate?: (message: string) => void };
+}>;
+
+const el = document.createElement('div');
+const data: unknown = [];
+const full = createRenderer({
+  families: [cartesian(), geo()],
+  features: [animations(), imageExport(), annotations()],
+});
+type Spec = Parameters<typeof full.render>[1];
+const line = { specVersion, type: 'cartesian',
+  panelOptions: { seriesType: 'line', animations: { enabled: true } },
+} satisfies Spec;
+const mounted = full.render(el, line, data, { onAnnotate: message => console.log(message) });
+mounted.toImage();
+mounted.setAnimationsEnabled(false);
+full.setAnimationsEnabled(false);
+// @ts-expect-error Introspection was not installed.
+full.schema();
+full.render(el, { specVersion, type: 'geo', panelOptions: { projection: 'world' } }, data);
+
+// @ts-expect-error Heatmap was not imported.
+full.render(el, { specVersion, type: 'heatmap', panelOptions: {} }, data);
+// @ts-expect-error This version of animations has no Geo contribution.
+full.render(el, { specVersion, type: 'geo', panelOptions: { projection: 'world', animations: { enabled: true } } }, data);
+
+const minimal = createRenderer({ families: [cartesian()] });
+// @ts-expect-error No renderer-wide toggle without the animations feature.
+minimal.setAnimationsEnabled(false);
+// @ts-expect-error No annotation callback without the annotations feature.
+minimal.render(el, { specVersion, type: 'cartesian', panelOptions: { seriesType: 'bar' } }, data, { onAnnotate: () => {} });
+// @ts-expect-error The minimal renderer has no animations feature.
+minimal.render(el, { specVersion, type: 'cartesian', panelOptions: { seriesType: 'line', animations: { enabled: true } } }, data);
+// @ts-expect-error The minimal handle has no image export method.
+minimal.render(el, { specVersion, type: 'cartesian', panelOptions: { seriesType: 'line' } }, data).toImage();
+```
+
+The optional `__contributions` marker carries type information only. The feature installer still
+has to provide each method at runtime. The example spells out the inferred shape so we can test
+it in isolation. Derive the family keys from the contribution map and method signatures from the
+implementations where possible. Avoid a second hand-maintained list of supported families.
+`Collect` selects only required contribution groups. Inheriting an optional group from
+`FeatureContributions` does not install anything.
+
+Generate JSDoc directly above each property from the corresponding JSON Schema description.
+Use `/** ... */` so completion and hover can show the description for the selected family.
+Check the published declarations in a TypeScript language service test. Ask for completions on
+Cartesian and Geo, inspect the documentation for Cartesian and verify that Geo omits the option.
+
+The same technique applies to React props. Keep literal IDs through the factory.
+Widening a family array to a general list of strings loses the useful information. A runtime choice
+between configurations needs a corresponding narrowing step. A TypeScript type cannot tell us which
+plugin a server will choose tomorrow.
+
+Excess property checking is strongest on fresh literals. Use `satisfies` at the authoring site.
+A previously assigned object can carry extra fields. Generated negative properties such as
+`animations?: never` can exclude known incompatible keys more strictly. None of these checks
+validate an untrusted JSON document.
+
+## Appendix D. Schemas and agent tools
+
+The goal is to write down the shape of a family option once. JSON Schema describes the option.
+Generate the TypeScript declaration and test the generated type against examples. Keep the migration
+handwritten. Start with a family whose option schema can be compared with existing renderer output.
+
+```text
+families/cartesian/
+  index.ts             descriptor, loader and migration references
+  adapter.ts           rendering implementation
+  migrations.ts        handwritten conversions
+  types.gen.ts         generated declarations, imported as types
+  schemas/
+    index.ts           generated loaders by supported version
+    v1.json            option schema
+features/animations/
+  index.ts             family contributions
+  migrations.ts        conversions of feature-owned options, if needed
+  types.gen.ts         generated declarations
+  schemas/
+    index.ts           generated lookup by family and version
+    cartesian.v1.json  schema of the contribution
+```
+
+This is a proposed layout for the implementation repository. The contract repository continues
+to own cross-component shapes, rules, registries and conformance examples. Avoid a second hand-edited
+copy of each panel's options here. Today the Renderer build reports registered panel options under
+[Delivery](7-delivery.md). Before changing their source, compare paths, defaults, applicable series,
+field overrides, presets, labels and descriptions against the panel builders. Preserve those checks
+even when a schema generates the TypeScript side.
+
+### Three ways to use the same definitions
+
+| Consumer | What it imports | What it pays for |
+| --- | --- | --- |
+| Typed application | Family and feature factories | Rendering, necessary guards and selected migrations |
+| Agent tooling or build script | Separate schema entry and selected descriptors | Schema composition while building or querying metadata |
+| Application receiving untrusted JSON | Explicit validation integration at its trust boundary | Selected schemas and validator, or a precompiled validator |
+
+No default family entry imports JSON Schema, even through `import()`. A consumer that inlines
+dynamic imports would otherwise pull those files into its script. The generated schema index lives
+behind a separate entry. A build tool can look up IDs in the entire index. An offline validator that
+needs precise selection imports individual schema modules or uses a build-generated subset index.
+A flag that turns off validation after the import is too late.
+
+```ts
+// build-schema.ts runs outside the browser build.
+import { generateSchema } from '@grafana/viz-renderer/schema';
+import { config } from './renderer.config';
+
+const schema = await generateSchema(config);
+```
+
+Keep descriptors safe to inspect without a DOM. Build one schema branch per selected family and
+version. Each branch fixes the discriminator and includes only matching contributions. Resolve
+references against stable IDs. Preserve constraints, defaults and descriptions. For closed objects,
+compose known properties before closing the object, or use a compatible dialect's
+`unevaluatedProperties` at the combined boundary. Simply intersecting two schemas that independently
+reject additional properties can reject every extension.
+
+Keep strict authoring schemas distinct from permissive readers. An agent should see only options it
+can use. A reader of a saved panel may need to accept unknown fields and report a notice under
+`state.55`. Do not silently change that behavior by running the strict authoring schema on a read.
+Keep required bounds, input checks, state transitions and unknown-option diagnostics in the full
+contract path. If those require metadata, measure it separately. Type erasure cannot replace them.
+
+### What can an agent discover?
+
+An agent choosing a chart needs to know what it can author. An agent editing a mounted chart may
+instead want to know whether it can export an image right now. Give the same two queries different
+scopes. Use JSON Schema Draft 2020-12, the dialect of the [viz spec](schemas/viz-spec.schema.json).
+The type names below describe proposed public results.
+
+```ts
+interface IntrospectionContributions extends FeatureContributions {
+  renderer: {
+    /** Returns the JSON Schema for all specifications supported by this renderer. */
+    schema(): Promise<JSONSchema>;
+
+    /** Describes the families, features and operations supported by this renderer. */
+    capabilities(): Promise<RendererCapabilities>;
+  };
+
+  handle: {
+    /** Returns the JSON Schema applicable to the current visualization. */
+    schema(): Promise<JSONSchema>;
+
+    /** Describes the features and operations available given the current spec, data and host. */
+    capabilities(): Promise<VisualizationCapabilities>;
+  };
+}
+
+interface RendererCapabilities {
+  specVersions: readonly number[];
+  families: readonly {
+    id: string;
+    description: string;
+    seriesTypes: readonly string[];
+    features: readonly string[];
+  }[];
+  features: readonly FeatureCapabilities[];
+  operations: readonly OperationCapabilities[];
+}
+
+interface VisualizationCapabilities {
+  family: string;
+  features: readonly FeatureCapabilities[];
+  operations: readonly OperationCapabilities[];
+}
+
+interface FeatureCapabilities {
+  id: string;
+  description: string;
+}
+
+interface OperationCapabilities {
+  name: string;
+  description: string;
+  available: boolean;
+  unavailableReason?: string;
+}
+```
+
+The renderer schema describes the authorable spec separately from query data. Each family lists
+only its applicable features. The handle schema narrows the available options to the current
+family and, where relevant, series type. It should still let an agent change an option. It should
+not freeze every current value into the schema.
+
+Consider a renderer with Cartesian, Geo, animations and image export. An agent can discover that
+it can animate a Cartesian chart. On a Geo handle it finds no animation options. While that chart
+is drawing, the handle can report `toImage` as unavailable and explain that it needs a ready chart.
+Once ready, the operation becomes available without a change of schema. With image export omitted,
+the operation is absent. Describing an operation does not authorize the agent to call it.
+
+All four methods return promises so implementations can defer loading descriptions and schemas.
+Cache renderer metadata by configuration and supported spec version. Associate handle results with
+a draw. Discard stale results if an update or destroy overtakes a request. Read availability from
+current state, including host callbacks. Do not include raw query results in capability descriptions.
+
+### What if we only want validation?
+
+```ts
+interface ValidationContributions extends FeatureContributions {
+  renderer: {
+    /** Checks an input against this renderer's authoring schema without drawing it. */
+    validate(input: unknown): Promise<ValidationResult>;
+  };
+  handle: {
+    /** Checks the original input of the current draw. */
+    validate(): Promise<ValidationResult>;
+
+    /** Checks a proposed edit against the original renderer without applying it. */
+    validate(input: unknown): Promise<ValidationResult>;
+  };
+}
+```
+
+Validation can cache compiled validators by configuration and version. Return path-specific issues
+for invalid input. Distinguish a failure to load the validator from a failed validation. Neither
+feature requires the other. With both omitted, no public discovery methods, descriptive catalog
+or schema compiler should be reachable through the default rendering imports.
+
+A development build can import validation through a development-only entry. Inspect the production
+module graph to verify exclusion. In particular, check single-file builds where a dynamic import
+can still ship the validator. An application that accepts external input still needs a trusted
+validation boundary in production.
+
+The MCP Source can use build output without shipping the compiler to the App. Keep existing tool
+argument shapes and the rules for discovering chart options until a contract change is approved.
+Defer data compatibility queries and capability change notifications until a consumer needs them.
+
+## Appendix E. Delivery and compatibility
+
+### Grafana
+
+In a single build, static imports of descriptors and dynamic imports of their implementations let
+a bundler extract shared chunks. Across independently built plugins, two identical import strings
+can still refer to two copies of Cartesian. Sharing React or ECharts alone does not solve this.
+
+For the pilot, have Grafana provide a version-compatible family entry to both a built-in panel and
+a separately built app plugin. Resolve both requests to the same host module and loader. Test the
+actual plugin loader before choosing an external module mapping or a host service. If the host
+cannot provide a compatible version, make the mismatch visible. Do not silently count a private
+fallback copy as shared.
+
+Inspect emitted modules, fetched resources and an initialization counter. A warm HTTP cache can
+hide a second evaluation. Check both mount orders, concurrent first draws, unmount and remount.
+Use two different feature sets and prove that only the opted-in chart sees the change. The sharing
+target is one compatible implementation per JavaScript realm. A separate iframe has its own module
+registry. We do not require Pages or another isolated application to share live JavaScript objects.
+
+### MCP Grafana
+
+Use the same descriptors. Inline reachable imports in the consuming build. For example, a single-entry
+Rolldown build can use [output.codeSplitting](https://www.rolldown.rs/reference/Interface.OutputOptions#codesplitting)
+set to `false`. A promise remains a promise. Inlining changes delivery and can change evaluation order.
+Keep registration explicit and test initialization with the production artifact.
+
+A single script for the sandbox does not mean a single file in the release. Keep required icons,
+styles, shared peer identities and the metadata the Source needs. Preserve the ES module and App
+packaging requirements of `delivery.1` at the specified boundary. Verify any conversion to a classic
+script in the App build separately. Pair metadata with the correct version and hashes. Test with
+the sandbox restrictions of `renderer.6` and `renderer.7`, including lazy interactions after first draw.
+
+### Which configuration implements the existing contract?
+
+Call the explicit selection that satisfies all current rules the **full configuration**. Its
+compatibility entry continues to implement [renderer-api.d.ts](renderer-api.d.ts). A smaller
+configuration is useful to a panel but does not automatically conform to the MCP Renderer API.
+
+| Existing surface | Responsibility of the compatibility entry | Evidence before switching |
+| --- | --- | --- |
+| Serialized spec and `update(spec)` | Decode the complete input on first draw and each update. Preserve theme, zone, notices, requested range and results. | The same valid and invalid inputs yield the same ordered states and notices. |
+| `render(el, spec, options)` | Keep the current signature separate from the factory result. Return a handle synchronously. | Old callers work unchanged. Bad input reaches the documented error state. |
+| Refresh and annotations | Install contract controls and preserve request IDs, busy state, completion, failure and timeout behavior. | Exercise host callbacks with and without host support. |
+| Images and reports | Install both methods and preserve their ready-state and cancellation rules. | Compare outputs before and after update and destroy. |
+| Options, presets and saving | Pair the selected renderer with the correct metadata. Preserve chart-to-panel mapping and fallback behavior. | Check model discovery, refresh and save against the same artifacts. |
+| Delivery | Keep existing peers, sandbox behavior, manifests and resource hashes. | Run in a network-disabled iframe, including icons and interactions. |
+
+For a concrete end-to-end fixture, start with [data-lines](fixtures/data-lines/result.json).
+The tool chart is `timeseries`. Its panel ID is `grafana-echartscartesian-panel`. Its series type
+is `line`. The family is Cartesian. Those four values answer different questions. Assemble the
+envelope with [the tool arguments](fixtures/data-lines/args.json) under [the spec rules](2-viz-spec.md).
+Pass it through both entry points. Compare field units, target identity, frame values, range,
+notices and final state. Repeat after a data update. Verify that the alternative bar chart still
+maps to Cartesian and retains its own options.
+
+### How do old inputs continue to work?
+
+1. Identify the input format and version before applying current defaults. Preserve the original
+   envelope for diagnostics. A version outside the supported range follows the existing error path.
+2. Decode the envelope, keeping panel ID, field configuration, query references, time ranges and notices.
+   Map to a family using the registered panel map. Preserve unknown fields until the appropriate
+   reader has handled them.
+3. Run handwritten conversions in version order. Migrate common structure first, then family-owned
+   paths, then selected feature-owned paths. Assign each path to one module. Moving a path requires
+   an explicit conversion at the boundary. Never mutate the caller's object.
+4. Check the normalized input against the active configuration. Missing support is distinct from an
+   obsolete spelling. Never migrate an unsupported visualization to a different chart to make it draw.
+5. For every supported old input, test the converted value, a second pass through the current reader,
+   and the observable draw. Include omitted features, partial failures and unknown future fields.
+
+A change to an individual panel option need not increment the global spec version. Keep panel
+plugin versions and spec versions separate. Historical types are useful when writing migrations.
+Historical JSON Schemas belong in fixture tests unless an application opts into reading them at runtime.
