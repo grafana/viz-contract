@@ -5,7 +5,8 @@ The examples describe a possible API. The numbered chapters still define conform
 
 **Decision requested.** Can we agree on how consumers select families and features, and test that design
 with Cartesian and the time range selector? We can make this decision before we decide whether to
-publish a second version of the viz spec.
+publish a second version of the viz spec. See [the rollout plan](#how-do-we-rebuild-the-plane-in-flight)
+for how we can try this in the playground while keeping existing consumers on v1.
 
 ## Which parts of the renderer should we share?
 
@@ -24,10 +25,10 @@ the panel supports and diagnose bad input without making every panel load an ins
 ## What would a consumer write?
 
 ```ts
-import { createRenderer, specVersion, type SpecOf } from '@grafana/viz-renderer';
-import { cartesian } from '@grafana/viz-renderer/families/cartesian';
-import { heatmap } from '@grafana/viz-renderer/families/heatmap';
-import { imageExport } from '@grafana/viz-renderer/features/imageExport';
+import { createRenderer, specVersion, type SpecOf } from '@grafana/viz-renderer/v2-unstable';
+import { cartesian } from '@grafana/viz-renderer/v2-unstable/families/cartesian';
+import { heatmap } from '@grafana/viz-renderer/v2-unstable/families/heatmap';
+import { imageExport } from '@grafana/viz-renderer/v2-unstable/features/imageExport';
 
 const renderer = createRenderer({
   families: [cartesian(), heatmap()],
@@ -106,8 +107,8 @@ Assistant, the host can load two ordinary features and attach them to that chart
 
 ```ts
 const [{ introspection }, { validation }] = await Promise.all([
-  import('@grafana/viz-renderer/features/introspection'),
-  import('@grafana/viz-renderer/features/validation'),
+  import('@grafana/viz-renderer/v2-unstable/features/introspection'),
+  import('@grafana/viz-renderer/v2-unstable/features/validation'),
 ]);
 
 const assistantRenderer = renderer.injectFeatures(introspection(), validation());
@@ -184,7 +185,7 @@ need to change.
 
 | Decision | What changes? | Proposed first step |
 | --- | --- | --- |
-| Renderer package API | How an application constructs a renderer and calls it | Add a factory in `@grafana/viz-renderer`. Keep the existing entry points during migration. |
+| Renderer package API | How an application constructs a renderer and calls it | Add a factory in `@grafana/viz-renderer/v2-unstable`. Keep the existing entry points during migration. |
 | Viz spec version | What a producer writes and a reader must understand | Keep the current [serialized spec](2-viz-spec.md). Split the inputs at the application boundary. |
 | Contract release | Compatibility promises between the Source, App, Renderer and other consumers | Keep existing rules in force. Review each proposed change under [Versioning](8-versioning.md). |
 
@@ -208,37 +209,116 @@ change its meaning. We can test separate runtime inputs without doing that. A ne
 deserves its own proposal and migration fixtures. Decide its contract release label from the
 interfaces it actually changes.
 
-## What should we do first?
+## How do we rebuild the plane in flight?
 
-| Step | Change | Evidence to continue |
-| --- | --- | --- |
-| Establish a baseline | Build the existing full renderer and record the release, peers, fixture and build settings. | Reproducible size and behavior measurements |
-| Separate construction | Put the current adapters behind a factory. Keep the full configuration and old exports working. | Contract fixtures and existing consumers still pass |
-| Prove selection | Import Cartesian independently. Extract the time range selector as the first feature. | A panel can zoom without the picker. Its build omits the picker and unrelated families. |
-| Prove sharing and delivery | Build a host panel and app plugin separately. Build a single-script consumer from the same entries. | One Cartesian evaluation in the shared frame. No chunk requests in the sandbox. |
-| Test attachment | Open Assistant on a zoomed chart and on a failed draw. | No extra draw or query. Validation sees the original error. Detaching releases listeners and preserves zoom. |
-| Prove type and schema agreement | Generate options for one family and a scoped feature. Compare type tests, schema fixtures and actual rendering. | All three agree on the supported combinations and preserve reader compatibility. |
-| Migrate consumers individually | Move the playground, React bindings and MCP App only when each has a tested replacement. | Record dependencies, limitations and rollback path per consumer. |
+We want to keep shipping fixes to existing consumers while we learn whether the new API works.
+Keep one implementation of each visualization. Give it two entry points during the transition.
+Here **v1** means the npm exports already on main. **v2-unstable** names an experimental import
+path in the same package. It changes neither the serialized `specVersion` nor the contract major.
 
-Measure Cartesian alone, Cartesian with the picker and the full configuration in both split and
-inline builds. Record initial and total compressed bytes, requests, first ready time and update time
-separately. Record actual peers and which code the host already loaded. Inspect module lists for
-Geo assets, schema compilers and unrelated feature implementations. Repeat with the same inputs and
-report variance. Do not infer savings from source imports or compare a warm host to a cold sandbox.
+### Keep the v1 API stable
 
-We can stop after any additive step. If most of the cost comes from peers we cannot remove, report
-that result before expanding the extraction. If runtime sharing fails, fix the host integration
-before promising deduplication. Retain the existing full build as the rollback path.
+Record the existing package exports and pack a reference build before the first refactor. Keep the root, `/standalone`, `/runtime`,
+`/echarts`, `/echarts/defaults` and existing artifact paths intact. Preserve their declarations,
+peer requirements, loading behavior and observable results. Compare the packed package with the
+reference in CI. Exercise real imports and type-check existing consumer examples. Generated filenames
+and hashes can change when the implementation changes.
 
-Retiring the npm standalone entries is a separate package decision. Inventory both imperative and
-React callers, provide a working consumer build and migration notes, and show equivalent behavior
-before removal. The private artifact used for the contract has separate delivery obligations.
-Removing an npm export does not discharge them.
+For example, we should close the pending v1 React proposal without merging it.
+Carry its lifecycle work, Strict Mode tests and useful timing experiments into the experimental
+API. Adding `VizStandalone` now would give us another public entry to migrate before we know
+whether consumers need it.
+
+We should add the following guidance to the renderer package's `AGENTS.md`.
+
+> Keep existing v1 exports, types and behavior compatible. Fix regressions and maintain the current
+> contract through the shared implementation. Put new renderer APIs and opt-in behavior under
+> `@grafana/viz-renderer/v2-unstable` or its subpaths. Do not add new v1 entry points, options or
+> methods. Test the packed v1 package and run playground parity tests for every migrated path.
+
+### Refactor behind the existing entry points
+
+1. **Capture current behavior.** Pin the package, fixtures, peers, browser, theme and viewport used
+   for the baseline. Record a failing input and its recovery as well as successful draws.
+2. **Extract one family in place.** Start with Cartesian. The v1 adapter decodes the combined spec,
+   delegates to the extracted family and exposes the same handle. Unmigrated families continue
+   through their existing handlers. Ship this change without a new public export.
+3. **Extract one feature.** Move the time range selector behind the toolbar extension point. The
+   v1 adapter still supplies the controls that the refresh contract requires. Verify refresh,
+   zoom and host callbacks before exposing a configuration that can omit the picker.
+4. **Publish each usable piece.** Add the factory, Cartesian and the picker under
+   `/v2-unstable` as they become usable. Each entry imports the shared implementation directly.
+   Importing Cartesian from v2 must never pull in the v1 adapter or its full registry. Repeat for
+   the remaining families and features as consumers need them.
+
+```mermaid
+flowchart LR
+  V1["Existing v1 exports"] --> A["Compatibility adapter"]
+  A --> F["Full configuration"]
+  V2["v2-unstable"] --> S["Selected configuration"]
+  F --> I["Shared families and features"]
+  S --> I
+```
+
+Preserve a v1 regression test for each extraction. The public v1 adapter can call newer internals.
+It must not depend on the spelling or stability of the experimental public API.
+
+### Make the playground the first consumer
+
+The playground preview already keeps the editor document and query snapshot separate. Today it combines them before calling
+`/standalone`. Put a **v1 / v2-unstable** switch at that boundary. Keep v1 as the default initially.
+
+- Both modes read the same editor text, data, theme and dimensions. The v1 path keeps the existing
+  call. The v2 path maps the document to a definition and passes the snapshot separately.
+- Switching destroys the previous handle, cancels obsolete work and remounts the same input. Keep
+  the editor, pasted data and selected scenario intact. Ordinary edits still update the active handle.
+- Show the active path. If v2 lacks a family or feature, show what is missing and offer a switch
+  back to v1. Never fall back silently. An unsupported case cannot count as a parity pass.
+
+Run the existing Playwright scenarios against the packed package. Run every v1 case and each supported case in v2. Track gaps explicitly
+by scenario. Assert which entry handled each draw so two calls to v1 cannot pass the comparison.
+
+| Exercise | What to compare |
+| --- | --- |
+| Open the same chart in both modes | Final state, notices, visible series, axes, units and a deterministic rendering comparison |
+| Change data, options, size and theme | Updates on the same handle, correct values and preserved interactions |
+| Enter invalid JSON, then an invalid chart, then repair it | Editor errors, last valid preview, renderer diagnostics and recovery |
+| Zoom, refresh and interact with controls | Visible controls and outgoing requests, including range and query identity |
+| Toggle repeatedly during a pending draw | One live handle, no stale completion, duplicate listeners or lost editor input |
+| Reload a shared link and reset | Same scenario, data privacy and restoration behavior |
+
+Compare current v1 with the pinned reference as well as comparing v2 with current v1. A bug in
+shared code can make both modes agree on the wrong result. Run the two modes in fresh browser
+contexts for parity, then exercise the switch in one page for lifecycle coverage. Record cold and
+warm timings separately. Do not require identical timings or internal DOM structure.
+
+### When can we switch consumers?
+
+Make v2 the playground default only after all existing scenarios pass or reviewers accept and
+document specific differences. Keep the switch for rollback. A playground pass covers the
+playground. It does not establish shared loading across Grafana plugins or offline MCP delivery.
+
+Before moving each additional consumer, verify its actual build and host behavior against
+[the delivery checks](#appendix-e-delivery-and-compatibility). For Assistant, verify attachment
+on both a zoomed chart and a failed draw. For agent tooling, compare the generated schema with
+the options that actually draw. Record any intentional loss and a way to revert each consumer.
+
+Measure Cartesian alone, Cartesian with the picker and the full configuration in isolated builds.
+The toggle build includes both paths and cannot tell us what a v2-only consumer ships. Compare
+initial and total compressed bytes, loaded modules, requests, first ready time and update time
+with the same peers and fixtures. Check that the minimal build excludes unrelated families and
+the schema compiler, even when the consumer inlines dynamic imports.
+
+If an extraction breaks shared behavior, revert that extraction. Switching the playground back
+to v1 alone cannot fix a regression shared by both paths. Decide separately when to stabilize
+the new exports or retire standalone. Require a migration guide, tested replacements and a
+compatibility review before changing any existing import.
 
 ## What would we ratify?
 
 | Decision | Proposed disposition | What would change the decision? |
 | --- | --- | --- |
+| Preserve v1 and pilot `/v2-unstable` in the playground. | Start with in-place refactoring and a v1 baseline. | A consumer needs a change to the existing API to participate. |
 | Application selects families and features. Host selects delivery. | Accept for the pilot. | A real consumer cannot package or share the selected code. |
 | Features own family-specific contributions. Core runs generic extension points. | Accept for the pilot. | A second family cannot use the extension point without a feature-specific branch. |
 | Runtime configuration and query data have separate lifecycles. | Accept behind an adapter. | A current envelope cannot be decoded without losing behavior. |
@@ -269,16 +349,16 @@ shape and how to roll back. Add a release and Go import migration plan if a cont
 
 | Proposed export | Purpose |
 | --- | --- |
-| Package root | Factory, lifecycle and type utilities. No default families or optional features in the factory. |
-| `/families/<id>` | One family descriptor, its typed configuration, migrations and implementation loader |
-| `/features/<id>` | One optional behavior and the contributions it owns |
-| `/react` | React lifecycle binding for a configured renderer |
-| `/schema` | Build-time composition of selected JSON Schemas and agent descriptions |
+| `/v2-unstable` | Factory, lifecycle and type utilities. No default families or optional features in the factory. |
+| `/v2-unstable/families/<id>` | One family descriptor, its typed configuration, migrations and implementation loader |
+| `/v2-unstable/features/<id>` | One optional behavior and the contributions it owns |
+| `/v2-unstable/react` | React lifecycle binding for a configured renderer |
+| `/v2-unstable/schema` | Build-time composition of selected JSON Schemas and agent descriptions |
 | `/runtime` | Coordinate initialization when applications share ECharts |
 | `/artifacts/*` | Versioned files for a particular distribution, such as the full MCP build |
 
 Start with individual subpaths. Verify that a minimal consumer cannot reach the full configuration
-through the package root, including during the transition from the default renderer.
+through the experimental entry. Keep the existing `/runtime` and `/artifacts/*` exports unchanged.
 
 ### What belongs to a chart, a draw and a host?
 
@@ -307,7 +387,7 @@ do not replace the renderer. A stable renderer and new data call `update`. A ren
 releases the old handle. Test unmount during a pending draw and React Strict Mode remounts.
 
 ```tsx
-import { Viz } from '@grafana/viz-renderer/react';
+import { Viz } from '@grafana/viz-renderer/v2-unstable/react';
 
 function Latency({ spec, data }: LatencyProps) {
   return <Viz renderer={renderer} spec={spec} data={data} />;
@@ -714,7 +794,7 @@ A flag that turns off validation after the import is too late.
 
 ```ts
 // build-schema.ts runs outside the browser build.
-import { generateSchema } from '@grafana/viz-renderer/schema';
+import { generateSchema } from '@grafana/viz-renderer/v2-unstable/schema';
 import { config } from './renderer.config';
 
 const schema = await generateSchema(config);
