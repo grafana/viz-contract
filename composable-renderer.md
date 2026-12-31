@@ -1,17 +1,44 @@
 # A composable visualization renderer
 
-**Draft for discussion.** Each app chooses which charts it can draw and which features
-to include. The examples show the proposed API after migration. See the
-[rollout plan](composable-renderer-rollout.md#which-imports-change) for the pilot imports.
+## Problem
 
-A dashboard already has a time picker. An embedded chart may need its own. Today, giving
-the renderer a callback to refresh data on zoom also brings in the picker. We'd like each
-app to choose those two behaviors independently.
+How do we make it easy for agents to build high-quality, portable visualizations?
+And how do we make it easy for teams to build new visualizations and extend existing
+ones for reuse across Grafana?
 
-## What would a consumer write?
+An agent needs a clear specification of what it can draw. What belongs in that
+specification depends on where the visualization will run.
+
+Consider a time series panel on a dashboard and a latency chart in App Observability.
+Both use the Cartesian family of visualizations. App Observability might also want to
+draw custom marks where latency changed. If an agent is helping me edit the dashboard
+panel, how does it know whether it can suggest those same marks?
+
+We’d like to try a feature in one app before offering it everywhere. Today, even a
+small change can mean copying the implementation we’d like to extend. Logs Table, for
+example, [copies the default Table cell renderer](https://github.com/grafana/grafana/blob/d8c2b3cffa2/public/app/plugins/panel/logstable/cells/LogsTableCustomCellRenderer.tsx#L55)
+to add log-specific actions.
+
+How we package those visualizations is a separate question. Each consumer should
+include only what it uses. When the panel and App Observability run in the same
+Grafana frame, we’d like to load Cartesian once. An offline MCP App needs all the
+code it uses up front, whether it draws one kind of chart or a dozen.
+
+## Proposal
+
+Let each consumer import the families and features it uses and pass them to
+`createRenderer()`. That one choice tells the renderer what to draw, the editor
+which options to suggest and, on request, an agent what it can change.
+
+### What would a consumer write?
 
 A **family** draws related charts. Cartesian, for example, draws lines and bars. A **feature**
 adds optional behavior. No features are enabled by default.
+
+A dashboard already has a time picker. An embedded chart may need its own. Both
+should be able to refresh data when someone zooms. Today, supplying `onRefresh`
+also brings in the picker. Here’s how an embedded chart could ask for both.
+
 Create the renderer once. Each call to `render` draws one visualization and immediately
 returns a **handle** for updating or removing it.
 
@@ -44,6 +71,9 @@ chart.updateData(latestData);       // The next refresh keeps the bars.
 ```
 
 Call `chart.destroy()` when the chart leaves the page.
+
+These examples show the proposed API after migration. See the
+[rollout plan](composable-renderer-rollout.md#which-imports-change) for the pilot imports.
 
 TypeScript infers the options and methods from the choices passed to `createRenderer`.
 Here it would reject a heatmap spec. Adding `heatmap()` would make that spec valid.
@@ -84,12 +114,15 @@ in a table could filter the observations that feed a histogram.
 
 ## Which parts of the renderer should we share?
 
-Share the drawing code. A panel and an app plugin in one Grafana frame should load Cartesian
-once, even if only the plugin uses custom marks. Identical imports in separate builds don't
-guarantee that. We need to [test Grafana's loader](composable-renderer-delivery.md#grafana).
+The panel and App Observability can each call `createRenderer()` with different
+features. They should share the Cartesian implementation while keeping their own
+configuration and chart state. Identical imports in separately built plugins don’t
+guarantee reuse. [Test Grafana’s loader](composable-renderer-delivery.md#grafana)
+by mounting both and counting how often Cartesian initializes.
 
-The consumer controls packaging. A browser can load a family on first use. An offline MCP App
-needs to bundle all selected code up front. Both use the same imports.
+An [offline MCP App](composable-renderer-delivery.md#mcp-grafana) can use the same
+imports and have its bundler inline the selected modules. A consumer that draws only
+Cartesian charts should never have to ship the Geo basemap.
 
 ## How can Assistant inspect an existing chart?
 
