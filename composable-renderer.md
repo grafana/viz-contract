@@ -116,7 +116,9 @@ by the original renderer. Neither call redraws the chart or runs a query.
 ## What would we ratify?
 
 Start with the factory, separate spec and data, and opt-in features under `/v2-unstable`.
-Use one implementation behind both APIs. Keep v1 as the default while we compare them.
+[Refactor dataviz in small PRs](composable-renderer-rollout.md#refactor-behind-the-existing-entry-points).
+Test the packed `/standalone` file before moving any code. Keep v1 as the default while we
+compare both APIs against the same reference build.
 
 | Question | Evidence we need |
 | --- | --- |
@@ -146,5 +148,5 @@ or require a major release of viz-contract.
 | Implement a family or feature | [Extension points, execution plans and performance](composable-renderer-implementation.md) |
 | Check what TypeScript can infer | [Types, schemas and the compiler example](composable-renderer-types.md) |
 | Inspect a live chart | [Attachment, validation and accessible descriptions](composable-renderer-inspection.md) |
-| Plan the migration | [Rollout, review guidance and versioning](composable-renderer-rollout.md) |
+| Migrate dataviz | [How to extract families and features while keeping standalone working](composable-renderer-rollout.md) |
 | Verify a host integration | [Delivery, bundle sizes and compatibility](composable-renderer-delivery.md) |

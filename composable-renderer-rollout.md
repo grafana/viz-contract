@@ -1,15 +1,20 @@
-# Migrating without breaking v1
+# How we’ll refactor dataviz and keep standalone working
 
 [Back to the proposal](composable-renderer.md) · [All guides](composable-renderer.md#further-reading)
 
 We want to keep shipping fixes to existing consumers while we learn whether the new API works.
-Keep one implementation of each visualization. Give it two entry points during the transition.
+Start by moving Cartesian and the time range selector behind the existing exports.
+Then expose those same pieces to the playground through the new API. Keep shipping
+`/standalone` from the full configuration until consumers have a tested replacement.
+
+[Builds](#what-has-to-keep-working) · [PR sequence](#refactor-behind-the-existing-entry-points) · [Playground](#make-the-playground-the-first-consumer) · [Rollout](#when-can-we-switch-consumers) · [Versioning](#is-this-a-v2-of-the-contract)
+
 Here **v1** means the npm exports already on main. **v2-unstable** names an experimental import
 path in the same package. It changes neither the serialized `specVersion` nor the contract major.
 
 ## Keep the v1 API stable
 
-Record the existing package exports and pack a reference build before the first refactor. Keep the root, `/standalone`, `/runtime`,
+Keep the root, `/standalone`, `/runtime`,
 `/echarts`, `/echarts/defaults` and existing artifact paths intact. Preserve their declarations,
 peer requirements, loading behavior and observable results. Compare the packed package with the
 reference in CI. Exercise real imports and type-check existing consumer examples. Generated filenames
@@ -27,37 +32,159 @@ We should add the following guidance to the renderer package's `AGENTS.md`.
 > `@grafana/viz-renderer/v2-unstable` or its subpaths. Do not add new v1 entry points, options or
 > methods. Test the packed v1 package and run playground parity tests for every migrated path.
 
-## Refactor behind the existing entry points
+## What has to keep working?
 
-1. **Capture current behavior.** Pin the package, fixtures, peers, browser, theme and viewport used
-   for the baseline. Record a failing input and its recovery as well as successful draws.
-2. **Extract one family in place.** Start with Cartesian. The v1 adapter decodes the combined spec,
-   delegates to the extracted family and exposes the same handle. Unmigrated families continue
-   through their existing handlers. Ship this change without a new public export.
-3. **Extract one feature.** Move the time range selector behind the toolbar extension point. The
-   v1 adapter still supplies the controls that the refresh contract requires. Verify refresh,
-   zoom and host callbacks before exposing a configuration that can omit the picker.
-4. **Publish each usable piece.** Add the factory, Cartesian and the picker under
-   `/v2-unstable` as they become usable. Export each factory from the appropriate index.
-   Importing Cartesian from v2 must never pull in the v1 adapter or its full registry. Repeat for
-   the remaining families and features as consumers need them.
+There are two ways to ship the same v1 renderer. A change can pass the sandbox tests
+and still break the file an offline app loads. Follow both paths from `src/renderer/index.ts`
+in `plugins/packages/@plugins/grafana-echarts` in dataviz.
 
 ```mermaid
-flowchart LR
-  V1["Existing v1 exports"] --> A["Compatibility adapter"]
-  A --> F["Full configuration"]
-  V2["v2-unstable"] --> S["Selected configuration"]
-  F --> I["Shared families and features"]
-  S --> I
+flowchart TD
+  A["v1 render"] --> B["webpack.renderer.config.ts"]
+  B --> C["dist-renderer/renderer.js with external peers"]
+  C --> D["renderer-standalone.mjs adds dependencies and seeds the icon cache"]
+  D --> E["webpack.renderer-npm.config.ts"]
+  E --> F["/standalone · one self-contained module"]
+  A --> G["renderer-npm.mjs builds the source again with esbuild"]
+  G --> H["npm root · shared peers and lazy chunks"]
 ```
 
-Preserve a v1 regression test for each extraction. The public v1 adapter can call newer internals.
-It must not depend on the spelling or stability of the experimental public API.
+The root build substitutes `adapters/echarts/sharedRegistry.ts` for the usual ECharts
+registration and loading code. Standalone has to include everything it will use, including
+icons. Keep both builds intact while we change the code behind `render`. Asking existing
+standalone consumers to change bundlers would defeat the purpose of a gradual migration.
+
+## Refactor behind the existing entry points
+
+Start with a series of small PRs. Each should leave v1 releasable. Stop after the first
+family and feature to decide whether the API, bundle sizes and update costs justify moving
+the rest. Paths below are relative to the ECharts package unless indicated otherwise.
+
+### 1. Test what we ship
+
+Pin a known good npm tarball, browser, theme, viewport, fixtures and peer versions.
+Build a candidate tarball from the same commit to check the comparison itself.
+Include a broken input followed by a valid update.
+
+- **Standalone.** In a clean page with no Grafana globals or peer packages, load the packed
+  `/standalone` file and block further network access. Fail on attempted requests as well as
+  missing UI. Draw a chart, open the time controls and table view, check icons, refresh,
+  resize, export an image, destroy and mount again. Exercise each family cold so earlier
+  ECharts registrations cannot mask a missing import.
+- **Root.** Install the packed package with its supported peers in a separate fixture.
+  Load Cartesian, then a different family. Check which chunks load and that another
+  Cartesian chart reuses the registration. Compare the same chart and callback results
+  with the reference build.
+- **Both.** Check the export map, declarations, versions, optional controls and generated
+  artifacts. Run the reference and candidate in separate browser contexts. Keep these
+  tests running on every extraction, including changes confined to shared panel code.
+
+Run the existing checks from `plugins/` in dataviz.
+
+```sh
+pnpm --filter @plugins/grafana-echarts run build:renderer-npm
+pnpm --filter @plugins/grafana-echarts run check:renderer
+pnpm --filter @plugins/grafana-echarts run test:ci
+pnpm --filter @plugins/grafana-echarts run test:renderer-sandbox
+```
+
+The npm build already runs `scripts/check-renderer-npm.mjs`, which checks for imports
+left in standalone. The sandbox exercises the intermediate contract build. Add the packed
+browser tests above to CI so we also exercise the final bundling step.
+
+### 2. Separate renderer setup from mounting a chart
+
+Today the private `createRenderer` in `src/renderer/handle.tsx` mounts one chart.
+Rename it to `mountChart` first. Move the choice of adapters and table view out of the
+mount function into a reusable v1 configuration assembled by `src/renderer/index.ts`.
+Keep the public `render(el, spec, options)` and `handle.update(spec)` signatures intact.
+
+Split the combined input inside the v1 adapter. Trace parsing in `prepare.ts`, panel
+defaults and frame conversion in `toPanelProps.ts`, family preparation and field
+overrides. Preserve the order of errors, migrations, transformations and notices.
+Apply overrides once. A native panel can already supply prepared frames.
+
+**Check** that two charts share configuration but have independent ranges, legend
+selections, table state and pending requests. Mounting again on the same element must
+clean up the old observer, callbacks and pending exports.
+
+### 3. Move Cartesian first, still behind v1
+
+Two places know which charts exist. Moving only one leaves a minimal consumer
+with a dependency on every chart.
+
+1. In `src/renderer/adapters/echarts/index.tsx`, separate the Cartesian panel mapping,
+   defaults, migrations and preparation from the list of plugins. Preserve the setup
+   import that initializes registries before plugin modules read them.
+2. Follow `src/lib/echarts/charts/moduleFamily.ts`, `src/lib/echarts/loadFamily.ts`
+   and the root build's shared registry. Give Cartesian a direct path to its option
+   builder and ECharts modules. Keep the complete list on the v1 side.
+3. Point the v1 mapping at the extracted implementation. Leave every other mapping
+   in place. Keep metadata needed for synchronous v1 preparation available immediately.
+   The [family descriptor](composable-renderer-implementation.md#a-family-owns-the-drawing-path)
+   can defer drawing code without changing when v1 reports invalid input.
+
+**Check** line and bar charts, overrides, limits, notices and legend changes through both
+builds. Compare option builds, paints and allocations on small and dense inputs. Keep
+the coordinated `setOption` call in `src/lib/components/hooks/useChartOption.ts`.
+A hover should never trigger another option build.
+
+### 4. Extract the time range selector
+
+In `src/renderer/RendererView.tsx` and `RendererToolbar.tsx`, give the selector a place
+to mount. Move the picker UI from `timeRangeSelector/` behind that contribution. Leave
+range changes and request handling in `refresh.ts` available to zoom and host controls.
+Have the v1 configuration install the controls under exactly the same conditions as today.
+
+**Check** the same zoom gesture with and without the picker. Both must send the same
+range and query identity to the host. Exercise busy state, acknowledgement, timeout
+and a late response after destroy. With the picker omitted, its UI and listeners should
+be absent. Add the [review guidance](#how-should-agents-review-extension-points) with this hook.
+
+### 5. Expose the pilot under `/v2-unstable`
+
+Add the factory and the `/families` and `/features` indexes under the experimental path
+in `scripts/renderer-npm.mjs`. Ship declarations with each working export. Give each
+named factory its own literal dynamic import. Keep the descriptor synchronous.
+The v1 adapter and v2 factory both use the same private implementation. Neither
+public API should call through the other.
+
+Treat `createRenderer()` like a compiler. Resolve the selected contributions once
+per family and reuse the [execution plan](composable-renderer-implementation.md#how-do-we-assemble-a-renderer).
+Return a handle immediately. Share a pending module load, allow retry after failure
+and draw only the latest input if data arrives while loading. Ignore completion after destroy.
+
+**Check** a separate Cartesian-only build with no picker. Inspect its full module graph,
+including lazy chunks. It should contain neither the v1 plugin list nor unrelated families.
+Repeat with dynamic imports inlined. Type-check that unselected options fail. Then
+[try the pilot in the playground](#make-the-playground-the-first-consumer).
+
+### 6. Expand one behavior at a time
+
+Once the pilot passes, family and feature work can proceed in parallel. Each PR moves
+one responsibility, wires v1 to it and adds a parity case before enabling it in v2.
+Use the next real variation to decide which hooks we need.
+
+| Next extraction | What could break? | Test before moving on |
+| --- | --- | --- |
+| Heatmap, then histogram and boxplot | Input conversion, migrated options and limits | Compare classic histogram inputs, saved options, truncation and notices. |
+| Timeline and status history | Two panel IDs share drawing code | Load both in either order. Check independent defaults and one registration. |
+| Relations and Geo | Transformations and map setup | Run relation transformations before overrides. Check map loading, missing assets and notices offline. |
+| Table view and image export | Switching views or exporting during an update | Preserve the active view across refresh. Reject stale exports and compare icons and output. |
+| Annotations, point messages and reports | Callbacks fire twice or inspect stale data | Replay each action after an update and after cleanup. Build reports on demand. |
+| Native panels | A second mount or a second pass over prepared frames | Share the drawing component between `src/lib/components/LazyPanel.tsx` and `src/renderer/adapters/echarts/EChartsPanel.tsx`. Verify a single React tree and one update per refresh. |
+
+Track every remaining panel ID and optional control against the v1 inventory from step 1.
+Keep uncovered cases on v1. A new SVG family can test the public extension API independently
+of this migration. Streaming and a future chart grammar can wait.
 
 ## Make the playground the first consumer
 
-The playground preview already keeps the editor document and query snapshot separate. Today it combines them before calling
-`/standalone`. Put a **v1 / v2-unstable** switch at that boundary. Keep v1 as the default initially.
+In `plugins/packages/@tooling/renderer-playground`, `src/hooks/usePreview.ts` combines
+the editor document and query snapshot before calling `/standalone`. Put a **v1 / v2-unstable**
+switch there. Keep v1 as the default initially. Preserve the separate copy of `standalone.js`
+in `src/build.ts` and resolve the experimental imports from the same unpacked tarball.
+Extend `e2e/playground.spec.ts` and run `pnpm --filter @tooling/renderer-playground run e2e` from `plugins/`.
 
 - Both modes read the same editor text, data, theme and dimensions. The v1 path keeps the existing
   call. The v2 path maps the document to a definition and passes the snapshot separately.
