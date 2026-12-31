@@ -26,9 +26,8 @@ the panel supports and diagnose bad input without making every panel load an ins
 
 ```ts
 import { createRenderer, specVersion, type SpecOf } from '@grafana/viz-renderer/v2-unstable';
-import { cartesian } from '@grafana/viz-renderer/v2-unstable/families/cartesian';
-import { heatmap } from '@grafana/viz-renderer/v2-unstable/families/heatmap';
-import { imageExport } from '@grafana/viz-renderer/v2-unstable/features/imageExport';
+import { cartesian, heatmap } from '@grafana/viz-renderer/v2-unstable/families';
+import { imageExport } from '@grafana/viz-renderer/v2-unstable/features';
 
 const renderer = createRenderer({
   families: [cartesian(), heatmap()],
@@ -102,14 +101,12 @@ input that failed. Rendering a second chart can lose the zoom, repeat an expensi
 produce a different error. Loading inspection tools in every dashboard would make every user
 pay for a feature they might never open.
 
-Assume the host has a configured `renderer` and a live `chart` it mounted. When the user opens
-Assistant, the host can load two ordinary features and attach them to that chart.
+Assume the host has a configured `renderer` and a live `chart` it mounted. The host imports
+two small factories. When the user opens Assistant, the host attaches their contributions.
+The first calls to the inspection methods load the implementations.
 
 ```ts
-const [{ introspection }, { validation }] = await Promise.all([
-  import('@grafana/viz-renderer/v2-unstable/features/introspection'),
-  import('@grafana/viz-renderer/v2-unstable/features/validation'),
-]);
+import { introspection, validation } from '@grafana/viz-renderer/v2-unstable/features';
 
 const assistantRenderer = renderer.injectFeatures(introspection(), validation());
 const assistantChart = assistantRenderer.attach(chart);
@@ -247,7 +244,7 @@ We should add the following guidance to the renderer package's `AGENTS.md`.
    v1 adapter still supplies the controls that the refresh contract requires. Verify refresh,
    zoom and host callbacks before exposing a configuration that can omit the picker.
 4. **Publish each usable piece.** Add the factory, Cartesian and the picker under
-   `/v2-unstable` as they become usable. Each entry imports the shared implementation directly.
+   `/v2-unstable` as they become usable. Export each factory from the appropriate index.
    Importing Cartesian from v2 must never pull in the v1 adapter or its full registry. Repeat for
    the remaining families and features as consumers need them.
 
@@ -350,15 +347,48 @@ shape and how to roll back. Add a release and Go import migration plan if a cont
 | Proposed export | Purpose |
 | --- | --- |
 | `/v2-unstable` | Factory, lifecycle and type utilities. No default families or optional features in the factory. |
-| `/v2-unstable/families/<id>` | One family descriptor, its typed configuration, migrations and implementation loader |
-| `/v2-unstable/features/<id>` | One optional behavior and the contributions it owns |
+| `/v2-unstable/families` | Named family factories such as `cartesian` and `heatmap` |
+| `/v2-unstable/features` | Named feature factories such as `introspection` and `validation` |
 | `/v2-unstable/react` | React lifecycle binding for a configured renderer |
 | `/v2-unstable/schema` | Build-time composition of selected JSON Schemas and agent descriptions |
 | `/runtime` | Coordinate initialization when applications share ECharts |
 | `/artifacts/*` | Versioned files for a particular distribution, such as the full MCP build |
 
-Start with individual subpaths. Verify that a minimal consumer cannot reach the full configuration
-through the experimental entry. Keep the existing `/runtime` and `/artifacts/*` exports unchanged.
+### How do we add a feature without adding a package export?
+
+Keep one public entry for features and one for families. Adding a feature changes the named
+exports of `features/index.ts`. It does not require another path in `package.json`. Keep the
+existing v1 entries unchanged.
+
+```ts
+// features/index.ts
+export const introspection = () => ({
+  id: 'introspection' as const,
+  load: async () => (await import('./introspection')).default,
+});
+
+export const validation = () => ({
+  id: 'validation' as const,
+  load: async () => (await import('./validation')).default,
+});
+```
+
+This sketch shows the loading boundary. A complete descriptor also registers its contributions
+synchronously. For example, the introspection installer registers `schema` and `capabilities` as
+async methods that share the loader. Registration, including whether a feature can attach, must
+be available before we load the implementation. If the exported factory itself were async,
+`introspection()` would return a promise and callers would need to await it before composition.
+Inlining a chunk does not change that return type.
+
+Use named ESM imports and keep module initialization free of side effects. Avoid eagerly calling
+all the factories or looking them up by arbitrary strings on a namespace object. The bundler needs
+to see which exports are unused. A full preset can call every factory it needs inside its own
+function. The same pattern applies to `families/index.ts`.
+
+Test the packed package with a consumer that imports only `introspection`. With code splitting,
+verify that its implementation loads on first use. With splitting disabled, expect one script
+and no extra request. In both builds, check that validation and its exclusive dependencies are
+absent. A single output file alone tells us nothing about which modules survived tree shaking.
 
 ### What belongs to a chart, a draw and a host?
 
