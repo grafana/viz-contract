@@ -103,6 +103,11 @@ alone requires neither a new `specVersion` nor a major release of viz-contract.
 
 ## How do families and features relate?
 
+**Prefer a feature over a new core export.** When we want to add a method to the renderer,
+first ask whether a feature could contribute it. If the feature needs something core doesn't
+expose yet, add the smallest reusable extension point that lets us build it. Reserve new core
+exports for operations consumers need independently of any feature.
+
 A family should be implementable without knowledge of the optional features that extend it.
 A feature should be implementable without modifying the families it extends,
 provided the necessary extension points already exist. A consumer should be able to write either
@@ -138,6 +143,40 @@ accepts animation options. Neither family needs to check for an animations featu
 The time range selector works at a different level. It contributes an item to the toolbar.
 A dashboard panel can still request new data when the user zooms without displaying its own
 time picker.
+
+### What if a feature needs changes throughout the renderer?
+
+Suppose hovering a series in a request chart should highlight the same service in a latency
+chart. We might need to change every family to make its interactions subscribable. That
+doesn't mean every consumer needs an interaction scope.
+
+```ts
+const renderer = createRenderer({
+  families: [cartesian()],
+  features: [interactions()],
+});
+
+const requests = renderer.render(el1, requestsSpec, data);
+const latency = renderer.render(el2, latencySpec, data);
+renderer.link(requests, 'hover', latency, 'highlight', { by: 'service' });
+```
+
+Each call to `render()` mounts one visualization. With `interactions()` installed, the renderer
+is the default scope. Call `renderer.createScope()` for an independent group of charts using the
+same configuration. Neither case requires a new top-level factory.
+
+- **Families** translate gestures into events such as hover, selection and range changes. Preserve
+  references to the contributing fields and rows, including when one mark represents many rows.
+  Expose the effects each family can apply, such as highlighting a series.
+- **Core** lets features subscribe to those events on a specific mount. Keep subscriptions valid
+  across redraws, discard events from superseded draws and release listeners on disposal.
+- **The feature** contributes `link()` and `createScope()`. It owns field matching, interaction
+  state and propagation between charts, including preventing a received highlight from echoing
+  back to its source.
+
+Test the same charts without `interactions()`. Local hover and tooltips should still work.
+The inferred renderer should omit both methods. Verify that the build drops the coordination
+code and any matcher dependencies used only for linking.
 
 ### What if we wanted to stream data?
 
