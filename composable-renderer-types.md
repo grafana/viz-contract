@@ -2,15 +2,139 @@
 
 [Back to the proposal](composable-renderer.md) · [All guides](composable-renderer.md#further-reading)
 
-The same selection that determines what can draw should determine what authors can type.
-For example, a renderer with Cartesian and Geo might support animations only on Cartesian.
-TypeScript should reject animation options on Geo even though the renderer includes the feature.
+A shared visualization spec can tell us whether a chart is valid. An app developer has a
+more specific question. **Can the renderer I just built draw this chart?**
+
+## What does the editor know?
+
+Suppose our app draws Cartesian and Geo charts. We can ask TypeScript for the spec it accepts
+without writing an app-specific interface.
+
+```ts
+const basic = createRenderer({ families: [cartesian(), geo()] });
+type BasicSpec = SpecOf<typeof basic>;
+
+const bars = {
+  specVersion,
+  type: 'cartesian',
+  panelOptions: {
+    seriesType: 'bar',
+    // @ts-expect-error We didn't install animations().
+    animations: { duration: 300 },
+  },
+} satisfies BasicSpec;
+
+// @ts-expect-error Our app only supports 'cartesian' | 'geo'.
+const family: BasicSpec['type'] = 'heatmap';
+```
+
+Now add one function to the feature list. The same animation setting is valid on Cartesian.
+The editor also offers two new methods, one for a single chart and one for the whole renderer.
+
+```ts
+const animated = createRenderer({
+  families: [cartesian(), geo()],
+  features: [animations()],
+});
+
+const animatedBars = {
+  specVersion,
+  type: 'cartesian',
+  panelOptions: { seriesType: 'bar', animations: { duration: 300 } },
+} satisfies SpecOf<typeof animated>;
+
+const chart = animated.render(el, animatedBars, data);
+chart.setAnimationsEnabled(false);    // Just this chart.
+animated.setAnimationsEnabled(false); // All charts on this renderer.
+
+// @ts-expect-error The original renderer still has no toggle.
+basic.setAnimationsEnabled(false);
+```
+
+What happens if we change `type` to `'geo'`? In this example the feature has no Geo
+implementation. Here's the relevant part of the type the editor infers for us.
+
+```ts
+type AnimatedSpec =
+  | {
+      specVersion: typeof specVersion;
+      type: 'cartesian';
+      panelOptions: { seriesType: 'line' | 'bar'; animations?: AnimationOptions };
+    }
+  | {
+      specVersion: typeof specVersion;
+      type: 'geo';
+      panelOptions: { projection: string };
+    };
+```
+
+The editor offers `animations` only after we pick Cartesian. Heatmap stays out of the
+union even though the feature knows how to animate a heatmap.
+
+## What can an agent discover?
+
+TypeScript disappears at runtime. An app can opt into [introspection](composable-renderer-inspection.md#what-can-an-agent-discover)
+to answer the same question for an agent. Here we add it after the chart is already on screen.
+
+```ts
+const tools = animated.injectFeatures(introspection());
+const catalog = await tools.capabilities();
+
+for (const family of catalog.families) {
+  console.log(family.id, family.features.includes('animations'));
+}
+// cartesian true
+// geo false
+
+const authoringSchema = await tools.schema(); // Both families.
+const current = tools.attach(chart);
+try {
+  const editSchema = await current.schema(); // Just the mounted Cartesian chart.
+  const available = await current.capabilities();
+  console.log(available.family); // 'cartesian'
+} finally {
+  current.detach();
+}
+```
+
+An agent creating a chart can offer either family. An agent editing these bars can suggest
+a duration. For a chart drawn by `basic`, derive the inspector from `basic`. Its edit schema
+should omit `animations` even when both charts appear on the same page.
+
+A grammar such as Grafana Viz Spec (GVS) could still define how to express a chart.
+The factory tells us which parts of that grammar this app implements. We can use the
+same selection for editor completion and schema generation without maintaining a separate
+list of supported options for the agent.
 
 ## How does inference work?
 
 Use the family ID as the discriminant in a TypeScript union. For each family, combine its
 options with only the contributions addressed to it. Combining all options before building
 the union would let a Geo chart use Cartesian options.
+
+The animation feature supplies a contribution for each family it supports. Its methods
+extend the renderer and chart independently of the spec. Here's a subset of its declaration.
+
+```ts
+interface AnimationContributions extends FeatureContributions {
+  families: {
+    cartesian: {
+      /** Animate transitions between successive draws. */
+      animations?: AnimationOptions;
+    };
+  };
+  renderer: { setAnimationsEnabled(enabled: boolean): void };
+  handle: { setAnimationsEnabled(enabled: boolean): void };
+}
+```
+
+The factory carries these contributions into the signature of `render`. Getting the spec
+back out is just a lookup of its second parameter.
+
+```ts
+type SpecOf<R extends { render: (...args: never[]) => unknown }> =
+  Parameters<R['render']>[1];
+```
 
 Run the example with `tsc --strict --noEmit` and current DOM and ES libraries. It tests
 construction and method inference. Attachment needs a separate test.
@@ -128,7 +252,9 @@ const full = createRenderer({
   families: [cartesian(), geo()],
   features: [animations(), imageExport(), annotations()],
 });
-type Spec = Parameters<typeof full.render>[1];
+type SpecOf<R extends { render: (...args: never[]) => unknown }> =
+  Parameters<R['render']>[1];
+type Spec = SpecOf<typeof full>;
 const line = { specVersion, type: 'cartesian',
   panelOptions: { seriesType: 'line', animations: { enabled: true } },
 } satisfies Spec;
