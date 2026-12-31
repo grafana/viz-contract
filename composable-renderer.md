@@ -55,6 +55,19 @@ spec version when it reads the existing [viz spec](2-viz-spec.md).
 TypeScript can infer the options and methods from the selected imports. For example, the
 handle above has `toImage()`, and the spec cannot select Geo.
 
+### Prior art
+
+[ECharts core](https://echarts.apache.org/handbook/en/basics/import/) lets us register just the
+charts and components we use with `echarts.use()`. We can describe those choices again in
+TypeScript with `ComposeOption`. We'd like to make the choice once, per renderer. In the example
+above, adding `heatmap()` to `createRenderer` also makes heatmap options available in `SpecOf`.
+
+[Prisma Client](https://www.prisma.io/docs/orm/v6/prisma-client/client-extensions) lets us call
+`$extends()` to get a client with additional typed methods. The two clients share the underlying
+engine and the original client's API stays the same. We'd like [`injectFeatures()`](#how-can-assistant-inspect-an-existing-chart)
+to work the same way. Assistant could derive a renderer with inspection methods while the panel
+keeps using its original renderer.
+
 ### Why pass the spec and data separately?
 
 When a dashboard refreshes, the query results change and the chart definition usually stays
