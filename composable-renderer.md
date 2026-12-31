@@ -24,6 +24,21 @@ chunk. A web application may prefer to fetch a family on first use.
 Another consumer may arrive after the chart has rendered. Assistant needs to understand what
 the panel supports and diagnose bad input without making every panel load an inspector.
 
+## Principles
+
+**Extensibility should be resolved as early as possible, and its cost should be proportional
+to the functionality a consumer selects.** Treat `createRenderer()` like a compiler. Decide
+which contributions run for each family once. A data refresh should reuse that
+[execution plan](#how-do-we-assemble-a-renderer).
+
+**Prefer a feature over a new core export.** When we want to add a method to the renderer,
+first ask whether a feature could contribute it. If the feature needs something core doesn't
+expose yet, add the smallest reusable extension point that lets us build it. Reserve new core
+exports for operations consumers need independently of any feature.
+
+**Keep each chart independent.** Share code and immutable plans. Give each mount its own
+state and lifetime. The host arranges the charts and chooses which interactions connect them.
+
 ## What would a consumer write?
 
 ```ts
@@ -102,11 +117,6 @@ query identity, notices and host context. No producer needs to emit a new format
 alone requires neither a new `specVersion` nor a major release of viz-contract.
 
 ## How do families and features relate?
-
-**Prefer a feature over a new core export.** When we want to add a method to the renderer,
-first ask whether a feature could contribute it. If the feature needs something core doesn't
-expose yet, add the smallest reusable extension point that lets us build it. Reserve new core
-exports for operations consumers need independently of any feature.
 
 A family should be implementable without knowledge of the optional features that extend it.
 A feature should be implementable without modifying the families it extends,
@@ -481,6 +491,30 @@ We should add the following guidance to the renderer package's `AGENTS.md`.
 > `@grafana/viz-renderer/v2-unstable` or its subpaths. Do not add new v1 entry points, options or
 > methods. Test the packed v1 package and run playground parity tests for every migrated path.
 
+### How should agents review extension points?
+
+When the first hook lands in dataviz, put the following checklist in one shared guide.
+Have the package’s `AGENTS.md` and the automated review instructions both load it for changes
+to the renderer, family adapters, converters and shared panel drawing code. Check that the
+reviewer applies it on a test PR that changes only a converter. Introduce a registry lookup
+inside the point loop. The review should flag the lookup and suggest selecting the converter
+before the loop. Move it out and verify that the finding clears.
+
+> - Identify the [execution frequency](#how-often-does-an-extension-point-run) of the new work.
+>   Trace the caller into the loop or event handler. Which decisions can move to construction,
+>   mount or binding time?
+> - Trace the path with the feature omitted. Flag retained dependencies, listeners, frame scans
+>   and allocations introduced solely for that feature.
+> - Check whether a hover, inspection or unstable callback now rebuilds options, repaints twice
+>   or remounts the chart. Verify cleanup on unmount.
+> - For a suspected regression, name the call site, workload and expected extra work. Ask for a
+>   focused test or measurement. Distinguish an observed regression from a risk.
+
+Before migrating a second family, compare the packed baseline and pilot on small and dense
+charts. Count option builds and paints, measure allocations and record cold and warm timings.
+Use repeat runs to establish normal variance. A review can spot an extra loop. A benchmark
+tells us what it costs.
+
 ### Refactor behind the existing entry points
 
 1. **Capture current behavior.** Pin the package, fixtures, peers, browser, theme and viewport used
@@ -576,6 +610,8 @@ compatibility review before changing any existing import.
 | Share one compatible Cartesian implementation per Grafana frame across independent plugin builds. | Require proof in the Grafana pilot. Defer the choice of loader. | Two compatible consumers load or evaluate separate copies, or one changes the other’s capabilities. |
 | Features own family-specific contributions. Core runs generic extension points. | Accept for the pilot. | A second family cannot use the extension point without a feature-specific branch. |
 | Allow independent work on authoring, drawing and evaluation. | [Build two features separately and together](#what-can-we-build-in-parallel). | Combining them requires another factory, private imports or a new lifecycle. |
+
+| Resolve contributions before the draw loop. | [Review each hook by execution frequency](#how-often-does-an-extension-point-run) and benchmark the first extraction. | A disabled feature adds work per observation or a transient highlight forces a full redraw. |
 
 | Separate spec and data at mount and support data-only updates. | Accept for the new JS API. Preserve the combined contract entry. | A current envelope cannot be decoded without losing behavior. |
 | Derive a renderer and attach read-only features to existing handles. | Prototype with Assistant. | The host cannot expose the original state safely or preserve the mounted chart. |
@@ -783,16 +819,8 @@ does not import a family adapter. If a variant pulls in a large dependency, expo
 a separate import. A runtime lookup by family ID does not guarantee the bundler can drop the other
 entries of the same feature.
 
-The shared option builder does the same work for every family that uses this extension point.
-
-```ts
-const option = adapter.buildOptions(spec, data);
-for (const process of plan.optionProcessors) {
-  process(option, context);
-}
-adapter.applyRenderingLimits(option, context);
-chart.setOption(option);
-```
+The [execution plan](#how-do-we-assemble-a-renderer) selects these processors once.
+The family applies the result in its existing draw path.
 
 Build a fresh option per draw. Processors must leave input frames and the caller's spec intact.
 Apply hard limits last so a feature cannot turn animation back on for a preview or a series that
@@ -839,6 +867,11 @@ API would require a separate compatibility decision.
 
 ### How do we assemble a renderer?
 
+Think of `createRenderer()` as a compiler. Its inputs are the selected descriptors. Its output
+is an immutable execution plan per family plus the methods available on this renderer.
+Compilation here means resolving and composing functions. It requires no code generation and
+should load no drawing engine.
+
 1. Read literal IDs and descriptors synchronously. Reject duplicate family IDs, panel mappings,
    feature IDs and competing registrations for a public method or option path. Name both contributors.
 2. For each selected family, look up that key in each selected feature. Keep matching contributions
@@ -856,6 +889,56 @@ API would require a separate compatibility decision.
 A configuration error is a programming error at construction. A bad external spec is an input
 error at draw time. In particular, preserve the error order in [States and notices](4-states-and-notices.md)
 and the throw behavior of `renderer.3` for the contract entry.
+
+For example, the ECharts adapter could use this plan. Leave an empty phase undefined, use a
+single processor directly and compose multiple processors in declaration order. Keep any
+per-chart state in the session passed to the functions. For a lazy implementation, the plan
+can hold a loader and resolve the selected functions once on first use.
+
+```ts
+interface FamilyPlan {
+  prepareData?: PrepareData;
+  configure?: ConfigureOptions;
+  initializeChart?: InitializeChart;
+  subscribe?: Subscribe;
+  dispose?: Dispose;
+}
+
+function draw(plan: FamilyPlan, input: DrawInput, session: ChartSession) {
+  const { adapter, chart, context } = session;
+  const data = plan.prepareData?.(input.data, context) ?? input.data;
+  const option = adapter.buildOptions(input.spec, data);
+  plan.configure?.(option, context);
+  adapter.applyRenderingLimits(option, context);
+  chart.setOption(option);
+}
+```
+
+Only the family commits the option. The sketch omits its existing scheduling and state
+preservation logic. An ordinary draw never searches a feature registry. A data-dependent
+decision still belongs at draw time. For example, a new snapshot may cross an animation limit.
+
+### How often does an extension point run?
+
+For each new hook, document what triggers it, how often it runs and what invalidates cached work.
+With 500 series of 1,000 points, ten processors called once per draw make ten calls. Put the
+same loop inside point conversion and it makes five million.
+
+| Extension point | Frequency | Performance expectation |
+| --- | --- | --- |
+| Feature installation | Once per renderer | Resolve conflicts, order and applicability. Reuse the plan across mounts and scopes. |
+| Family loading | First use of a compatible implementation | Share pending loads. Keep chart state out of shared modules. |
+| Chart initialization | Once per mount | Install only selected listeners. Release them on disposal. |
+| Data preparation | Per relevant input change | Reuse unchanged frames. Avoid extra scans, copies and repeated field overrides. |
+| Option processing | Per required draw | Run only selected processors on the same fresh option. Preserve a single coordinated commit. |
+| Series configuration | Per series | Resolve field bindings when their inputs change. Measure work on wide frames. |
+| Point conversion | Per observation | Select a specialized converter before the loop. Avoid generic feature dispatch and extra objects per point. |
+| Hover and pointer events | Potentially many times per frame | Route directly to subscribers. Coalesce transient updates when safe. Avoid full option rebuilds for highlights. |
+| Inspection and diagnostics | On demand | Read the completed draw without redrawing. Defer summaries and schema loading until requested. |
+
+For example, an unchanged series can use its row index directly. If a selected interaction
+needs to trace a histogram bin back to its observations, keep a compact mapping for that
+case. Measure its memory cost separately from the ordinary series path.
 
 ### Where should a consumer configure animations?
 
