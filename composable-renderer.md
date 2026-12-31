@@ -1,8 +1,8 @@
 # A composable visualization renderer
 
-**Draft for discussion.** Should we try an opt-in renderer API in the playground, starting
-with Cartesian charts and a time range selector? Existing imports, saved charts and the
-[contract](README.md) would stay unchanged.
+**Draft for discussion.** Each app chooses which charts it can draw and which features
+to include. The examples show the proposed API after migration. See the
+[rollout plan](composable-renderer-rollout.md#which-imports-change) for the pilot imports.
 
 A dashboard already has a time picker. An embedded chart may need its own. Today, giving
 the renderer a callback to refresh data on zoom also brings in the picker. We'd like each
@@ -16,9 +16,9 @@ Create the renderer once. Each call to `render` draws one visualization and imme
 returns a **handle** for updating or removing it.
 
 ```ts
-import { createRenderer, specVersion, type SpecOf } from '@grafana/viz-renderer/v2-unstable';
-import { cartesian } from '@grafana/viz-renderer/v2-unstable/families';
-import { timeRangeSelector } from '@grafana/viz-renderer/v2-unstable/features';
+import { createRenderer, specVersion, type SpecOf } from '@grafana/viz-contract';
+import { cartesian } from '@grafana/viz-contract/families';
+import { timeRangeSelector } from '@grafana/viz-contract/features';
 
 const renderer = createRenderer({
   families: [cartesian()],
@@ -97,7 +97,7 @@ A user zooms in on a jump in latency and asks which edits the chart supports. Th
 load inspection tools on demand and check the current configuration without losing that zoom.
 
 ```ts
-import { introspection, validation } from '@grafana/viz-renderer/v2-unstable/features';
+import { introspection, validation } from '@grafana/viz-contract/features';
 
 const inspector = renderer.injectFeatures(introspection(), validation());
 const view = inspector.attach(chart);
@@ -115,10 +115,9 @@ by the original renderer. Neither call redraws the chart or runs a query.
 
 ## What would we ratify?
 
-Start with the factory, separate spec and data, and opt-in features under `/v2-unstable`.
-[Refactor dataviz in small PRs](composable-renderer-rollout.md#refactor-behind-the-existing-entry-points).
-Test the packed `/standalone` file before moving any code. Keep v1 as the default while we
-compare both APIs against the same reference build.
+Make `createRenderer()` the main entry point. Give every consumer the same way to
+select families and features, pass data separately and update a chart in place.
+Each consumer decides how to bundle the result.
 
 | Question | Evidence we need |
 | --- | --- |
@@ -127,12 +126,10 @@ compare both APIs against the same reference build.
 | Can teams work independently? | Build an [SVG family and feature](composable-renderer-implementation.md#can-an-application-supply-its-own-family-and-feature) outside the package. Test features separately and together. |
 | Can each host ship what it needs? | Verify one shared implementation across plugins and compare [two offline builds](composable-renderer-delivery.md#mcp-grafana) with different selections. |
 
-Start now while the package API is experimental. Every new v1 option adds another behavior
-to preserve during migration. We can extract Cartesian in place and keep shipping v1 fixes.
-
-**Defer** the choice of a shared loader, a stable third-party API, retirement of standalone
-and a new visualization grammar. The experimental package path does not change `specVersion`
-or require a major release of viz-contract.
+We can [start with Cartesian and the time range selector](composable-renderer-rollout.md#refactor-behind-the-existing-entry-points)
+while the renderer is still pre-1.0. Work with each consumer to
+[retire the old API and standalone build](composable-renderer-rollout.md#retire-v1-before-10).
+Saved charts keep their current `specVersion`.
 
 ## Further reading
 

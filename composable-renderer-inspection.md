@@ -12,7 +12,7 @@ The panel registers two small factories. Calling an inspection method for the fi
 loads its implementation.
 
 ```ts
-import { introspection, validation } from '@grafana/viz-renderer/v2-unstable/features';
+import { introspection, validation } from '@grafana/viz-contract/features';
 
 const assistantRenderer = renderer.injectFeatures(introspection(), validation());
 const assistantChart = assistantRenderer.attach(chart);
@@ -97,7 +97,7 @@ Here is the proposed wiring. The hooks and Scene methods are pseudocode. They be
 Grafana integration and don't require new public exports from the renderer.
 
 ```tsx
-import { introspection, validation } from '@grafana/viz-renderer/v2-unstable/features';
+import { introspection, validation } from '@grafana/viz-contract/features';
 
 const renderer = createRenderer({
   families: [cartesian()],

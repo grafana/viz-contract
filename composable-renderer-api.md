@@ -8,15 +8,15 @@ shows the proposed imports and a complete update cycle.
 
 ## Which entry should I import?
 
-Paths below are relative to `@grafana/viz-renderer`.
+Paths below are relative to `@grafana/viz-contract`. See [pilot imports](composable-renderer-rollout.md#which-imports-change) for the transition.
 
 | Proposed export | Purpose |
 | --- | --- |
-| `/v2-unstable` | Factory, lifecycle and type utilities. Includes `defineFamily`, `defineFeature` and `defineContribution`. The factory selects nothing by default. |
-| `/v2-unstable/families` | Named family factories such as `cartesian` and `heatmap` |
-| `/v2-unstable/features` | Named feature factories such as `introspection` and `validation` |
-| `/v2-unstable/react` | React lifecycle binding for a configured renderer |
-| `/v2-unstable/schema` | Build-time composition of selected JSON Schemas and agent descriptions |
+| `@grafana/viz-contract` | Factory, lifecycle and type utilities. Includes `defineFamily`, `defineFeature` and `defineContribution`. The factory selects nothing by default. |
+| `/families` | Named family factories such as `cartesian` and `heatmap` |
+| `/features` | Named feature factories such as `introspection` and `validation` |
+| `/react` | React lifecycle binding for a configured renderer |
+| `/schema` | Build-time composition of selected JSON Schemas and agent descriptions |
 | `/runtime` | Coordinate initialization when applications share ECharts |
 | `/artifacts/*` | Versioned files for a particular distribution, such as the full MCP build |
 
@@ -58,7 +58,7 @@ changes, `Viz` calls `updateData`. When the spec changes, it calls `update` with
 A renderer change releases the old handle. Test unmount during a pending draw and React Strict Mode remounts.
 
 ```tsx
-import { Viz } from '@grafana/viz-renderer/v2-unstable/react';
+import { Viz } from '@grafana/viz-contract/react';
 
 function Latency({ spec, data }: LatencyProps) {
   return <Viz renderer={renderer} spec={spec} data={data} />;
@@ -71,7 +71,7 @@ function Latency({ spec, data }: LatencyProps) {
 would give the renderer a default interaction scope. The host decides which charts to link.
 
 ```ts
-import { interactions } from '@grafana/viz-renderer/v2-unstable/features';
+import { interactions } from '@grafana/viz-contract/features';
 
 const renderer = createRenderer({
   families: [cartesian()],
@@ -113,7 +113,7 @@ A host can pass the latest five minutes of data on every refresh. If it receives
 new observations, a future feature could maintain the window for it.
 
 ```ts
-import { streaming } from '@grafana/viz-renderer/v2-unstable/features';
+import { streaming } from '@grafana/viz-contract/features';
 
 const live = renderer.injectFeatures(streaming({ window: '5m' }));
 const chart = live.render(el, spec, initialData);

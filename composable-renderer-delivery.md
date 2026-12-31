@@ -79,8 +79,8 @@ before claiming conformance. This proposal leaves the current rule intact.
 The App owns billing queries, permissions, aggregation and comparison periods.
 
 ```ts
-import { createRenderer } from '@grafana/viz-renderer/v2-unstable';
-import { cartesian, stat } from '@grafana/viz-renderer/v2-unstable/families';
+import { createRenderer } from '@grafana/viz-contract';
+import { cartesian, stat } from '@grafana/viz-contract/families';
 
 export const renderer = createRenderer({
   families: [cartesian(), stat()],

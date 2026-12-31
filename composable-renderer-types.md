@@ -246,7 +246,7 @@ A flag that turns off validation after the import is too late.
 
 ```ts
 // build-schema.ts runs outside the browser build.
-import { generateSchema } from '@grafana/viz-renderer/v2-unstable/schema';
+import { generateSchema } from '@grafana/viz-contract/schema';
 import { config } from './renderer.config';
 
 const schema = await generateSchema(config);

@@ -12,6 +12,19 @@ Then expose those same pieces to the playground through the new API. Keep shippi
 Here **v1** means the npm exports already on main. **v2-unstable** names an experimental import
 path in the same package. It changes neither the serialized `specVersion` nor the contract major.
 
+## Which imports change?
+
+The [API guide](composable-renderer-api.md#which-entry-should-i-import) shows the proposed
+destination. Use these paths in dataviz while both APIs ship together.
+
+| Import | During the pilot | After migration |
+| --- | --- | --- |
+| `createRenderer` | `@grafana/viz-renderer/v2-unstable` | `@grafana/viz-contract` |
+| `cartesian` | `@grafana/viz-renderer/v2-unstable/families` | `@grafana/viz-contract/families` |
+| `timeRangeSelector` | `@grafana/viz-renderer/v2-unstable/features` | `@grafana/viz-contract/features` |
+
+Use the same prefix change for `/react` and `/schema`.
+
 ## Keep the v1 API stable
 
 Keep the root, `/standalone`, `/runtime`,
@@ -258,9 +271,28 @@ with the same peers and fixtures. Check that the minimal build excludes unrelate
 the schema compiler, even when the consumer inlines dynamic imports.
 
 If an extraction breaks shared behavior, revert that extraction. Switching the playground back
-to v1 alone cannot fix a regression shared by both paths. Decide separately when to stabilize
-the new exports or retire standalone. Require a migration guide, tested replacements and a
-compatibility review before changing any existing import.
+to v1 alone cannot fix a regression shared by both paths.
+
+## Retire v1 before 1.0
+
+Plan a coordinated breaking change while the renderer is still pre-1.0. Work through
+the migration with each consumer team. Keep the last compatible package available
+for rollback.
+
+1. Publish the factory at the root of `@grafana/viz-contract` and the named exports at
+   the paths above. Today that package ships declarations and contract assets. Adding
+   runtime code requires a publishing change. Keep the implementation in dataviz and
+   test that existing schema and type imports still work without renderer peers.
+2. Move each consumer to the final imports. For consumers of `/standalone`, verify their
+   own offline builds before switching. Repeat the bundle and parity checks against
+   the final package.
+3. Once consumers have switched, remove the old v1 entry points, including
+   `/standalone`, and the temporary `/v2-unstable` paths. Remove the playground switch
+   and retain the feature configurator. Document the breaking changes and rollback
+   versions in the release notes.
+
+Review the [contract promises](#is-this-a-v2-of-the-contract) separately before
+removing any interface covered by them.
 
 ## How should agents review extension points?
 

@@ -260,7 +260,7 @@ places, with a different query in each. The calendar and an optional weekend hig
 in the application. The renderer only needs the descriptors the application passes in.
 
 ```ts
-import { createRenderer } from '@grafana/viz-renderer/v2-unstable';
+import { createRenderer } from '@grafana/viz-contract';
 import { calendar } from './calendar';
 import { highlightWeekends } from './highlightWeekends';
 
@@ -299,8 +299,7 @@ third-party API and interchange of new chart types for separate decisions.
 ## How do we add a feature without adding a package export?
 
 Keep one public entry for features and one for families. Adding a feature changes the named
-exports of `features/index.ts`. It does not require another path in `package.json`. Keep the
-existing v1 entries unchanged.
+exports of `features/index.ts`. It does not require another path in `package.json`.
 
 ```ts
 // features/index.ts
