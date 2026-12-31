@@ -238,9 +238,100 @@ A useful isolation test is to attach two inspectors to a chart, detach one, upda
 and destroy it during a pending validation. The remaining inspector should see the update, reject
 the stale result and release its listeners. Verify that the original chart drew only for the update.
 
-The host supplies the handle. Discovery across frames, permissions and transport are host
-integration questions. An iframe would need a scoped messaging bridge. Passing JavaScript
-handles across isolated runtimes is outside this proposal.
+### How does Assistant find the right Grafana panel?
+
+**The panel owns the chart and performs the injection.** Assistant asks Grafana to open an
+inspection session for the selected panel. Only the panel knows which renderer created the
+handle, which features it enabled and which chart the user zoomed.
+
+Today the native panel and the renderer adapter already share React drawing code. The native path needs a handle for that existing mount.
+Extract the lifecycle behind `renderer.render()` into a chart session that both adapters use.
+
+```text
+Grafana PanelPlugin → native React adapter ─┐
+                                           ├→ chart session → family + features
+renderer.render()   → DOM adapter ──────────┘
+```
+
+Each mount gets one session. In Grafana, render the chart surface in the existing React tree.
+Calling `renderer.render()` inside the panel would create a second root. Keep Grafana's theme,
+data links, refresh callbacks and panel context. Pass prepared frames through directly and apply
+field overrides once. Retain the original options separately so validation can explain an invalid
+edit even if normalization or drawing fails.
+
+Here is the proposed wiring. The hooks and Scene methods are pseudocode. They belong to the
+Grafana integration and don't require new public exports from the renderer.
+
+```tsx
+import { introspection, validation } from '@grafana/viz-renderer/v2-unstable/features';
+
+const renderer = createRenderer({
+  families: [cartesian()],
+  features: [customMarks()],
+});
+
+function Panel(props: PanelProps) {
+  const session = useChartSession(renderer, props);
+
+  usePanelInspectionProvider(session, () => {
+    const inspector = renderer.injectFeatures(introspection(), validation());
+    return inspector.attach(session.handle);
+  });
+
+  return <ChartSurface session={session} />;
+}
+```
+
+1. **Register on mount.** After React commits the mount, register the callback on the panel's
+   Scene object. Give each registration a unique token. Keep it stable across data and option
+   updates. Register before the first successful draw so a failed chart can still explain itself.
+   Registration alone loads no schemas or validation engine.
+2. **Resolve the selection.** Extend Assistant's existing panel context lookup
+   to resolve the selected Scene instance and its current registration. Dashboard UID and panel
+   ID alone can select the wrong repeat or a replacement mount. If the selection is ambiguous,
+   the panel is unmounted or the plugin has no provider, report live inspection as unavailable.
+   Assistant can still explain any saved configuration it has permission to read.
+3. **Open on demand.** Grafana checks access and invokes the registered callback in the panel's
+   runtime. Wrap the returned view in a scoped interface exposing only `schema`, `capabilities`,
+   `validate` and `detach`. Keep the renderer, handle and frames private. Check access and the
+   registration token again before returning asynchronous results. Discard stale results and
+   release any attachment created while the selection changed. Denied access stops inspection.
+   Only an unavailable provider returns `undefined` for the fallback below.
+4. **Release on close.** Assistant detaches when the user changes selection or closes the session.
+   On unmount or renderer replacement, the panel unregisters its own token, revokes outstanding
+   views and destroys its handle. Cleanup from an earlier mount must leave a newer registration intact.
+
+```ts
+// Assistant has a reference to the selected panel through Grafana's Scene context.
+const inspection = await panel.openInspection();
+if (!inspection) {
+  return explainSavedConfiguration(panel);
+}
+
+try {
+  const schema = await inspection.schema();
+  const capabilities = await inspection.capabilities();
+  const proposedSpec = await suggestEdit(schema, capabilities);
+  return await inspection.validate(proposedSpec);
+} finally {
+  inspection.detach();
+}
+```
+
+Here `proposedSpec` uses the renderer's authoring format. The native adapter owns the mapping
+between panel options and that format, including mapping issue paths back to editable fields.
+Applying an edit still goes through Grafana's normal editing and permission checks. A separate
+iframe would need a scoped messaging bridge. This pilot covers panels in the Grafana runtime.
+
+#### What should the Grafana integration test prove?
+
+| Scenario | Expected result |
+| --- | --- |
+| Zoom one of two repeated panels, then inspect it | Only the selected instance answers. Zoom survives. Query, draw and mount counts stay unchanged. |
+| Open Assistant on a failed first draw | Validation identifies the original invalid field. Repairing it updates the same session. |
+| Refresh data while validation is pending | Reject the stale result. A new call sees the latest draw. Field overrides still apply once. |
+| Switch panels, revoke access or remount with the same panel ID during inspection | No late result reaches Assistant. Old cleanup leaves the new provider usable, including under React Strict Mode. |
+| Open a dashboard without inspecting anything | No inspection implementation or schema downloads. Opening an inspector leaves the panel's feature set unchanged. |
 
 ## Is this a v2 of the contract?
 
@@ -364,8 +455,8 @@ document specific differences. Keep the switch for rollback. A playground pass c
 playground. It does not establish shared loading across Grafana plugins or offline MCP delivery.
 
 Before moving each additional consumer, verify its actual build and host behavior against
-[the delivery checks](#appendix-e-delivery-and-compatibility). For Assistant, verify attachment
-on both a zoomed chart and a failed draw. For agent tooling, compare the generated schema with
+[the delivery checks](#appendix-e-delivery-and-compatibility). For Assistant, run the
+[panel inspection scenarios](#what-should-the-grafana-integration-test-prove). For agent tooling, compare the generated schema with
 the options that actually draw. Record any intentional loss and a way to revert each consumer.
 
 Measure Cartesian alone, Cartesian with the picker and the full configuration in isolated builds.
@@ -480,8 +571,8 @@ Destroying one chart does not unregister shared code or change another chart's s
 ### React
 
 A React binding can take a configured renderer as a prop. Construct it outside the component so updates
-do not replace the renderer. A stable renderer and new data call `update`. A renderer change
-releases the old handle. Test unmount during a pending draw and React Strict Mode remounts.
+do not replace the renderer. Data-only changes call `updateData`. A spec change calls `update` with both inputs.
+A renderer change releases the old handle. Test unmount during a pending draw and React Strict Mode remounts.
 
 ```tsx
 import { Viz } from '@grafana/viz-renderer/v2-unstable/react';
