@@ -41,7 +41,7 @@ const spec = {
 } satisfies SpecOf<typeof renderer>;
 
 const chart = renderer.render(el, spec, data, { onState });
-chart.update(spec, nextData);
+chart.updateData(nextData);
 // After the current draw reports ready:
 const image = await chart.toImage();
 chart.destroy();
@@ -50,10 +50,41 @@ chart.destroy();
 Here `type` selects a family locally. The adapter still uses the registered panel ID and the current
 spec version when it reads the existing [viz spec](2-viz-spec.md).
 
-Each call to `createRenderer` selects the available families and features. `render` takes a
-chart definition, data and host callbacks separately. A refresh can reuse the definition.
-TypeScript can infer which options and methods exist from those imports. For example, the
+TypeScript can infer the options and methods from the selected imports. For example, the
 handle above has `toImage()`, and the spec cannot select Geo.
+
+### Why pass the spec and data separately?
+
+When a dashboard refreshes, the query results change and the chart definition usually stays
+the same. When we change a line chart to a bar chart, we can reuse the results we already have.
+In both cases, the caller should be able to pass the unchanged input back as is.
+
+Pass the spec and data separately on the first render. After that, a query callback only needs
+the handle and its new results. It never has to capture a copy of the spec that could go stale
+while the author edits the chart.
+
+```ts
+const chart = renderer.render(el, spec, data, { onRefresh });
+chart.updateData(nextData);           // Refresh the existing chart.
+chart.update(editedSpec, nextData);   // Apply an edit and its data together.
+chart.updateData(latestData);         // Keep the edited spec.
+```
+
+**`updateData` replaces the current data snapshot.** It uses the most recently supplied spec,
+even if its chart code is still loading. It does not append rows or rerun a query. A streaming
+host supplies the current window of data and discards responses for superseded queries. Keep
+the handle, host callbacks and compatible interaction state. Apply the same state reporting,
+refresh completion and stale-draw checks as a full update. Ignore calls after destruction.
+
+React exposes the same distinction through `spec` and `data` props. Neither path requires callers
+to merge frames into the spec. With a stable spec and new data, the React binding calls
+`updateData`. With a changed spec, it calls `update` once with both current values.
+
+This is a public API decision for the renderer package. The existing
+[contract entry](renderer-api.d.ts) still accepts `render(el, spec, options)` and `update(spec)`.
+Its adapter separates the [serialized envelope](2-viz-spec.md) into the inputs above, preserving
+query identity, notices and host context. No producer needs to emit a new format. This change
+alone requires neither a new `specVersion` nor a major release of viz-contract.
 
 ## How do families and features relate?
 
@@ -156,7 +187,7 @@ The installer and the hook share the implementation of those methods.
 | Operation | Proposed behavior |
 | --- | --- |
 | Derive with a new drawing feature | New mounts can use it. Existing mounts do not change. |
-| Attach introspection or validation | Expose only the added read-only methods and `detach()`. The source handle retains `update()` and `destroy()`. |
+| Attach introspection or validation | Expose only the added read-only methods and `detach()`. The source handle retains `updateData()`, `update()` and `destroy()`. |
 | Attach a feature that needs a new draw, such as custom marks | Reject the entire attachment before installing anything. Never silently skip a feature. |
 | Attach to an unrelated or destroyed handle | Reject it. For the pilot, require the exact source renderer from which the inspector was derived. |
 | Update the source while attached | Subsequent calls see the latest draw. Reject pending results from a superseded draw. |
@@ -278,7 +309,8 @@ by scenario. Assert which entry handled each draw so two calls to v1 cannot pass
 | Exercise | What to compare |
 | --- | --- |
 | Open the same chart in both modes | Final state, notices, visible series, axes, units and a deterministic rendering comparison |
-| Change data, options, size and theme | Updates on the same handle, correct values and preserved interactions |
+| Refresh after a spec edit, then deliver two snapshots during a pending draw | Latest data and edited options win. No remount, stale completion or input mutation. Compare v2 `updateData` with a combined v1 update. |
+| Change options, size and theme | Updates on the same handle, correct values and preserved interactions |
 | Enter invalid JSON, then an invalid chart, then repair it | Editor errors, last valid preview, renderer diagnostics and recovery |
 | Zoom, refresh and interact with controls | Visible controls and outgoing requests, including range and query identity |
 | Toggle repeatedly during a pending draw | One live handle, no stale completion, duplicate listeners or lost editor input |
@@ -318,7 +350,7 @@ compatibility review before changing any existing import.
 | Preserve v1 and pilot `/v2-unstable` in the playground. | Start with in-place refactoring and a v1 baseline. | A consumer needs a change to the existing API to participate. |
 | Application selects families and features. Host selects delivery. | Accept for the pilot. | A real consumer cannot package or share the selected code. |
 | Features own family-specific contributions. Core runs generic extension points. | Accept for the pilot. | A second family cannot use the extension point without a feature-specific branch. |
-| Runtime configuration and query data have separate lifecycles. | Accept behind an adapter. | A current envelope cannot be decoded without losing behavior. |
+| Separate spec and data at mount and support data-only updates. | Accept for the new JS API. Preserve the combined contract entry. | A current envelope cannot be decoded without losing behavior. |
 | Derive a renderer and attach read-only features to existing handles. | Prototype with Assistant. | The host cannot expose the original state safely or preserve the mounted chart. |
 | Generated types and optional runtime schemas share an authoring source. | Prototype on one family. | Generated schemas diverge from options applied by the panel. |
 | Publish a new durable spec or a contract major. | Defer. | An identified interoperability requirement cannot be met by the current format and adapters. |
@@ -399,8 +431,7 @@ absent. A single output file alone tells us nothing about which modules survived
 | Data | Frames by query, errors, effective range, capture time | When a query completes or data streams in |
 | Host context and callbacks | Theme, time zone, toolbar slots, refresh requests | When the environment or host behavior changes |
 
-A refresh passes the existing definition and new data in one update. Changing both inputs in the
-same call avoids a draw with new options and stale data. Keep the requested relative range separate
+Keep the requested relative range separate
 from the absolute range that produced the frames. Preserve the ordering of targets and the original
 query references even when a query fails. A native Grafana adapter should accept data frames without
 a JSON round trip. An MCP adapter decodes frame JSON at its boundary.
@@ -658,6 +689,8 @@ type SpecFor<F extends Family, X extends Feature> =
   } : never;
 
 type Handle<S, X extends Feature> = {
+  /** Replace the data while keeping the current spec and mounted chart. */
+  updateData(data: unknown): void;
   update(spec: S, data: unknown): void;
   destroy(): void;
 } & Intersect<Collect<X, 'handle'>>;
@@ -732,6 +765,7 @@ const line = { specVersion, type: 'cartesian',
   panelOptions: { seriesType: 'line', animations: { enabled: true } },
 } satisfies Spec;
 const mounted = full.render(el, line, data, { onAnnotate: message => console.log(message) });
+mounted.updateData(data);
 mounted.toImage();
 mounted.setAnimationsEnabled(false);
 full.setAnimationsEnabled(false);
