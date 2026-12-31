@@ -13,7 +13,9 @@ for how we can try this in the playground while keeping existing consumers on v1
 A dashboard panel and an App Observability plugin both draw a time series. The plugin also draws
 change points on the series. We want to share the implementation of Cartesian in the same frame.
 We want each consumer to decide independently whether it supports custom marks. Mounting the plugin
-first should have no effect on what the dashboard accepts.
+first should have no effect on what the dashboard accepts. We need to demonstrate this with
+two independently built plugins in Grafana. A shared chunk in the playground only proves that
+one bundler can see both consumers.
 
 MCP Grafana has a separate packaging constraint. The App must work offline with all the JavaScript
 and CSS it needs. Whether we select one family or all of them, the sandbox cannot fetch another
@@ -454,10 +456,16 @@ Make v2 the playground default only after all existing scenarios pass or reviewe
 document specific differences. Keep the switch for rollback. A playground pass covers the
 playground. It does not establish shared loading across Grafana plugins or offline MCP delivery.
 
-Before moving each additional consumer, verify its actual build and host behavior against
-[the delivery checks](#appendix-e-delivery-and-compatibility). For Assistant, run the
-[panel inspection scenarios](#what-should-the-grafana-integration-test-prove). For agent tooling, compare the generated schema with
-the options that actually draw. Record any intentional loss and a way to revert each consumer.
+Run three experiments alongside the playground. Keep each consumer on its current path until the
+checks below succeed. Record commit hashes, measurements, intentional losses and rollback steps.
+
+| Experiment | Evidence required before switching |
+| --- | --- |
+| [Dashboard and Assistant](#grafana) | Exercise the same panel in both places, then a separately built app. Prove one Cartesian initialization, independent chart state and [safe inspection](#what-should-the-grafana-integration-test-prove). |
+| [Pages](#assistant-pages) | Replace the time series drawing code behind `<grafana-chart>`. Compare runtime size, refresh, zoom and exported output. |
+| [Beyond and a cost analysis App](#mcp-grafana) | Build two production artifacts from the same package. Exercise both offline and show which modules each includes. |
+
+For agent tooling, compare the generated schema with the options that actually draw.
 
 Measure Cartesian alone, Cartesian with the picker and the full configuration in isolated builds.
 The toggle build includes both paths and cannot tell us what a v2-only consumer ships. Compare
@@ -476,6 +484,7 @@ compatibility review before changing any existing import.
 | --- | --- | --- |
 | Preserve v1 and pilot `/v2-unstable` in the playground. | Start with in-place refactoring and a v1 baseline. | A consumer needs a change to the existing API to participate. |
 | Application selects families and features. Host selects delivery. | Accept for the pilot. | A real consumer cannot package or share the selected code. |
+| Share one compatible Cartesian implementation per Grafana frame across independent plugin builds. | Require proof in the Grafana pilot. Defer the choice of loader. | Two compatible consumers load or evaluate separate copies, or one changes the other’s capabilities. |
 | Features own family-specific contributions. Core runs generic extension points. | Accept for the pilot. | A second family cannot use the extension point without a feature-specific branch. |
 | Separate spec and data at mount and support data-only updates. | Accept for the new JS API. Preserve the combined contract entry. | A current envelope cannot be decoded without losing behavior. |
 | Derive a renderer and attach read-only features to existing handles. | Prototype with Assistant. | The host cannot expose the original state safely or preserve the mounted chart. |
@@ -1113,34 +1122,105 @@ Defer data compatibility queries and capability change notifications until a con
 
 ### Grafana
 
-In a single build, static imports of descriptors and dynamic imports of their implementations let
-a bundler extract shared chunks. Across independently built plugins, two identical import strings
-can still refer to two copies of Cartesian. Sharing React or ECharts alone does not solve this.
+**Drawing the same panel twice.** Assistant's sidebar uses Scenes to mount a panel by plugin ID.
+Open a dashboard and draw the same Cartesian plugin in the sidebar. Grafana's plugin loader should
+reuse the loaded plugin. Expect two handles. Zooming or destroying one must leave the other alone.
+Attach inspection to one and check that the other gains no methods. Record the resolved plugin IDs.
+A built-in time series panel and a Cartesian plugin can draw similar charts using different code.
 
-For the pilot, have Grafana provide a version-compatible family entry to both a built-in panel and
-a separately built app plugin. Resolve both requests to the same host module and loader. Test the
-actual plugin loader before choosing an external module mapping or a host service. If the host
-cannot provide a compatible version, make the mismatch visible. Do not silently count a private
-fallback copy as shared.
+**Drawing Cartesian from two builds.** Now give a separately built app plugin its own
+`createRenderer` with custom marks enabled. Leave marks disabled on the dashboard. Identical
+imports can resolve to private copies in each build, even when both share React and ECharts.
+Have Grafana resolve both requests to the same compatible family module and lazy loader.
+Try a host-provided module mapping or a host service. Report an incompatible version explicitly.
+A private fallback copy counts as a failed sharing test.
 
-Inspect emitted modules, fetched resources and an initialization counter. A warm HTTP cache can
-hide a second evaluation. Check both mount orders, concurrent first draws, unmount and remount.
-Use two different feature sets and prove that only the opted-in chart sees the change. The sharing
-target is one compatible implementation per JavaScript realm. A separate iframe has its own module
-registry. We do not require Pages or another isolated application to share live JavaScript objects.
+Run both cases through Grafana's production plugin loader. Try both mount orders, then mount both
+concurrently in a fresh frame. Unmount and remount. Inspect emitted modules, fetched
+resources, implementation identity and an initialization counter. A warm HTTP cache can hide
+duplicate evaluation. Require one Cartesian initialization per compatible version in the frame.
+Only the app should accept custom marks, regardless of mount order. Separate sandboxed frames
+have their own module registries.
+
+### Assistant Pages
+
+Keep `<grafana-chart>` responsible for subscriptions, attributes, automatic chart selection and
+time range events. Start with its time series path. Create one renderer per page and keep one
+handle per connected element. Recompute the chart model on each result because a change in frame
+shape can change the selected visualization.
+
+```ts
+// Inside the element, after mapping the result to a spec and data.
+if (!this.chart) {
+  this.chart = renderer.render(this.container, spec, data);
+} else if (this.specChanged(spec)) {
+  this.chart.update(spec, data);
+} else {
+  this.chart.updateData(data);
+}
+```
+
+Compare the effective spec with the last one applied. If the model selects an unsupported chart,
+destroy the handle and use the existing drawing path. Exercise a switch to a sortable table and
+back. On disconnect, unsubscribe, destroy the handle and clear the reference.
+
+Pages embeds a self-contained runtime in a sandboxed frame on every HTML page. Measure the cost
+even on a page with no charts. Test a page with two time series, a public link and a PDF export.
+Verify styles inside the shadow root, hover and legend behavior, a canceled zoom, an accepted
+zoom that updates the host range once, and capture after the chart is ready. Block external
+asset requests throughout.
 
 ### MCP Grafana
 
-Use the same descriptors. Inline reachable imports in the consuming build. For example, a single-entry
-Rolldown build can use [output.codeSplitting](https://www.rolldown.rs/reference/Interface.OutputOptions#codesplitting)
-set to `false`. A promise remains a promise. Inlining changes delivery and can change evaluation order.
-Keep registration explicit and test initialization with the production artifact.
+Give each App a separate build entry. Inline reachable dynamic imports in each production build.
+For example, a single-entry Rolldown build can set
+[output.codeSplitting](https://www.rolldown.rs/reference/Interface.OutputOptions#codesplitting)
+to `false`. A promise remains a promise. Inlining can change evaluation order, so keep registration
+explicit. A runtime switch between two configurations in one entry can ship the union of both.
 
-A single script for the sandbox does not mean a single file in the release. Keep required icons,
-styles, shared peer identities and the metadata the Source needs. Preserve the ES module and App
-packaging requirements of `delivery.1` at the specified boundary. Verify any conversion to a classic
-script in the App build separately. Pair metadata with the correct version and hashes. Test with
-the sandbox restrictions of `renderer.6` and `renderer.7`, including lazy interactions after first draw.
+**Beyond.** Build the full compatibility entry. The App reads a separate renderer resource through
+the MCP host and evaluates the script in its iframe. Exercise the host resource read with browser
+network access disabled. Verify the URI, hash, manifest, icons, styles, peer identities and chart
+options against the same build. Check the error when the host lacks resource support. Exercise
+toolbar slots, refresh, save and export after first draw under `renderer.6` and `renderer.7`.
+
+**Open contract question.** [Chapter 7](7-delivery.md) describes an ES module bundled into
+`app.html` under `delivery.1`. Beyond's separate resource and classic script differ from that
+description. Resolve the discrepancy through a delivery contract review or a packaging change
+before claiming conformance. This proposal leaves the current rule intact.
+
+**Cost analysis App.** As a second entry, prototype a cost trend and a monthly spend stat inspired
+by CMAB. The App owns billing queries, permissions, aggregation and comparison periods.
+
+```ts
+import { createRenderer } from '@grafana/viz-renderer/v2-unstable';
+import { cartesian, stat } from '@grafana/viz-renderer/v2-unstable/families';
+
+export const renderer = createRenderer({
+  families: [cartesian(), stat()],
+  features: [],
+});
+```
+
+Route the new tool to its own App and authorized resources. Verify it can start without the
+Beyond tool or bundle. Advertise only supported charts in the App's own metadata. Inspect the
+build graph for unused families, the picker and validation code. Test a range change and a failed
+query offline with fixture results. Cost attribution tables and treemaps remain outside this pilot.
+
+### What fits in each build?
+
+These are pilot measurements and proposed budgets. Record raw and compressed bytes for each
+resource, including separately supplied dependencies. Compare like production builds. Check
+resource limits against raw bytes, even if transport compression makes a download smaller.
+
+| Consumer | Baseline | Proposed check |
+| --- | --- | --- |
+| Pages | Embedded runtime at `12b1da69a3` measured 101,334 bytes, about 35 KB gzipped. | Keep chart-free pages at or below baseline. Measure the incremental cost of the first chart and require an agreed chart-page budget before rollout. |
+| Beyond | Renderer at `bcf087c` measured 4,192,251 bytes, just 2,053 bytes below the limit. | Keep the renderer strictly below 4 MiB and `app.html` below 1.5 MiB. Run the existing resource tests on the packaged output. |
+| Cost analysis App | Establish a baseline with the two-family build and pinned peers. | Require a smaller renderer than Beyond under the same packaging conditions. Record the measured size as the regression budget before adding features. |
+
+If the Pages build exceeds its budget, try including the chart implementation only on pages
+that need it. Verify dynamically created elements still work before relying on that optimization.
 
 ### Which configuration implements the existing contract?
 
