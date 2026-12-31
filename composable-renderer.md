@@ -144,6 +144,26 @@ The time range selector works at a different level. It contributes an item to th
 A dashboard panel can still request new data when the user zooms without displaying its own
 time picker.
 
+### What can we build in parallel?
+
+Could one team recommend charts from a set of frames while another adds a prediction band
+to Cartesian? A third team should be able to evaluate both on the same tasks. The pilot should
+tell us where the proposed API already gives each team a place to start and where they need a
+shared hook. We can test that before we finish any of the three features.
+
+| Work | Start independently | Shared work needed to integrate |
+| --- | --- | --- |
+| Data semantics and recommendations | Contribute a renderer method that ranks the selected families using frames, metric metadata and a question. Test without mounting a chart. | Agree on how a family describes required inputs and how to report missing evidence. |
+| Layers and custom marks | Prototype a band on a single Cartesian plot. | Let the family expose scales, drawing order and hit testing. Define a fallback for hosts that cannot draw the mark. |
+| Statistics and linked selections | Compute bins from a fixture and test a selection against the original observations. | Specify when filters run, how derived data retains source fields and rows, and how to rebind after a refresh. |
+| Diagnostics and accessible descriptions | Exercise both against a fixture describing a completed draw. | Let both read [the same resolved facts](#what-did-the-chart-actually-draw) from a live handle. |
+| Evaluation | Compare structured charts and hand-written or generated drawings on fresh tasks using the same data and viewport. | Add checks against resolved facts as they become available. Keep scoring outside the renderer. |
+
+Build the recommendation and band examples separately, then together. Verify the first works
+without loading a drawing engine, the second ships without recommendation code, and combining
+them preserves the same chart lifecycle. If a new hook is necessary, document its inputs,
+ordering, failure behavior and cleanup against a real consumer. Avoid designing all hooks up front.
+
 ### What if a feature needs changes throughout the renderer?
 
 Suppose hovering a series in a request chart should highlight the same service in a latency
@@ -173,6 +193,13 @@ same configuration. Neither case requires a new top-level factory.
 - **The feature** contributes `link()` and `createScope()`. It owns field matching, interaction
   state and propagation between charts, including preventing a received highlight from echoing
   back to its source.
+
+For a harder case, let the host place a table next to a histogram. Match a selected table
+field using Grafana's override matcher semantics, read the selected values and compare them
+with a label on the target series. Recompute bins from the matching observations. Test a late
+mount, a refresh and clearing the selection while retaining the histogram's own filters.
+The host owns layout and query changes. Test aligned axes, shared legends and coordinated
+capture separately before assuming links cover every composite layout.
 
 Test the same charts without `interactions()`. Local hover and tooltips should still work.
 The inferred renderer should omit both methods. Verify that the build drops the coordination
@@ -420,6 +447,13 @@ change its meaning. We can test separate runtime inputs without doing that. A ne
 deserves its own proposal and migration fixtures. Decide its contract release label from the
 interfaces it actually changes.
 
+**Could a future `specVersion` change the authoring model?** Yes. Defer the grammar while we
+try layers, marks and field bindings with the current options. Record what authors have to repeat,
+what gets lost on save and what still requires custom code. Use those cases to evaluate a future
+grammar. A family could adapt two input versions to the same drawing implementation while the
+host keeps its renderer, data updates and interaction bindings. Reading both versions does not
+guarantee a lossless conversion between them.
+
 ## How do we rebuild the plane in flight?
 
 We want to keep shipping fixes to existing consumers while we learn whether the new API works.
@@ -541,6 +575,8 @@ compatibility review before changing any existing import.
 | Application selects families and features. Host selects delivery. | Accept for the pilot. | A real consumer cannot package or share the selected code. |
 | Share one compatible Cartesian implementation per Grafana frame across independent plugin builds. | Require proof in the Grafana pilot. Defer the choice of loader. | Two compatible consumers load or evaluate separate copies, or one changes the other’s capabilities. |
 | Features own family-specific contributions. Core runs generic extension points. | Accept for the pilot. | A second family cannot use the extension point without a feature-specific branch. |
+| Allow independent work on authoring, drawing and evaluation. | [Build two features separately and together](#what-can-we-build-in-parallel). | Combining them requires another factory, private imports or a new lifecycle. |
+
 | Separate spec and data at mount and support data-only updates. | Accept for the new JS API. Preserve the combined contract entry. | A current envelope cannot be decoded without losing behavior. |
 | Derive a renderer and attach read-only features to existing handles. | Prototype with Assistant. | The host cannot expose the original state safely or preserve the mounted chart. |
 | Generated types and optional runtime schemas share an authoring source. | Prototype on one family. | Generated schemas diverge from options applied by the panel. |
@@ -1202,6 +1238,31 @@ All four methods return promises so implementations can defer loading descriptio
 Cache renderer metadata by configuration and supported spec version. Associate handle results with
 a draw. Discard stale results if an update or destroy overtakes a request. Read availability from
 current state, including host callbacks. Do not include raw query results in capability descriptions.
+
+### What did the chart actually draw?
+
+Consider a user who zoomed in on a jump in latency and hid two services. The schema lists possible
+options. The spec alone cannot tell us which three minutes the user can see or which series
+remain. Try a read-only `resolved()` method on the introspection handle. Keep it off the
+renderer, which has no current draw. Treat this as an experiment beyond the four methods above.
+
+Have the family report the effective range, units, scales, bounds, stacking, visibility and data
+gaps from the decisions that produced the chart. Derive requested summaries such as a peak and
+its time from the visible observations. Identify the draw and view state, including zoom and
+legend changes that happen without a data update. Report unavailable facts explicitly. Test a
+failed draw and a superseded read so neither describes an earlier chart as current.
+
+Two independent consumers can use this information. A diagnostic can compare expected categories
+with the labels that fit. A host can offer an optional **Describe chart** action. On activation,
+attach an inspector, capture permitted facts, detach and pass the snapshot to a configured
+description provider. Keep authorization with the host. No model call on mount, focus or refresh.
+
+Keep an accessible name, a short summary, keyboard operation and equivalent access to the data
+available without generation. Use a pre-existing [status region](https://www.w3.org/WAI/WCAG22/Techniques/aria/ARIA22)
+for brief progress and completion messages. Keep focus in place and put the
+[long description](https://www.w3.org/WAI/tutorials/images/complex/) outside that region.
+Label it with its range and capture time. Let the reader request an update or retry. Test with
+screen reader users while the chart refreshes and while two requests finish out of order.
 
 ### What if we only want validation?
 
