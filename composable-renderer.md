@@ -122,6 +122,42 @@ The time range selector works at a different level. It contributes an item to th
 A dashboard panel can still request new data when the user zooms without displaying its own
 time picker.
 
+### What if we wanted to stream data?
+
+Suppose we’re plotting the last five minutes of requests to a service. Grafana Live sends us
+ten more observations. Should every consumer have to maintain a rolling window just to call
+`chart.updateData(data)`?
+
+Here’s a possible future feature. The pilot only needs snapshot updates.
+
+```ts
+import { streaming } from '@grafana/viz-renderer/v2-unstable/features';
+
+const live = renderer.injectFeatures(streaming({ window: '5m' }));
+const chart = live.render(el, spec, initialData);
+const subscription = batches.subscribe(batch => chart.appendData(batch));
+
+// When the panel unmounts:
+subscription.unsubscribe();
+chart.destroy();
+```
+
+The app supplies the subscription. Only the derived renderer gives its handles an
+`appendData` method. The feature buffers incoming observations, evicts expired points and
+batches changes between draws. The original renderer knows nothing about Grafana Live.
+
+**How many families would we have to change to try this?** Potentially none. Start with ordered
+batches for a single time series. The feature can send each resulting snapshot through the existing
+data update path. That saves consumers the work of maintaining a window. It still redraws the chart.
+
+If profiling justifies it, Cartesian could later apply the additions and evictions incrementally.
+Compare its results with the snapshot path as points leave the window, especially when the oldest
+point was the maximum. The axes, tooltip values and exported image should agree. The consumer
+keeps the same code either way.
+
+Before committing to a streaming API, decide how to handle late observations, corrections, slow
+consumers and a full snapshot arriving while a batch is pending.
+
 ## How can Assistant inspect an existing chart?
 
 Suppose a user zooms in on a jump in latency, opens Assistant and asks, “How can I make this change
