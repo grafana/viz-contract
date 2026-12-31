@@ -185,8 +185,8 @@ interface IntrospectionContributions extends FeatureContributions {
   };
 
   handle: {
-    /** Returns the JSON Schema applicable to the current visualization. */
-    schema(): Promise<JSONSchema>;
+    /** Describes the current chart or one option at a JSON Pointer in its spec. */
+    schema(scope?: { path: string }): Promise<JSONSchema>;
 
     /** Describes the features and operations available given the current spec, data and host. */
     capabilities(): Promise<VisualizationCapabilities>;
@@ -239,6 +239,45 @@ All four methods return promises so implementations can defer loading descriptio
 Cache renderer metadata by configuration and supported spec version. Associate handle results with
 a draw. Discard stale results if an update or destroy overtakes a request. Read availability from
 current state, including host callbacks. Do not include raw query results in capability descriptions.
+
+## What if the agent runs somewhere else?
+
+“Can I animate this chart?” can often be answered from the saved spec and the app’s
+renderer configuration. “Why isn’t it animating right now?” may depend on a setting
+the user changed after the chart mounted. We want the first question to work offline
+and the second to reach the right chart when it’s available.
+
+**Support discovery without a browser.** A build script or worker should be able to
+[generate the authoring schema](composable-renderer-types.md#three-ways-to-use-the-same-definitions)
+and list supported capabilities from the selected descriptors without a DOM or drawing
+engine. Match that metadata to the deployed configuration and spec version. If the chart
+is unreachable, report live availability as unknown.
+
+**Keep the handle where the chart runs.** A host can forward an inspection request from
+a worker or another frame. The host checks access, resolves the selected mount and calls
+the inspector there. It discards the reply if the mount, draw or permissions changed.
+The host chooses the transport. The renderer needs no messaging API.
+
+**Return plain JSON.** Schemas, capability descriptions and validation issues should
+survive a JSON round trip. Return operation names and availability. Keep callbacks,
+chart handles, DOM nodes and raw data local.
+
+**Let callers ask about one option.** For example, a host could answer a request about
+animation settings with a scoped schema.
+
+```ts
+const settings = await inspector.schema({ path: '/panelOptions/animations' });
+```
+
+The path points into the chart spec. Resolve it against the active family and return the
+option’s schema with the definitions it references. Report an unsupported path explicitly.
+An empty argument list still returns the chart’s full authoring schema. Validate a proposed
+edit against the complete spec so constraints on related fields still apply.
+
+Test this with the same configuration in a headless process and a browser. Compare the
+supported families, then request the animation schema across a message channel. Verify
+that its references resolve after serialization and that switching charts mid-request
+discards the old reply.
 
 ## What if we only want validation?
 

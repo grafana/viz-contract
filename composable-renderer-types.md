@@ -101,6 +101,9 @@ An agent creating a chart can offer either family. An agent editing these bars c
 a duration. For a chart drawn by `basic`, derive the inspector from `basic`. Its edit schema
 should omit `animations` even when both charts appear on the same page.
 
+A build script can generate the same authoring schema without mounting a chart.
+For a worker or another frame, see [how to inspect a chart across contexts](composable-renderer-inspection.md#what-if-the-agent-runs-somewhere-else).
+
 A grammar such as Grafana Viz Spec (GVS) could still define how to express a chart.
 The factory tells us which parts of that grammar this app implements. We can use the
 same selection for editor completion and schema generation without maintaining a separate
