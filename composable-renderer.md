@@ -105,7 +105,9 @@ alone requires neither a new `specVersion` nor a major release of viz-contract.
 
 A family should be implementable without knowledge of the optional features that extend it.
 A feature should be implementable without modifying the families it extends,
-provided the necessary extension points already exist.
+provided the necessary extension points already exist. A consumer should be able to write either
+one with the same APIs we use, without changing the renderer package. Test this with an
+[independently built SVG family](#can-an-application-supply-its-own-family-and-feature).
 
 A **family** knows how to interpret its options and draw its data. An **extension point** is a
 specific opportunity to participate in that work. A **contribution** is the implementation a
@@ -301,7 +303,7 @@ function Panel(props: PanelProps) {
    Scene object. Give each registration a unique token. Keep it stable across data and option
    updates. Register before the first successful draw so a failed chart can still explain itself.
    Registration alone loads no schemas or validation engine.
-2. **Resolve the selection.** Extend Assistant's existing panel context lookup
+2. **Resolve the selection.** Use the host’s panel context lookup
    to resolve the selected Scene instance and its current registration. Dashboard UID and panel
    ID alone can select the wrong repeat or a replacement mount. If the selection is ambiguous,
    the panel is unmounted or the plugin has no provider, report live inspection as unavailable.
@@ -372,7 +374,7 @@ give us a reason to revisit that assumption before promising this interface to t
 and saved panels have their own promises. A new renderer option alone need not change the contract
 version (`version.13`).
 
-**When would we want a second spec?** If Pages, MCP and Grafana need to exchange a durable chart
+**When would we want a second spec?** If an embedded page, MCP and Grafana need to exchange a durable chart
 definition independently of any query result, we should specify that object, how to associate data
 with it, and how an older reader behaves. Removing required `data` from today's envelope would
 change its meaning. We can test separate runtime inputs without doing that. A new serialized form
@@ -469,14 +471,15 @@ Make v2 the playground default only after all existing scenarios pass or reviewe
 document specific differences. Keep the switch for rollback. A playground pass covers the
 playground. It does not establish shared loading across Grafana plugins or offline MCP delivery.
 
-Run three experiments alongside the playground. Keep each consumer on its current path until the
+Run four experiments alongside the playground. Keep each consumer on its current path until the
 checks below succeed. Record commit hashes, measurements, intentional losses and rollback steps.
 
 | Experiment | Evidence required before switching |
 | --- | --- |
 | [Dashboard and Assistant](#grafana) | Exercise the same panel in both places, then a separately built app. Prove one Cartesian initialization, independent chart state and [safe inspection](#what-should-the-grafana-integration-test-prove). |
-| [Pages](#assistant-pages) | Replace the time series drawing code behind `<grafana-chart>`. Compare runtime size, refresh, zoom and exported output. |
-| [Beyond and a cost analysis App](#mcp-grafana) | Build two production artifacts from the same package. Exercise both offline and show which modules each includes. |
+| [Embedded HTML](#embedded-html) | Keep the existing chart element. Compare runtime size, refresh, zoom and exported output. |
+| [Consumer extensions](#can-an-application-supply-its-own-family-and-feature) | Build an SVG family and a feature in a separate package. Verify type inference, isolation and cleanup using only public experimental exports. |
+| [Full and minimal MCP Apps](#mcp-grafana) | Build two production artifacts from the same package. Exercise both offline and show which modules each includes. |
 
 For agent tooling, compare the generated schema with the options that actually draw.
 
@@ -503,6 +506,7 @@ compatibility review before changing any existing import.
 | Derive a renderer and attach read-only features to existing handles. | Prototype with Assistant. | The host cannot expose the original state safely or preserve the mounted chart. |
 | Generated types and optional runtime schemas share an authoring source. | Prototype on one family. | Generated schemas diverge from options applied by the panel. |
 | Publish a new durable spec or a contract major. | Defer. | An identified interoperability requirement cannot be met by the current format and adapters. |
+| Let consumers implement families and features using the same helpers as built-in modules. | Test under `/v2-unstable`. | An independent implementation needs a private import or a change to the core registry. |
 | Publish third-party registries, remove standalone or choose a host loader. | Defer each decision. | Pilot results and a concrete consumer establish the requirement. |
 
 Before adopting a rule in this repository, identify the producer, consumer, observable behavior,
@@ -527,7 +531,7 @@ shape and how to roll back. Add a release and Go import migration plan if a cont
 
 | Proposed export | Purpose |
 | --- | --- |
-| `/v2-unstable` | Factory, lifecycle and type utilities. No default families or optional features in the factory. |
+| `/v2-unstable` | Factory, lifecycle and type utilities. Includes `defineFamily`, `defineFeature` and `defineContribution`. The factory selects nothing by default. |
 | `/v2-unstable/families` | Named family factories such as `cartesian` and `heatmap` |
 | `/v2-unstable/features` | Named feature factories such as `introspection` and `validation` |
 | `/v2-unstable/react` | React lifecycle binding for a configured renderer |
@@ -626,6 +630,49 @@ The descriptor is small enough to inspect synchronously. Its loader imports the 
 option builder and series installers it needs. It must not call through a map that imports every
 other family. A family may support multiple panel IDs. Resolve those IDs explicitly and reject
 ambiguous mappings when constructing the renderer.
+
+### Can an application supply its own family and feature?
+
+Suppose an application already draws a calendar with SVG. It wants to reuse the drawing in two
+places, with a different query in each. The calendar and an optional weekend highlight can live
+in the application. The renderer only needs the descriptors the application passes in.
+
+```ts
+import { createRenderer } from '@grafana/viz-renderer/v2-unstable';
+import { calendar } from './calendar';
+import { highlightWeekends } from './highlightWeekends';
+
+const renderer = createRenderer({
+  families: [calendar()],
+  features: [highlightWeekends()],
+});
+```
+
+Use the same authoring helpers as Cartesian. Give the family a namespaced literal ID such as
+`example/calendar`. A local family needs no panel mapping. It owns its options, handwritten
+migrations, input requirements and optional schema. The reusable definition describes how to
+draw each date and value. The host binds fields and supplies fresh data for each mount.
+
+Have the family declare a typed cell decoration hook. For each cell, pass the date in the
+chart's time zone and the resolved style. Apply returned style changes in feature order before
+drawing the cell. The feature owns the weekend rule. A failed hook fails that draw. Neither the
+core nor the calendar needs to know the feature's ID.
+
+**Test the package boundary.** Build the example outside the renderer using only the proposed
+exports. Check that the SVG build brings in no React, Grafana UI or ECharts. Then add Cartesian
+in a second build. TypeScript should accept the highlight option only on a calendar with the
+feature enabled. Reject duplicate IDs at construction. Keep family-specific operations scoped
+to a compatible handle or require an explicit capability check. The type sketch in Appendix C
+currently combines handle methods across the renderer, so it only proves option scoping here.
+
+**Test an asynchronous adapter.** Deliver two snapshots before the first paint finishes. Only
+the latest draw can report ready. Destroy the chart during a pending draw and verify cleanup.
+If the adapter uses an isolated frame, the host validates messages, controls access and owns
+teardown. Features cannot grant permissions. A saved spec selects an installed family. It cannot
+supply executable code or a module URL.
+
+This pilot covers trusted imports chosen by the application. It leaves package discovery, a stable
+third-party API and interchange of new chart types for separate decisions.
 
 ### A feature owns its applicability
 
@@ -936,6 +983,24 @@ minimal.render(el, { specVersion, type: 'cartesian', panelOptions: { seriesType:
 minimal.render(el, { specVersion, type: 'cartesian', panelOptions: { seriesType: 'line', animations: { enabled: true } } }, data);
 // @ts-expect-error The minimal handle has no image export method.
 minimal.render(el, { specVersion, type: 'cartesian', panelOptions: { seriesType: 'line' } }, data).toImage();
+
+// A consumer supplies both descriptors without extending a central list.
+declare function calendar(): { id: 'example/calendar'; options: { dateField: string } };
+declare function highlightWeekends(): Feature<{
+  families: { 'example/calendar': { weekendColor?: string } };
+}>;
+const schedules = createRenderer({
+  families: [calendar(), cartesian()],
+  features: [highlightWeekends()],
+});
+schedules.render(el, { specVersion, type: 'example/calendar',
+  panelOptions: { dateField: 'day', weekendColor: 'blue' },
+}, data);
+// @ts-expect-error The feature contributes only to the calendar.
+schedules.render(el, { specVersion, type: 'cartesian', panelOptions: { seriesType: 'bar', weekendColor: 'blue' } }, data);
+const plain = createRenderer({ families: [calendar()] });
+// @ts-expect-error No weekend color without the feature.
+plain.render(el, { specVersion, type: 'example/calendar', panelOptions: { dateField: 'day', weekendColor: 'blue' } }, data);
 ```
 
 The optional `__contributions` marker carries type information only. The feature installer still
@@ -1135,8 +1200,8 @@ Defer data compatibility queries and capability change notifications until a con
 
 ### Grafana
 
-**Drawing the same panel twice.** Assistant's sidebar uses Scenes to mount a panel by plugin ID.
-Open a dashboard and draw the same Cartesian plugin in the sidebar. Grafana's plugin loader should
+**Drawing the same panel twice.** Open a dashboard with a Cartesian panel. Use Scenes to
+mount the same plugin ID in the sidebar. Grafana's plugin loader should
 reuse the loaded plugin. Expect two handles. Zooming or destroying one must leave the other alone.
 Attach inspection to one and check that the other gains no methods. Record the resolved plugin IDs.
 A built-in time series panel and a Cartesian plugin can draw similar charts using different code.
@@ -1155,9 +1220,9 @@ duplicate evaluation. Require one Cartesian initialization per compatible versio
 Only the app should accept custom marks, regardless of mount order. Separate sandboxed frames
 have their own module registries.
 
-### Assistant Pages
+### Embedded HTML
 
-Keep `<grafana-chart>` responsible for subscriptions, attributes, automatic chart selection and
+Keep the host’s chart element responsible for subscriptions, attributes, automatic chart selection and
 time range events. Start with its time series path. Create one renderer per page and keep one
 handle per connected element. Recompute the chart model on each result because a change in frame
 shape can change the selected visualization.
@@ -1177,7 +1242,7 @@ Compare the effective spec with the last one applied. If the model selects an un
 destroy the handle and use the existing drawing path. Exercise a switch to a sortable table and
 back. On disconnect, unsubscribe, destroy the handle and clear the reference.
 
-Pages embeds a self-contained runtime in a sandboxed frame on every HTML page. Measure the cost
+For a sandboxed page with a self-contained runtime, measure the cost
 even on a page with no charts. Test a page with two time series, a public link and a PDF export.
 Verify styles inside the shadow root, hover and legend behavior, a canceled zoom, an accepted
 zoom that updates the host range once, and capture after the chart is ready. Block external
@@ -1191,19 +1256,19 @@ For example, a single-entry Rolldown build can set
 to `false`. A promise remains a promise. Inlining can change evaluation order, so keep registration
 explicit. A runtime switch between two configurations in one entry can ship the union of both.
 
-**Beyond.** Build the full compatibility entry. The App reads a separate renderer resource through
+**Full MCP App.** Build the full compatibility entry. The App reads a separate renderer resource through
 the MCP host and evaluates the script in its iframe. Exercise the host resource read with browser
 network access disabled. Verify the URI, hash, manifest, icons, styles, peer identities and chart
 options against the same build. Check the error when the host lacks resource support. Exercise
 toolbar slots, refresh, save and export after first draw under `renderer.6` and `renderer.7`.
 
 **Open contract question.** [Chapter 7](7-delivery.md) describes an ES module bundled into
-`app.html` under `delivery.1`. Beyond's separate resource and classic script differ from that
+`app.html` under `delivery.1`. The App's separate resource and classic script differ from that
 description. Resolve the discrepancy through a delivery contract review or a packaging change
 before claiming conformance. This proposal leaves the current rule intact.
 
-**Cost analysis App.** As a second entry, prototype a cost trend and a monthly spend stat inspired
-by CMAB. The App owns billing queries, permissions, aggregation and comparison periods.
+**Cost analysis App.** As a second entry, prototype a cost trend and a monthly spend stat.
+The App owns billing queries, permissions, aggregation and comparison periods.
 
 ```ts
 import { createRenderer } from '@grafana/viz-renderer/v2-unstable';
@@ -1216,9 +1281,9 @@ export const renderer = createRenderer({
 ```
 
 Route the new tool to its own App and authorized resources. Verify it can start without the
-Beyond tool or bundle. Advertise only supported charts in the App's own metadata. Inspect the
+full App’s tool or bundle. Advertise only supported charts in the App's own metadata. Inspect the
 build graph for unused families, the picker and validation code. Test a range change and a failed
-query offline with fixture results. Cost attribution tables and treemaps remain outside this pilot.
+query offline with fixture results.
 
 ### What fits in each build?
 
@@ -1228,11 +1293,11 @@ resource limits against raw bytes, even if transport compression makes a downloa
 
 | Consumer | Baseline | Proposed check |
 | --- | --- | --- |
-| Pages | Embedded runtime at `12b1da69a3` measured 101,334 bytes, about 35 KB gzipped. | Keep chart-free pages at or below baseline. Measure the incremental cost of the first chart and require an agreed chart-page budget before rollout. |
-| Beyond | Renderer at `bcf087c` measured 4,192,251 bytes, just 2,053 bytes below the limit. | Keep the renderer strictly below 4 MiB and `app.html` below 1.5 MiB. Run the existing resource tests on the packaged output. |
-| Cost analysis App | Establish a baseline with the two-family build and pinned peers. | Require a smaller renderer than Beyond under the same packaging conditions. Record the measured size as the regression budget before adding features. |
+| Embedded HTML | Measure the existing embedded runtime before adding the renderer. | Keep chart-free pages at or below baseline. Measure the incremental cost of the first chart and require an agreed chart-page budget before rollout. |
+| Full MCP App | Renderer at `bcf087c` measured 4,192,251 bytes, just 2,053 bytes below the limit. | Keep the renderer strictly below 4 MiB and `app.html` below 1.5 MiB. Run the existing resource tests on the packaged output. |
+| Cost analysis App | Establish a baseline with the two-family build and pinned peers. | Require a smaller renderer than the full App under the same packaging conditions. Record the measured size as the regression budget before adding features. |
 
-If the Pages build exceeds its budget, try including the chart implementation only on pages
+If the embedded build exceeds its budget, try including the chart implementation only on pages
 that need it. Verify dynamically created elements still work before relying on that optimization.
 
 ### Which configuration implements the existing contract?
