@@ -2,7 +2,7 @@
 
 [Back to the proposal](composable-renderer.md) · [All guides](composable-renderer.md#further-reading)
 
-A family draws the chart. A feature adds behavior at a hook the family or core exposes.
+A family defines how to draw related visualizations. A feature adds behavior at a hook the family or core exposes.
 The renderer matches the two when the application calls `createRenderer()`. These are
 examples of what an app could import. Features are off by default.
 
@@ -25,7 +25,7 @@ flowchart TD
 ## A family owns the drawing path
 
 A descriptor tells the renderer how to identify a family and where to load its drawing code.
-The chart implementation can stay out of the initial download.
+The drawing code can stay out of the initial download.
 
 ```ts
 import type { CartesianOptions } from './types.gen';
@@ -90,7 +90,7 @@ removing our feature before claiming a byte saving.
 
 ## A feature can also extend the renderer itself
 
-A toolbar item has no reason to know which library draws the chart.
+A toolbar item has no reason to know which library draws the visualization.
 
 ```ts
 export function timeRangeSelector() {
@@ -139,10 +139,10 @@ generating code or loading a drawing engine.
    unmatched entry adds no options. Report a family-only feature with no matches during development.
 3. Collect renderer-wide contributions once. Keep the resulting registration plan private to this
    renderer. If introspection is present, derive its public description from the plan.
-4. Resolve each chart to its family before loading code. Load the selected implementation on first
+4. Resolve each visualization to its family before loading code. Load the selected implementation on first
    use. Share concurrent loads for the same module and clear a rejected load so a later draw can retry.
 5. For every draw, apply the plan to the current inputs. A failed plugin must not leave a partially
-   updated chart claiming to be ready. Propagate failures through the relevant state and notice rules.
+   updated visualization claiming to be ready. Propagate failures through the relevant state and notice rules.
 6. Dispose per-handle resources on destroy. Cancel or ignore pending work owned by that handle.
    A failed or destroyed handle cannot cancel another handle's load.
 
@@ -152,25 +152,25 @@ and the throw behavior of `renderer.3` for the contract entry.
 
 For example, the ECharts adapter could use this plan. Leave an empty phase undefined, use a
 single processor directly and compose multiple processors in declaration order. Keep any
-per-chart state in the session passed to the functions. For a lazy implementation, the plan
+per-instance state in the session passed to the functions. For a lazy implementation, the plan
 can hold a loader and resolve the selected functions once on first use.
 
 ```ts
 interface FamilyPlan {
   prepareData?: PrepareData;
   configure?: ConfigureOptions;
-  initializeChart?: InitializeChart;
+  initializeInstance?: InitializeInstance;
   subscribe?: Subscribe;
   dispose?: Dispose;
 }
 
-function draw(plan: FamilyPlan, input: DrawInput, session: ChartSession) {
-  const { adapter, chart, context } = session;
+function draw(plan: FamilyPlan, input: DrawInput, session: VisualizationSession) {
+  const { adapter, instance, context } = session;
   const data = plan.prepareData?.(input.data, context) ?? input.data;
   const option = adapter.buildOptions(input.spec, data);
   plan.configure?.(option, context);
   adapter.applyRenderingLimits(option, context);
-  chart.setOption(option);
+  instance.setOption(option);
 }
 ```
 
@@ -187,8 +187,8 @@ same loop inside point conversion and it makes five million.
 | Extension point | Frequency | Performance expectation |
 | --- | --- | --- |
 | Feature installation | Once per renderer | Resolve conflicts, order and applicability. Reuse the plan across mounts and scopes. |
-| Family loading | First use of a compatible implementation | Share pending loads. Keep chart state out of shared modules. |
-| Chart initialization | Once per mount | Install only selected listeners. Release them on disposal. |
+| Family loading | First use of a compatible implementation | Share pending loads. Keep instance state out of shared modules. |
+| Initialization | Once per mount | Install only selected listeners. Release them on disposal. |
 | Data preparation | Per relevant input change | Reuse unchanged frames. Avoid extra scans, copies and repeated field overrides. |
 | Option processing | Per required draw | Run only selected processors on the same fresh option. Preserve a single coordinated commit. |
 | Series configuration | Per series | Resolve field bindings when their inputs change. Measure work on wide frames. |
@@ -202,8 +202,8 @@ case. Measure its memory cost separately from the ordinary series path.
 
 ## Where should a consumer configure animations?
 
-A dashboard may want to turn off animations for every chart it created. A panel author may also
-want to animate a single chart. We can express both without adding an animation option to every
+A dashboard may want to turn off animations for every visualization it created. A panel author may also
+want to animate a single visualization. We can express both without adding an animation option to every
 call to `createRenderer`.
 
 ```ts
@@ -212,8 +212,8 @@ const renderer = createRenderer({
   features: [animations({ enabled: true, duration: 300 })],
 });
 
-const chart = renderer.render(el, line, data);
-chart.setAnimationsEnabled(false);
+const handle = renderer.render(el, line, data);
+handle.setAnimationsEnabled(false);
 renderer.setAnimationsEnabled(false);
 ```
 
@@ -223,7 +223,7 @@ Keep `renderOptions` for inputs specific to a mount, such as a host callback.
 
 For a draw that supports animation, resolve each setting in the following order.
 
-1. Start with the feature defaults. Apply any explicit settings from the chart definition.
+1. Start with the feature defaults. Apply any explicit settings from the spec.
 2. A handle override wins over the definition for that mount. Clear the override when the
    handle starts drawing a different family.
 3. Disabling animation on the renderer suppresses it on all its current and future mounts.
@@ -244,7 +244,7 @@ use one. Prefer a renderer-local processor for a per-consumer option such as ani
 ECharts extension registration is shared by users of the same ECharts runtime. Install compatible
 extensions once per runtime. Respect initialization order where an extension must precede a native
 installer. Avoid global hooks that close over a particular renderer's configuration. If a global
-hook is unavoidable, dispatch on chart-local state and remove that state on disposal. A lazy feature
+hook is unavoidable, dispatch on state local to the instance and remove that state on disposal. A lazy feature
 cannot retroactively install an early hook. Require it during host initialization or reject that
 combination with an actionable error.
 
@@ -276,7 +276,7 @@ migrations, input requirements and optional schema. The reusable definition desc
 draw each date and value. The host binds fields and supplies fresh data for each mount.
 
 Have the family declare a typed cell decoration hook. For each cell, pass the date in the
-chart's time zone and the resolved style. Apply returned style changes in feature order before
+visualization's time zone and the resolved style. Apply returned style changes in feature order before
 drawing the cell. The feature owns the weekend rule. A failed hook fails that draw. Neither the
 core nor the calendar needs to know the feature's ID.
 
@@ -288,13 +288,13 @@ to a compatible handle or require an explicit capability check. The [type sketch
 currently combines handle methods across the renderer, so it only proves option scoping here.
 
 **Test an asynchronous adapter.** Deliver two snapshots before the first paint finishes. Only
-the latest draw can report ready. Destroy the chart during a pending draw and verify cleanup.
+the latest draw can report ready. Destroy the visualization during a pending draw and verify cleanup.
 If the adapter uses an isolated frame, the host validates messages, controls access and owns
 teardown. Features cannot grant permissions. A saved spec selects an installed family. It cannot
 supply executable code or a module URL.
 
 This pilot covers trusted imports chosen by the application. It leaves package discovery, a stable
-third-party API and interchange of new chart types for separate decisions.
+third-party API and interchange of new visualization types for separate decisions.
 
 ## How do we add a feature without adding a package export?
 
@@ -333,20 +333,20 @@ absent. A single output file alone tells us nothing about which modules survived
 
 ## What can we build in parallel?
 
-Could one team recommend charts from a set of frames while another adds a prediction band
+Could one team recommend visualizations from a set of frames while another adds a prediction band
 to Cartesian? A third team should be able to evaluate both on the same tasks. The pilot should
 tell us where the proposed API already gives each team a place to start and where they need a
 shared hook. We can test that before we finish any of the three features.
 
 | Work | Start independently | Shared work needed to integrate |
 | --- | --- | --- |
-| Data semantics and recommendations | Contribute a renderer method that ranks the selected families using frames, metric metadata and a question. Test without mounting a chart. | Agree on how a family describes required inputs and how to report missing evidence. |
+| Data semantics and recommendations | Contribute a renderer method that ranks the selected families using frames, metric metadata and a question. Test without mounting a visualization. | Agree on how a family describes required inputs and how to report missing evidence. |
 | Layers and custom marks | Prototype a band on a single Cartesian plot. | Let the family expose scales, drawing order and hit testing. Define a fallback for hosts that cannot draw the mark. |
 | Statistics and linked selections | Compute bins from a fixture and test a selection against the original observations. | Specify when filters run, how derived data retains source fields and rows, and how to rebind after a refresh. |
-| Diagnostics and accessible descriptions | Exercise both against a fixture describing a completed draw. | Let both read [the same resolved facts](composable-renderer-inspection.md#what-did-the-chart-actually-draw) from a live handle. |
-| Evaluation | Compare structured charts and hand-written or generated drawings on fresh tasks using the same data and viewport. | Add checks against resolved facts as they become available. Keep scoring outside the renderer. |
+| Diagnostics and accessible descriptions | Exercise both against a fixture describing a completed draw. | Let both read [the same resolved facts](composable-renderer-inspection.md#what-did-the-renderer-actually-draw) from a live handle. |
+| Evaluation | Compare structured visualizations and hand-written or generated drawings on fresh tasks using the same data and viewport. | Add checks against resolved facts as they become available. Keep scoring outside the renderer. |
 
 Build the recommendation and band examples separately, then together. Verify the first works
 without loading a drawing engine, the second ships without recommendation code, and combining
-them preserves the same chart lifecycle. If a new hook is necessary, document its inputs,
+them preserves the same visualization lifecycle. If a new hook is necessary, document its inputs,
 ordering, failure behavior and cleanup against a real consumer. Avoid designing all hooks up front.

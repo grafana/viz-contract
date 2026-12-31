@@ -1,8 +1,8 @@
-# Inspecting a live chart
+# Inspecting a live visualization
 
 [Back to the proposal](composable-renderer.md) · [All guides](composable-renderer.md#further-reading)
 
-The panel owns the mounted chart. When someone asks Assistant for help, the panel can load
+The panel owns the mounted visualization. When someone asks Assistant for help, the panel can load
 inspection tools and attach them to the current handle. A second render could lose the user’s
 zoom or reproduce a different error.
 
@@ -15,27 +15,27 @@ loads its implementation.
 import { introspection, validation } from '@grafana/viz-contract/features';
 
 const assistantRenderer = renderer.injectFeatures(introspection(), validation());
-const assistantChart = assistantRenderer.attach(chart);
+const inspection = assistantRenderer.attach(handle);
 
 try {
-  const capabilities = await assistantChart.capabilities();
-  const schema = await assistantChart.schema();
-  const current = await assistantChart.validate();
+  const capabilities = await inspection.capabilities();
+  const schema = await inspection.schema();
+  const current = await inspection.validate();
   // Assistant proposes an edit. Check it before offering it to the user.
-  const proposed = await assistantChart.validate(proposedSpec);
+  const proposed = await inspection.validate(proposedSpec);
 } finally {
-  assistantChart.detach();
+  inspection.detach();
 }
 ```
 
 `injectFeatures` returns a new renderer with the same conflict checks as passing those
 features to `createRenderer` in order. The original renderer and its handles keep their APIs.
-Use the derived renderer to draw new charts or call `attach` on a chart created by the
-original. Detaching releases the inspector and leaves the chart running.
+Use the derived renderer to draw new visualizations or pass a handle from the original
+renderer to `attach`. Detaching releases the inspector and leaves the visualization running.
 
 ## What does the attached view describe?
 
-Always describe the **original chart**. If Assistant knows how to draw custom marks and the panel
+Always describe the **original visualization**. If Assistant knows how to draw custom marks and the panel
 does not, suggesting a custom mark gives the user a configuration they cannot apply. Derive the
 schema and allowed edits from the panel's configuration. Report which of its operations are
 available given the current data, host callbacks and draw state. Keep the inspector's own methods
@@ -62,32 +62,32 @@ The installer and the hook share the implementation of those methods.
 | Update the source while attached | Subsequent calls see the latest draw. Reject pending results from a superseded draw. |
 | Detach or destroy the source | Release attachment listeners and pending work once. Detach is idempotent. Destroy invalidates every attached view. |
 
-Check the **added** features for attachment support. Existing features already run on the chart.
+Check the **added** features for attachment support. Existing features already run on the visualization.
 When the added feature tuple is known, expose `attach` only if all additions support it. Check
 again at runtime for dynamically chosen features. If a hook fails, release earlier hooks in
-reverse order and leave the source chart usable.
+reverse order and leave the original handle usable.
 
-A useful isolation test is to attach two inspectors to a chart, detach one, update the chart
-and destroy it during a pending validation. The remaining inspector should see the update, reject
-the stale result and release its listeners. Verify that the original chart drew only for the update.
+To test isolation, attach two inspectors to the same handle. Detach one, update the
+visualization and destroy it during validation. The remaining inspector should see the update, reject
+the stale result and release its listeners. Verify that only the update triggered a draw.
 
 ## How does Assistant find the right Grafana panel?
 
-**The panel owns the chart and performs the injection.** Assistant asks Grafana to open an
+**The panel owns the handle and injects the features.** Assistant asks Grafana to open an
 inspection session for the selected panel. Only the panel knows which renderer created the
-handle, which features it enabled and which chart the user zoomed.
+handle, which features it enabled and which visualization the user zoomed.
 
 The native panel and renderer adapter already share React drawing code. The native panel needs
-a handle for the chart it already displays.
-Extract the lifecycle behind `renderer.render()` into a chart session that both adapters use.
+a handle for the visualization it already displays.
+Extract the lifecycle behind `renderer.render()` into a session that both adapters use.
 
 ```text
 Grafana PanelPlugin → native React adapter ─┐
-                                           ├→ chart session → family + features
+                                           ├→ session → family + features
 renderer.render()   → DOM adapter ──────────┘
 ```
 
-Each mount gets one session. In Grafana, render the chart surface in the existing React tree.
+Each mount gets one session. In Grafana, render the visualization in the existing React tree.
 Calling `renderer.render()` inside the panel would create a second root. Keep Grafana's theme,
 data links, refresh callbacks and panel context. Pass prepared frames through directly and apply
 field overrides once. Retain the original options separately so validation can explain an invalid
@@ -105,20 +105,20 @@ const renderer = createRenderer({
 });
 
 function Panel(props: PanelProps) {
-  const session = useChartSession(renderer, props);
+  const session = useVisualizationSession(renderer, props);
 
   usePanelInspectionProvider(session, () => {
     const inspector = renderer.injectFeatures(introspection(), validation());
     return inspector.attach(session.handle);
   });
 
-  return <ChartSurface session={session} />;
+  return <VisualizationSurface session={session} />;
 }
 ```
 
 1. **Register on mount.** After React commits the mount, register the callback on the panel's
    Scene object. Give each registration a unique token. Keep it stable across data and option
-   updates. Register before the first successful draw so a failed chart can still explain itself.
+   updates. Register before the first successful draw so the inspector can explain a failed draw.
    Registration alone loads no schemas or validation engine.
 2. **Resolve the selection.** Use the host’s panel context lookup
    to resolve the selected Scene instance and its current registration. Dashboard UID and panel
@@ -169,9 +169,9 @@ iframe would need a scoped messaging bridge. This pilot covers panels in the Gra
 
 ## What can an agent discover?
 
-An agent choosing a chart needs to know what it can author. An agent editing a mounted chart may
-instead want to know whether it can export an image right now. Give the same two queries different
-scopes. Use JSON Schema Draft 2020-12, the dialect of the [viz spec](schemas/viz-spec.schema.json).
+An agent choosing a visualization needs to know what it can author. Once the visualization
+is on screen, the agent might ask whether it can export an image right now. The renderer
+answers the first question. The handle answers the second. Use JSON Schema Draft 2020-12, the dialect of the [visualization spec](schemas/viz-spec.schema.json).
 These result types are proposals.
 
 ```ts
@@ -185,7 +185,7 @@ interface IntrospectionContributions extends FeatureContributions {
   };
 
   handle: {
-    /** Describes the current chart or one option at a JSON Pointer in its spec. */
+    /** Describes the current visualization or one option at a JSON Pointer in its spec. */
     schema(scope?: { path: string }): Promise<JSONSchema>;
 
     /** Describes the features and operations available given the current spec, data and host. */
@@ -230,8 +230,8 @@ family and, where relevant, series type. It should still let an agent change an 
 not freeze every current value into the schema.
 
 Consider a renderer with Cartesian, Geo, animations and image export. An agent can discover that
-it can animate a Cartesian chart. On a Geo handle it finds no animation options. While that chart
-is drawing, the handle can report `toImage` as unavailable and explain that it needs a ready chart.
+it can animate a Cartesian visualization. On a Geo handle it finds no animation options. While that visualization
+is drawing, the handle can report `toImage` as unavailable and explain that it needs a completed draw.
 Once ready, the operation becomes available without a change of schema. With image export omitted,
 the operation is absent. Describing an operation does not authorize the agent to call it.
 
@@ -242,25 +242,25 @@ current state, including host callbacks. Do not include raw query results in cap
 
 ## What if the agent runs somewhere else?
 
-“Can I animate this chart?” can often be answered from the saved spec and the app’s
+“Can I animate this visualization?” can often be answered from the saved spec and the app’s
 renderer configuration. “Why isn’t it animating right now?” may depend on a setting
-the user changed after the chart mounted. We want the first question to work offline
-and the second to reach the right chart when it’s available.
+the user changed after the visualization mounted. We want the first question to work offline
+and the second to reach the right visualization when it’s available.
 
 **Support discovery without a browser.** A build script or worker should be able to
 [generate the authoring schema](composable-renderer-types.md#three-ways-to-use-the-same-definitions)
 and list supported capabilities from the selected descriptors without a DOM or drawing
-engine. Match that metadata to the deployed configuration and spec version. If the chart
+engine. Match that metadata to the deployed configuration and spec version. If the visualization
 is unreachable, report live availability as unknown.
 
-**Keep the handle where the chart runs.** A host can forward an inspection request from
+**Keep the handle where the visualization runs.** A host can forward an inspection request from
 a worker or another frame. The host checks access, resolves the selected mount and calls
 the inspector there. It discards the reply if the mount, draw or permissions changed.
 The host chooses the transport. The renderer needs no messaging API.
 
 **Return plain JSON.** Schemas, capability descriptions and validation issues should
 survive a JSON round trip. Return operation names and availability. Keep callbacks,
-chart handles, DOM nodes and raw data local.
+handles, DOM nodes and raw data local.
 
 **Let callers ask about one option.** For example, a host could answer a request about
 animation settings with a scoped schema.
@@ -269,14 +269,14 @@ animation settings with a scoped schema.
 const settings = await inspector.schema({ path: '/panelOptions/animations' });
 ```
 
-The path points into the chart spec. Resolve it against the active family and return the
+The path points into the spec. Resolve it against the active family and return the
 option’s schema with the definitions it references. Report an unsupported path explicitly.
-An empty argument list still returns the chart’s full authoring schema. Validate a proposed
+An empty argument list still returns the visualization’s full authoring schema. Validate a proposed
 edit against the complete spec so constraints on related fields still apply.
 
 Test this with the same configuration in a headless process and a browser. Compare the
 supported families, then request the animation schema across a message channel. Verify
-that its references resolve after serialization and that switching charts mid-request
+that its references resolve after serialization and that switching visualizations mid-request
 discards the old reply.
 
 ## What if we only want validation?
@@ -308,10 +308,10 @@ can still ship the validator. An application that accepts external input still n
 validation boundary in production.
 
 The MCP Source can use build output without shipping the compiler to the App. Keep existing tool
-argument shapes and the rules for discovering chart options until a contract change is approved.
+argument shapes and the rules for discovering options until a contract change is approved.
 Defer data compatibility queries and capability change notifications until a consumer needs them.
 
-## What did the chart actually draw?
+## What did the renderer actually draw?
 
 Consider a user who zoomed in on a jump in latency and hid two services. The schema lists possible
 options. The spec alone cannot tell us which three minutes the user can see or which series
@@ -319,13 +319,13 @@ remain. Try a read-only `resolved()` method on the introspection handle. Keep it
 renderer, which has no current draw. Try this separately from schema discovery and validation.
 
 Have the family report the effective range, units, scales, bounds, stacking, visibility and data
-gaps from the decisions that produced the chart. Derive requested summaries such as a peak and
+gaps from the decisions that produced the visualization. Derive requested summaries such as a peak and
 its time from the visible observations. Identify the draw and view state, including zoom and
 legend changes that happen without a data update. Report unavailable facts explicitly. Test a
-failed draw and a superseded read so neither describes an earlier chart as current.
+failed draw and a superseded read so neither describes an earlier visualization as current.
 
 Two independent consumers can use this information. A diagnostic can compare expected categories
-with the labels that fit. A host can offer an optional **Describe chart** action. On activation,
+with the labels that fit. A host can offer an optional **Describe visualization** action. On activation,
 attach an inspector, capture permitted facts, detach and pass the snapshot to a configured
 description provider. Keep authorization with the host. No model call on mount, focus or refresh.
 
@@ -334,4 +334,4 @@ available without generation. Use a pre-existing [status region](https://www.w3.
 for brief progress and completion messages. Keep focus in place and put the
 [long description](https://www.w3.org/WAI/tutorials/images/complex/) outside that region.
 Label it with its range and capture time. Let the reader request an update or retry. Test with
-screen reader users while the chart refreshes and while two requests finish out of order.
+screen reader users while the visualization refreshes and while two requests finish out of order.

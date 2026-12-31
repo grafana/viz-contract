@@ -2,12 +2,12 @@
 
 [Back to the proposal](composable-renderer.md) · [All guides](composable-renderer.md#further-reading)
 
-A shared visualization spec can tell us whether a chart is valid. An app developer has a
-more specific question. **Can the renderer I just built draw this chart?**
+A shared spec can tell us whether a visualization is valid. An app developer has a
+more specific question. **Can the renderer I just built draw this visualization?**
 
 ## What does the editor know?
 
-Suppose our app draws Cartesian and Geo charts. We can ask TypeScript for the spec it accepts
+Suppose our app draws Cartesian and Geo visualizations. We can ask TypeScript for the spec it accepts
 without writing an app-specific interface.
 
 ```ts
@@ -29,7 +29,7 @@ const family: BasicSpec['type'] = 'heatmap';
 ```
 
 Now add one function to the feature list. The same animation setting is valid on Cartesian.
-The editor also offers two new methods, one for a single chart and one for the whole renderer.
+The editor also offers two new methods, one for a single visualization and one for the whole renderer.
 
 ```ts
 const animated = createRenderer({
@@ -43,9 +43,9 @@ const animatedBars = {
   panelOptions: { seriesType: 'bar', animations: { duration: 300 } },
 } satisfies SpecOf<typeof animated>;
 
-const chart = animated.render(el, animatedBars, data);
-chart.setAnimationsEnabled(false);    // Just this chart.
-animated.setAnimationsEnabled(false); // All charts on this renderer.
+const handle = animated.render(el, animatedBars, data);
+handle.setAnimationsEnabled(false);    // Just this visualization.
+animated.setAnimationsEnabled(false); // All visualizations on this renderer.
 
 // @ts-expect-error The original renderer still has no toggle.
 basic.setAnimationsEnabled(false);
@@ -74,7 +74,7 @@ union even though the feature knows how to animate a heatmap.
 ## What can an agent discover?
 
 TypeScript disappears at runtime. An app can opt into [introspection](composable-renderer-inspection.md#what-can-an-agent-discover)
-to answer the same question for an agent. Here we add it after the chart is already on screen.
+to answer the same question for an agent. Here we add it after the visualization is already on screen.
 
 ```ts
 const tools = animated.injectFeatures(introspection());
@@ -87,9 +87,9 @@ for (const family of catalog.families) {
 // geo false
 
 const authoringSchema = await tools.schema(); // Both families.
-const current = tools.attach(chart);
+const current = tools.attach(handle);
 try {
-  const editSchema = await current.schema(); // Just the mounted Cartesian chart.
+  const editSchema = await current.schema(); // Just the mounted Cartesian visualization.
   const available = await current.capabilities();
   console.log(available.family); // 'cartesian'
 } finally {
@@ -97,14 +97,14 @@ try {
 }
 ```
 
-An agent creating a chart can offer either family. An agent editing these bars can suggest
-a duration. For a chart drawn by `basic`, derive the inspector from `basic`. Its edit schema
-should omit `animations` even when both charts appear on the same page.
+An agent creating a visualization can offer either family. An agent editing these bars can suggest
+a duration. For a visualization drawn by `basic`, derive the inspector from `basic`. Its edit schema
+should omit `animations` even when both visualizations appear on the same page.
 
-A build script can generate the same authoring schema without mounting a chart.
-For a worker or another frame, see [how to inspect a chart across contexts](composable-renderer-inspection.md#what-if-the-agent-runs-somewhere-else).
+A build script can generate the same authoring schema without mounting a visualization.
+For a worker or another frame, see [how to inspect a visualization across contexts](composable-renderer-inspection.md#what-if-the-agent-runs-somewhere-else).
 
-A grammar such as Grafana Viz Spec (GVS) could still define how to express a chart.
+A grammar such as Grafana Viz Spec (GVS) could still define how to express a visualization.
 The factory tells us which parts of that grammar this app implements. We can use the
 same selection for editor completion and schema generation without maintaining a separate
 list of supported options for the agent.
@@ -113,10 +113,10 @@ list of supported options for the agent.
 
 Use the family ID as the discriminant in a TypeScript union. For each family, combine its
 options with only the contributions addressed to it. Combining all options before building
-the union would let a Geo chart use Cartesian options.
+the union would let a Geo visualization use Cartesian options.
 
 The animation feature supplies a contribution for each family it supports. Its methods
-extend the renderer and chart independently of the spec. Here's a subset of its declaration.
+extend the renderer and handle independently of the spec. Here's a subset of its declaration.
 
 ```ts
 interface AnimationContributions extends FeatureContributions {
@@ -184,7 +184,7 @@ type SpecFor<F extends Family, X extends Feature> =
   } : never;
 
 type Handle<S, X extends Feature> = {
-  /** Replace the data while keeping the current spec and mounted chart. */
+  /** Replace the data while keeping the current spec and mounted visualization. */
   updateData(data: unknown): void;
   update(spec: S, data: unknown): void;
   destroy(): void;
@@ -232,11 +232,11 @@ interface AnimationContributions extends FeatureContributions {
     };
   };
   renderer: {
-    /** Allow or suppress animations across this renderer's charts. */
+    /** Allow or suppress animations across this renderer's visualizations. */
     setAnimationsEnabled(enabled: boolean): void;
   };
   handle: {
-    /** Override animation settings for this chart when its family supports them. */
+    /** Override animation settings for this visualization when its family supports them. */
     setAnimationsEnabled(enabled: boolean): void;
   };
 }

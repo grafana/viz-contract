@@ -81,12 +81,12 @@ Include a broken input followed by a valid update.
 
 - **Standalone.** In a clean page with no Grafana globals or peer packages, load the packed
   `/standalone` file and block further network access. Fail on attempted requests as well as
-  missing UI. Draw a chart, open the time controls and table view, check icons, refresh,
+  missing UI. Draw a visualization, open the time controls and table view, check icons, refresh,
   resize, export an image, destroy and mount again. Exercise each family cold so earlier
   ECharts registrations cannot mask a missing import.
 - **Root.** Install the packed package with its supported peers in a separate fixture.
   Load Cartesian, then a different family. Check which chunks load and that another
-  Cartesian chart reuses the registration. Compare the same chart and callback results
+  Cartesian visualization reuses the registration. Compare the same visualization and callback results
   with the reference build.
 - **Both.** Check the export map, declarations, versions, optional controls and generated
   artifacts. Run the reference and candidate in separate browser contexts. Keep these
@@ -105,10 +105,10 @@ The npm build already runs `scripts/check-renderer-npm.mjs`, which checks for im
 left in standalone. The sandbox exercises the intermediate contract build. Add the packed
 browser tests above to CI so we also exercise the final bundling step.
 
-### 2. Separate renderer setup from mounting a chart
+### 2. Separate renderer setup from mounting a visualization
 
-Today the private `createRenderer` in `src/renderer/handle.tsx` mounts one chart.
-Rename it to `mountChart` first. Move the choice of adapters and table view out of the
+Today the private `createRenderer` in `src/renderer/handle.tsx` mounts one visualization.
+Rename it to `mountVisualization` first. Move the choice of adapters and table view out of the
 mount function into a reusable v1 configuration assembled by `src/renderer/index.ts`.
 Keep the public `render(el, spec, options)` and `handle.update(spec)` signatures intact.
 
@@ -117,14 +117,14 @@ defaults and frame conversion in `toPanelProps.ts`, family preparation and field
 overrides. Preserve the order of errors, migrations, transformations and notices.
 Apply overrides once. A native panel can already supply prepared frames.
 
-**Check** that two charts share configuration but have independent ranges, legend
+**Check** that two visualizations share configuration but have independent ranges, legend
 selections, table state and pending requests. Mounting again on the same element must
 clean up the old observer, callbacks and pending exports.
 
 ### 3. Move Cartesian first, still behind v1
 
-Two places know which charts exist. Moving only one leaves a minimal consumer
-with a dependency on every chart.
+Two registries list the available families. Moving only one leaves a minimal consumer
+with a dependency on every family.
 
 1. In `src/renderer/adapters/echarts/index.tsx`, separate the Cartesian panel mapping,
    defaults, migrations and preparation from the list of plugins. Preserve the setup
@@ -189,7 +189,7 @@ Use the next real variation to decide which hooks we need.
 
 Track every remaining panel ID and optional control against the v1 inventory from step 1.
 Keep uncovered cases on v1. A new SVG family can test the public extension API independently
-of this migration. Streaming and a future chart grammar can wait.
+of this migration. Streaming and a future visualization grammar can wait.
 
 ## Make the playground the first consumer
 
@@ -209,7 +209,7 @@ Extend `e2e/playground.spec.ts` and run `pnpm --filter @tooling/renderer-playgro
 ### Configure features in v2
 
 Add a **Features** panel beside the preview in v2 mode. Start with a checkbox for
-`timeRangeSelector()`. With the same chart and `onRefresh` callback, we should be able to
+`timeRangeSelector()`. With the same visualization and `onRefresh` callback, we should be able to
 turn off the picker, zoom in and see exactly the same refresh request.
 
 - Start with no features selected. Offer a **Match v1** preset that explicitly selects the
@@ -218,7 +218,7 @@ turn off the picker, zoom in and see exactly the same refresh request.
   [animations](composable-renderer-implementation.md#where-should-a-consumer-configure-animations)
   land, let the user set the default duration. Show the resulting `createRenderer(...)`
   call so they can copy the configuration into an app.
-- Keep these choices separate from the chart JSON. Applying a new selection or changing
+- Keep these choices separate from the spec JSON. Applying a new selection or changing
   factory defaults creates a new renderer and remounts the preview with the same spec and
   data. Remember the selection across mode switches. If disabling a feature leaves an
   unsupported option in the editor, flag it and let the user fix it or re-enable the feature.
@@ -231,13 +231,13 @@ List unsupported cases. Assert which entry handled each draw so two calls to v1 
 
 | Exercise | What to compare |
 | --- | --- |
-| Open the same chart in both modes | Final state, notices, visible series, axes, units and a deterministic rendering comparison |
+| Open the same visualization in both modes | Final state, notices, visible series, axes, units and a deterministic rendering comparison |
 | Refresh after a spec edit, then deliver two snapshots during a pending draw | Latest data and edited options win. No remount, stale completion or input mutation. Compare v2 `updateData` with a combined v1 update. |
 | Change options, size and theme | Updates on the same handle, correct values and preserved interactions |
-| Enter invalid JSON, then an invalid chart, then repair it | Editor errors, last valid preview, renderer diagnostics and recovery |
+| Enter invalid JSON, then an invalid spec, then repair it | Editor errors, last valid preview, renderer diagnostics and recovery |
 | Zoom, refresh and interact with controls | Visible controls and outgoing requests, including range and query identity |
 | Disable the picker, zoom, then re-enable it | The picker disappears and returns. Each zoom sends one request with the expected range. |
-| Change a feature default, switch to v1 and back | The v2 settings and generated call agree. The chart JSON and data stay unchanged. |
+| Change a feature default, switch to v1 and back | The v2 settings and generated call agree. The spec JSON and data stay unchanged. |
 | Toggle repeatedly during a pending draw | One live handle, no stale completion, duplicate listeners or lost editor input |
 | Reload a shared link and reset | Same scenario, data privacy and restoration behavior |
 
@@ -257,8 +257,8 @@ checks below succeed. Record commit hashes, measurements, intentional losses and
 
 | Experiment | Evidence required before switching |
 | --- | --- |
-| [Dashboard and Assistant](composable-renderer-delivery.md#grafana) | Exercise the same panel in both places, then a separately built app. Prove one Cartesian initialization, independent chart state and [safe inspection](composable-renderer-inspection.md#what-should-the-grafana-integration-test-prove). |
-| [Embedded HTML](composable-renderer-delivery.md#embedded-html) | Keep the existing chart element. Compare runtime size, refresh, zoom and exported output. |
+| [Dashboard and Assistant](composable-renderer-delivery.md#grafana) | Exercise the same panel in both places, then a separately built app. Prove one Cartesian initialization, independent instance state and [safe inspection](composable-renderer-inspection.md#what-should-the-grafana-integration-test-prove). |
+| [Embedded HTML](composable-renderer-delivery.md#embedded-html) | Keep the existing custom element. Compare runtime size, refresh, zoom and exported output. |
 | [Consumer extensions](composable-renderer-implementation.md#can-an-application-supply-its-own-family-and-feature) | Build an SVG family and a feature in a separate package. Verify type inference, isolation and cleanup using only public experimental exports. |
 | [Full and minimal MCP Apps](composable-renderer-delivery.md#mcp-grafana) | Build two production artifacts from the same package. Exercise both offline and show which modules each includes. |
 
@@ -309,18 +309,18 @@ before the loop. Move it out and verify that the finding clears.
 > - Trace the path with the feature omitted. Flag retained dependencies, listeners, frame scans
 >   and allocations introduced solely for that feature.
 > - Check whether a hover, inspection or unstable callback now rebuilds options, repaints twice
->   or remounts the chart. Verify cleanup on unmount.
+>   or remounts the visualization. Verify cleanup on unmount.
 > - For a suspected regression, name the call site, workload and expected extra work. Ask for a
 >   focused test or measurement. Distinguish an observed regression from a risk.
 
 Before migrating a second family, compare the packed baseline and pilot on small and dense
-charts. Count option builds and paints, measure allocations and record cold and warm timings.
+visualizations. Count option builds and paints, measure allocations and record cold and warm timings.
 Use repeat runs to establish normal variance. A review can spot an extra loop. A benchmark
 tells us what it costs.
 
 ## Is this a v2 of the contract?
 
-The package API, serialized chart and contract can evolve separately.
+The package API, serialized spec and contract can evolve separately.
 
 | Decision | What changes? | Proposed first step |
 | --- | --- | --- |
@@ -340,14 +340,14 @@ release and a deprecation period. A major release also changes the Go module pat
 and [release workflow](.github/workflows/release.yml). The cost reaches Go consumers even if the
 motivation is a TypeScript API.
 
-The viz spec and Renderer API have the internal promise until the CDN transition described in
+The visualization spec and Renderer API have the internal promise until the CDN transition described in
 `version.11`. Changing an internal interface calls for a minor release with internal release notes
 under `version.3`. That assumes the parties ship together. Independently released panels and plugins
 give us a reason to revisit that assumption before promising this interface to them. Tool arguments
 and saved panels have their own promises. A new renderer option alone need not change the contract
 version (`version.13`).
 
-**When would we want a second spec?** If an embedded page, MCP and Grafana need to exchange a durable chart
+**When would we want a second spec?** If an embedded page, MCP and Grafana need to exchange a durable visualization
 definition independently of any query result, we should specify that object, how to associate data
 with it, and how an older reader behaves. Removing required `data` from today's envelope would
 change its meaning. We can test separate runtime inputs without doing that. A new serialized form

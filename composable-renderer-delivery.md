@@ -12,7 +12,7 @@ the builds, inputs, expected behavior and fallback before switching.
 mount the same plugin ID in the sidebar. Grafana's plugin loader should
 reuse the loaded plugin. Expect two handles. Zooming or destroying one must leave the other alone.
 Attach inspection to one and check that the other gains no methods. Record the resolved plugin IDs.
-A built-in time series panel and a Cartesian plugin can draw similar charts using different code.
+A built-in time series panel and a Cartesian plugin can draw similar visualizations using different code.
 
 **Drawing Cartesian from two builds.** Now give a separately built app plugin its own
 `createRenderer` with custom marks enabled. Leave marks disabled on the dashboard. Identical
@@ -30,30 +30,30 @@ have their own module registries.
 
 ## Embedded HTML
 
-Keep the host’s chart element responsible for subscriptions, attributes, automatic chart selection and
+Keep the host’s custom element responsible for subscriptions, attributes, automatic visualization selection and
 time range events. Start with its time series path. Create one renderer per page and keep one
-handle per connected element. Recompute the chart model on each result because a change in frame
+handle per connected element. Recompute the model on each result because a change in frame
 shape can change the selected visualization.
 
 ```ts
 // Inside the element, after mapping the result to a spec and data.
-if (!this.chart) {
-  this.chart = renderer.render(this.container, spec, data);
+if (!this.handle) {
+  this.handle = renderer.render(this.container, spec, data);
 } else if (this.specChanged(spec)) {
-  this.chart.update(spec, data);
+  this.handle.update(spec, data);
 } else {
-  this.chart.updateData(data);
+  this.handle.updateData(data);
 }
 ```
 
-Compare the effective spec with the last one applied. If the model selects an unsupported chart,
+Compare the effective spec with the last one applied. If the model selects an unsupported visualization,
 destroy the handle and use the existing drawing path. Exercise a switch to a sortable table and
 back. On disconnect, unsubscribe, destroy the handle and clear the reference.
 
 For a sandboxed page with a self-contained runtime, measure the cost
-even on a page with no charts. Test a page with two time series, a public link and a PDF export.
+even on a page with no visualizations. Test a page with two time series, a public link and a PDF export.
 Verify styles inside the shadow root, hover and legend behavior, a canceled zoom, an accepted
-zoom that updates the host range once, and capture after the chart is ready. Block external
+zoom that updates the host range once, and capture after the visualization is ready. Block external
 asset requests throughout.
 
 ## MCP Grafana
@@ -66,7 +66,7 @@ explicit. A runtime switch between two configurations in one entry can ship the 
 
 **Full MCP App.** Build the full compatibility entry. The App reads a separate renderer resource through
 the MCP host and evaluates the script in its iframe. Exercise the host resource read with browser
-network access disabled. Verify the URI, hash, manifest, icons, styles, peer identities and chart
+network access disabled. Verify the URI, hash, manifest, icons, styles, peer identities and visualization
 options against the same build. Check the error when the host lacks resource support. Exercise
 toolbar slots, refresh, save and export after first draw under `renderer.6` and `renderer.7`.
 
@@ -89,7 +89,7 @@ export const renderer = createRenderer({
 ```
 
 Route the new tool to its own App and authorized resources. Verify it can start without the
-full App’s tool or bundle. Advertise only supported charts in the App's own metadata. Inspect the
+full App’s tool or bundle. Advertise only supported visualizations in the App's own metadata. Inspect the
 build graph for unused families, the picker and validation code. Test a range change and a failed
 query offline with fixture results.
 
@@ -101,11 +101,11 @@ resource limits against raw bytes, even if transport compression makes a downloa
 
 | Consumer | Baseline | Proposed check |
 | --- | --- | --- |
-| Embedded HTML | Measure the existing embedded runtime before adding the renderer. | Keep chart-free pages at or below baseline. Measure the incremental cost of the first chart and require an agreed chart-page budget before rollout. |
+| Embedded HTML | Measure the existing embedded runtime before adding the renderer. | Keep pages without visualizations at or below baseline. Measure the cost of the first visualization against an agreed budget before rollout. |
 | Full MCP App | Renderer at `bcf087c` measured 4,192,251 bytes, just 2,053 bytes below the limit. | Keep the renderer strictly below 4 MiB and `app.html` below 1.5 MiB. Run the existing resource tests on the packaged output. |
 | Cost analysis App | Establish a baseline with the two-family build and pinned peers. | Require a smaller renderer than the full App under the same packaging conditions. Record the measured size as the regression budget before adding features. |
 
-If the embedded build exceeds its budget, try including the chart implementation only on pages
+If the embedded build exceeds its budget, try including the renderer only on pages
 that need it. Verify dynamically created elements still work before relying on that optimization.
 
 ## Which configuration implements the existing contract?
@@ -120,11 +120,11 @@ configuration is useful to a panel but does not automatically conform to the MCP
 | `render(el, spec, options)` | Keep the current signature separate from the factory result. Return a handle synchronously. | Old callers work unchanged. Bad input reaches the documented error state. |
 | Refresh and annotations | Install contract controls and preserve request IDs, busy state, completion, failure and timeout behavior. | Exercise host callbacks with and without host support. |
 | Images and reports | Install both methods and preserve their ready-state and cancellation rules. | Compare outputs before and after update and destroy. |
-| Options, presets and saving | Pair the selected renderer with the correct metadata. Preserve chart-to-panel mapping and fallback behavior. | Check model discovery, refresh and save against the same artifacts. |
+| Options, presets and saving | Pair the selected renderer with the correct metadata. Preserve the mapping from `chart` to panel ID and fallback behavior. | Check model discovery, refresh and save against the same artifacts. |
 | Delivery | Keep existing peers, sandbox behavior, manifests and resource hashes. | Run in a network-disabled iframe, including icons and interactions. |
 
 For a concrete end-to-end fixture, start with [data-lines](fixtures/data-lines/result.json).
-The tool chart is `timeseries`. Its panel ID is `grafana-echartscartesian-panel`. Its series type
+The tool result sets `chart` to `timeseries`. Its panel ID is `grafana-echartscartesian-panel`. Its series type
 is `line`. The family is Cartesian. Those four values answer different questions. Assemble the
 envelope with [the tool arguments](fixtures/data-lines/args.json) under [the spec rules](2-viz-spec.md).
 Pass it through both entry points. Compare field units, target identity, frame values, range,
@@ -142,7 +142,7 @@ maps to Cartesian and retains its own options.
    paths, then selected feature-owned paths. Assign each path to one module. Moving a path requires
    an explicit conversion at the boundary. Never mutate the caller's object.
 4. Check the normalized input against the active configuration. Missing support is distinct from an
-   obsolete spelling. Never migrate an unsupported visualization to a different chart to make it draw.
+   obsolete spelling. Never silently substitute another visualization type.
 5. For every supported old input, test the converted value, a second pass through the current reader,
    and the observable draw. Include omitted features, partial failures and unknown future fields.
 
