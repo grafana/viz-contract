@@ -81,6 +81,16 @@ Adding `imageExport()` would give the handle a `toImage()` method.
 
 ### Prior art
 
+This proposal stands on the shoulders of the [Grafana Panel API](https://grafana.com/developers/plugin-tools/tutorials/build-a-panel-plugin)
+and [Grafana Scenes](https://grafana.com/developers/scenes/). The Panel API gives us a way to
+build a visualization once and reuse it across dashboards. Scenes lets us compose panels,
+queries and controls into an app.
+
+For emerging products like Pages, we’d like to give authors much finer control over what
+happens inside a visualization and a way to interact with it directly. A Page could add
+custom marks to a time series, use its own time picker and ask the chart which edits it
+supports while the reader is zoomed in.
+
 [ECharts core](https://echarts.apache.org/handbook/en/basics/import/) lets us register selected
 charts and components and describe their options with `ComposeOption`. We want one choice to
 drive both registration and types. [Prisma Client](https://www.prisma.io/docs/orm/v6/prisma-client/client-extensions)
