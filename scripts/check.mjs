@@ -73,6 +73,19 @@ for (const [ok, message] of rel) (ok ? pass : fail)('registry', message);
 // 4. The fixtures validate, and they agree with the registries.
 const FIX = path.join(CONTRACT, 'fixtures');
 const sets = fs.readdirSync(FIX).filter((d) => fs.statSync(path.join(FIX, d)).isDirectory());
+// The contract's Files of a set table is the source of allowed fixture file names.
+const fileTable = read('6-fixtures.md').split('\n## Files of a set\n')[1].split('\n## ')[0];
+const fixtureNames = new Set([...fileTable.matchAll(/^\| `([^ `]+\.json)` \|/gm)].map(([, name]) => name));
+// These sets have a spec for the App, Source or histogram tests, without an onState expectation
+// (fixtures.36, fixtures.54 and fixtures.55). All other spec sets require state.json.
+const specWithoutState = new Set([
+  'save-available',
+  'save-not-available',
+  'pick-histogram-buckets-time-series',
+  'pick-histogram-buckets-type',
+  'pick-histogram-buckets-two-queries',
+  'pick-histogram-buckets-mixed-type',
+]);
 const fileSchema = {
   'args.json': 'query-datasource-args',
   'result.json': 'tool-result',
@@ -161,7 +174,15 @@ const plainPanel = (row, { unit, title }) => ({
   ...(title && { title }),
 });
 for (const set of sets) {
-  const files = Object.fromEntries(fs.readdirSync(path.join(FIX, set)).filter((f) => f.endsWith('.json')).map((f) => [f, readJSON(`fixtures/${set}/${f}`)]));
+  const jsonFiles = fs.readdirSync(path.join(FIX, set)).filter((f) => f.endsWith('.json'));
+  for (const f of jsonFiles) {
+    if (!fixtureNames.has(f)) fail('fixtures', `${set}/${f}: unknown fixture file`);
+  }
+  const hasSpec = jsonFiles.includes('spec.json');
+  const hasState = jsonFiles.includes('state.json');
+  if (hasState && !hasSpec) fail('fixtures', `${set}: missing spec.json for state.json`);
+  if (hasSpec && !hasState && !specWithoutState.has(set)) fail('fixtures', `${set}: missing state.json for spec.json`);
+  const files = Object.fromEntries(jsonFiles.filter((f) => fixtureNames.has(f)).map((f) => [f, readJSON(`fixtures/${set}/${f}`)]));
   for (const [f, data] of Object.entries(files)) {
     if (f === 'result.json' && data.isError) {
       const text = data.content?.[0]?.text;
