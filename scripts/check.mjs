@@ -173,8 +173,27 @@ for (const set of sets) {
       continue;
     }
     if (f === 'state.json') {
-      for (const n of data.notices) if (!noticeCodes.includes(n.code)) fail('fixtures', `${set}/${f}: unknown notice ${n.code}`);
-      if (data.state === 'error' && !states.errors.some((e) => e.code === data.error?.code)) fail('fixtures', `${set}/${f}: unknown error code`);
+      const name = `${set}/${f}`;
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        fail('fixtures', `${name}: expected a state object`);
+        continue;
+      }
+      if (!states.states.some((s) => s.state === data.state)) fail('fixtures', `${name}: unknown state ${data.state}`);
+      const hasError = Object.hasOwn(data, 'error');
+      if (data.state === 'error' && !hasError) fail('fixtures', `${name}: error state needs an error`);
+      if (data.state !== 'error' && hasError) fail('fixtures', `${name}: error is only allowed in the error state`);
+      if (hasError) {
+        if (!states.errors.some((e) => e.code === data.error?.code)) fail('fixtures', `${name}: unknown error code`);
+        if (typeof data.error?.message !== 'string') fail('fixtures', `${name}: error message must be a string`);
+      }
+      if (!Array.isArray(data.notices)) {
+        fail('fixtures', `${name}: notices must be an array`);
+        continue;
+      }
+      for (const n of data.notices) {
+        if (!noticeCodes.includes(n?.code)) fail('fixtures', `${name}: unknown notice ${n?.code}`);
+        if (typeof n?.message !== 'string') fail('fixtures', `${name}: notice message must be a string`);
+      }
       continue;
     }
     if (!fileSchema[f]) continue;
