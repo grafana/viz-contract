@@ -186,20 +186,21 @@ Shapes: `schemas/chart-options-args.schema.json` gives the arguments of `get_cha
   returns the `unknown-chart` tool error of `states.json`. `<charts>` lists each chart, in the order of
   `chart-types.json`.
 - `tool.44` The text of `get_chart_options` has these lines, in this order:
-  1. `Options of <chart>. It needs <dataShape>. Set them in options.` `<dataShape>` is the `dataShape` of the
-     chart in `chart-types.json`.
-  2. One line for each entry of the `options` list of the chart, in the order of the file.
-  3. `Field options of <chart>. Set them in fieldConfig.defaults for all fields, or in the properties of an
+  1. `Options of <chart>. Set the chart options in options.`
+  2. `Data of <chart>: <dataShape>. The data comes from the queries, not from options.` `<dataShape>` is the
+     `dataShape` of the chart in `chart-types.json`.
+  3. One line for each entry of the `options` list of the chart, in the order of the file.
+  4. `Field options of <chart>. Set them in fieldConfig.defaults for all fields, or in the properties of an
      override.`
-  4. One line for each entry of the `fieldConfig` list of the chart, in the order of the file.
-  5. `An override is <override>.` `<override>` is the override form:
+  5. One line for each entry of the `fieldConfig` list of the chart, in the order of the file.
+  6. `An override is <override>.` `<override>` is the override form:
      `{"matcher":{"id":"byName"|"byFrameRefID","options":"<name or refId>"},"properties":[{"id":"<path>","value":<value>}]}`
-  6. `Advanced options not listed: <n>. Set advanced to true to list them.`
+  7. `Advanced options not listed: <n>. Set advanced to true to list them.`
 
   The line of an entry is `<path>: <type>`, then ` = <default>` if the entry has a `default`, then
   ` // <description>`. `<default>` is JSON with no white space. For example: `legend.placement: "bottom" | "right"
-  = "bottom" // Side of the chart that shows the legend`. If `advanced` is not true, steps 2 and 4 leave out the
-  entries with the `tier` `advanced`, and `<n>` is the number of these entries. The text has line 6 only when `<n>`
+  = "bottom" // Side of the chart that shows the legend`. If `advanced` is not true, steps 3 and 5 leave out the
+  entries with the `tier` `advanced`, and `<n>` is the number of these entries. The text has line 7 only when `<n>`
   is more than 0. If the chart has presets, the preset lines follow (`tool.84`).
 - `tool.45` The type text of an option comes from its `schema`. The first of these that applies gives it:
   - With `anyOf`: the type text of each schema of the list, joined with ` | `, for example

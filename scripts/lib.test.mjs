@@ -1,7 +1,7 @@
 // Tests of lib.mjs. Usage: npm test, in scripts/
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { hasLabel, isClassicHistogram, isClassicHistograms } from './lib.mjs';
+import { hasLabel, isClassicHistogram, isClassicHistograms, optionsText, readJSON } from './lib.mjs';
 
 test('a label with a value is present', () => {
   assert.equal(hasLabel({ le: '0.5' }, 'le'), true);
@@ -57,4 +57,26 @@ test('each entry is one histogram', () => {
   assert.equal(isClassicHistograms({ A: one, B: one, C: { frames: [] } }), true);
   assert.equal(isClassicHistograms({ A: one, B: { frames: [bucket('0.1')] } }), false);
   assert.equal(isClassicHistograms({ A: { frames: [] } }), false);
+});
+
+test('chart options distinguish query data from options in both display modes', () => {
+  const { charts } = readJSON('registry/chart-types.json');
+  const entry = {
+    options: [
+      { path: 'legend.showLegend', schema: { type: 'boolean' }, description: 'Show the legend' },
+      { path: 'advancedOption', schema: { type: 'boolean' }, description: 'Advanced option', tier: 'advanced' },
+    ],
+    fieldConfig: [],
+  };
+  for (const chart of charts) {
+    for (const advanced of [false, true]) {
+      const lines = optionsText(chart.name, chart.dataShape, entry, advanced).split('\n');
+      assert.deepEqual(lines.slice(0, 2), [
+        `Options of ${chart.name}. Set the chart options in options.`,
+        `Data of ${chart.name}: ${chart.dataShape}. The data comes from the queries, not from options.`,
+      ], chart.name);
+      assert.equal(lines[2], 'legend.showLegend: boolean // Show the legend');
+      assert.equal(lines.includes('advancedOption: boolean // Advanced option'), advanced);
+    }
+  }
 });

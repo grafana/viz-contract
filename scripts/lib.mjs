@@ -202,7 +202,7 @@ export function typeText(schema) {
   return JSON.stringify(schema);
 }
 
-// The override form of line 5 of the text of get_chart_options (tool.44), and of the problem of tool.40.
+// The override form of step 6 of the text of get_chart_options (tool.44), and of the problem of tool.40.
 const OVERRIDE_FORM =
   '{"matcher":{"id":"byName"|"byFrameRefID","options":"<name or refId>"},"properties":[{"id":"<path>","value":<value>}]}';
 
@@ -255,7 +255,8 @@ export function optionsText(chart, dataShape, entry, advanced) {
   const line = (o) => `${o.path}: ${typeText(o.schema)}${o.default === undefined ? '' : ` = ${JSON.stringify(o.default)}`} // ${o.description}`;
   const hidden = advanced ? 0 : [...entry.options, ...entry.fieldConfig].filter((o) => o.tier === 'advanced').length;
   return [
-    `Options of ${chart}. It needs ${dataShape}. Set them in options.`,
+    `Options of ${chart}. Set the chart options in options.`,
+    `Data of ${chart}: ${dataShape}. The data comes from the queries, not from options.`,
     ...shown(entry.options).map(line),
     `Field options of ${chart}. Set them in fieldConfig.defaults for all fields, or in the properties of an override.`,
     ...shown(entry.fieldConfig).map(line),
