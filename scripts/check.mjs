@@ -736,6 +736,8 @@ else {
   }));
   if (unknown.length <= constants.maxNoticePaths.value) fail('fixtures', 'options-no-effect/spec.json needs more than maxNoticePaths unknown names (fixtures.76)');
   if (fieldConfig.defaults.filterable !== false || fieldConfig.defaults.links?.length !== 0) fail('fixtures', 'options-no-effect/spec.json needs filterable false and an empty list of links in fieldConfig.defaults (fixtures.76)');
+  if (!Array.isArray(fieldConfig.defaults.actions) || fieldConfig.defaults.actions.length === 0) fail('fixtures', 'options-no-effect/spec.json needs a non-empty actions list in fieldConfig.defaults (fixtures.76)');
+  if (fieldConfig.overrides?.[0]?.properties?.find((property) => property.id === 'filterable')?.value !== true) fail('fixtures', 'options-no-effect/spec.json needs filterable true in the first override (fixtures.76)');
   if (canonical(readJSON('fixtures/options-no-effect/state.json')) !== canonical({ state: 'ready', notices: want })) {
     fail('fixtures', `options-no-effect/state.json does not have the notices of state.55 to state.58:\n${JSON.stringify(want)}`);
   }
